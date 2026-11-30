@@ -41,7 +41,7 @@ def paire(res, motif, typ="bridge"):
 def fig_main(res, chemin):
     matplotlib, plt = plt_init()
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.9))
-    ppo, grpo = paire(res, "it-em-ppo"), paire(res, "it-em-grpo")
+    ppo, grpo = paire(res, "3b-it-em-ppo"), paire(res, "3b-it-em-grpo")
     a1.plot(KS, ppo["passk_depart"], "--o", ms=3.5, color=GRIS, lw=1.8, label="base (Qwen2.5-3B-Instruct)")
     for r, c, nom in ((ppo, BLEU, "PPO agent"), (grpo, ORANGE, "GRPO agent")):
         a1.plot(KS, r["passk_agent"], "-o", ms=3.5, color=c, lw=1.8, label=nom)

@@ -358,3 +358,18 @@ def test_equivalents_borne_quand_g_depasse_les_essais_du_depart():
     assert 32 * g_est > 64 and np.isfinite(pred)
     assert abs(pred - pass_at_k(64, c64, 64).mean()) < 1e-9
     assert pa[-1] - pred > 0  # vraie fiabilisation g = 3 : l'agent dépasse la borne, l'écart borné reste positif
+
+
+def test_equivalents_borne_quand_agent_sous_le_depart_au_premier_essai():
+    """pass_agent(1) < pass_départ(1) (cas du 7B) : g n'est pas un nan mais 1 (borne haute de g), et la prédiction de
+    la fiabilisation pure vaut pass_départ(32), borne haute de pass_départ(32 g)."""
+    import numpy as np
+    from analysis.equivalents_partie2 import analyser
+    from analysis.passk import pass_at_k
+    rng = np.random.default_rng(2)
+    p = np.where(rng.random(20000) < 0.25, 0.0, rng.beta(0.5, 1.5, 20000))
+    c_a = rng.binomial(32, 1 - (1 - p) ** 0.8)  # agent légèrement moins fiable que le départ
+    c64 = rng.binomial(64, p)
+    pa, kp, g_est, pred = analyser(c_a, c64)
+    assert not np.isfinite(kp[0]) and g_est == 1.0
+    assert abs(pred - pass_at_k(64, c64, 32).mean()) < 1e-9

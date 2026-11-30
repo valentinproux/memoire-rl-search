@@ -56,6 +56,11 @@ def analyser(c_a, c64, n_dep=64):
     pa = np.array([pass_at_k(32, c_a, k).mean() for k in KS])
     kp = np.array([equivalent(v, grille, cb) for v in pa])
     g = kp[0]
+    # Agent sous le départ dès le premier essai (pass_agent(1) < pass_départ(1)) : k'(1) < 1, hors de la courbe du
+    # départ (définie pour k' >= 1). On rapporte alors g <= 1 et l'on prédit avec g = 1 : la prédiction est une borne
+    # haute (pass_départ(32 g) <= pass_départ(32)) et l'écart observé − prédit une borne basse. Cas du 7B (30 nov.).
+    if not np.isfinite(g) and pa[0] < cb[0]:
+        g = 1.0
     # pass@k du départ croît avec k : si 32 g dépasse les n_dep essais, pass_départ(32 g) >= pass_départ(n_dep).
     # La prédiction est alors une borne basse (et l'écart observé − prédit une borne haute), pas un nan.
     pred32 = float(pass_reel(c64, n_dep, min(32 * g, n_dep)).mean()) if np.isfinite(g) else np.nan
@@ -109,11 +114,16 @@ def main(argv=None):
                               "ecart_observe_moins_predit": float(pa[-1] - pred), "ecart_ic": [lo[7], hi[7]],
                               "part_hors_64": float(np.mean(np.isnan(boot[:, 5]))),
                               "pass32_predit_borne": bool(32 * g > n_dep),
+                              "g_borne_haute": bool(pa[0] < courbe_depart(c64, n_dep)[1][0]),
+                              "part_boot_g_borne_haute": float(np.mean(np.isnan(boot[:, 0]))),
                               "part_boot_borne": float(np.mean(32 * boot[:, 6] > n_dep))}
         r = res["agents"][cle]
         print(f"== {cle} : m(k) " + " ".join(f"{k}:{m:.2f}[{a:.2f},{b:.2f}]" for k, m, a, b in
                                             zip(KS, r["m"], r["m_bas"], r["m_haut"])))
         b = r["pass32_predit_borne"]
+        if r["g_borne_haute"]:
+            print(f"   agent sous le départ au premier essai : g <= 1 (prédiction calculée en g = 1 : borne haute ; "
+                  f"écart : borne basse) ; {100 * r['part_boot_g_borne_haute']:.0f} % des rééchantillons dans ce cas")
         print(f"   g = {g:.2f} [{lo[6]:.2f}, {hi[6]:.2f}] | pass@32 observé {pa[-1]:.3f}, prédit par la fiabilisation pure "
               f"{'>= ' if b else ''}{pred:.3f} : écart {'<= ' if b else ''}{pa[-1] - pred:+.3f} [{lo[7]:+.3f}, {hi[7]:+.3f}]"
               + (f" (32 g > {n_dep} essais : borne)" if b else "")

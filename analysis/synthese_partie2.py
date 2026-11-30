@@ -34,7 +34,7 @@ def main(argv=None):
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.9), sharey=True)
     for ax, (court, titre) in zip(axes, (("ppo", "agent PPO"), ("grpo", "agent GRPO"))):
         for nom, filtre, coul, mk, ls in SERIES:
-            p = [p for p in paires if p["agent"].endswith(f"it-em-{court}-v0.3") and p["cond"][0] == "bridge"
+            p = [p for p in paires if p["agent"].endswith(f"3b-it-em-{court}-v0.3") and p["cond"][0] == "bridge"
                  and filtre(p["cond"], court)]
             if not p:
                 continue

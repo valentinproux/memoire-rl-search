@@ -72,6 +72,12 @@ def equivalents(e):
         # 32 g dépasse les essais du départ : prédiction = borne basse, écart = borne haute
         v["pred32"] = f"$\\geq$ {v['pred32']}"
         v["ecart"] = f"$\\leq {e['ecart_observe_moins_predit']:+.3f}$"
+    if e.get("g_borne_haute"):
+        # agent sous le départ au premier essai : g <= 1, prédiction = borne haute, écart = borne basse
+        v["g"] = "$\\leq 1$"
+        v["gic"] = f"$[\\leq 1, {e['g_ic'][1]:.2f}]$"  # borne basse de l'IC tronquée à 1 : l'écrire comme telle
+        v["pred32"] = f"$\\leq$ {v['pred32']}"
+        v["ecart"] = f"$\\geq {e['ecart_observe_moins_predit']:+.3f}$"
     return v
 
 

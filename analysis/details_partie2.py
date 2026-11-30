@@ -304,10 +304,12 @@ def tab_notation_paires(sens, resultats):
     em = {}
     for p in (resultats or {}).get("paires", []):
         c = p["cond"]
-        if c[2] == 32 and c[7] == 0:
+        if c[2] == 32 and c[7] == 0 and "qwen2.5-7b" not in p["agent"].lower():
             ag = re.search(r"it-(em|sft)-[a-z]+", p["agent"]).group(0)
             em[(ag, c[0], c[3], c[6])] = p["res"]
-    cles = sorted({k[len("paire_f1_"):] for k in sens if k.startswith("paire_f1_")},
+    # paires du 3B seulement : cle_paire ne reconnaît pas les noms du 7B (section à part)
+    cles = sorted({k[len("paire_f1_"):] for k in sens if k.startswith("paire_f1_")
+                   and re.match(r"^it-[\w-]+?_(bridge|comparison|compositional)_T\d+(_difficiles)?$", k[len("paire_f1_"):])},
                   key=lambda k: (list(TYPES).index(cle_paire(k)[1]), cle_paire(k)[3], cle_paire(k)[2], k))
     L = [r"\begin{longtable}{lllccccl}",
          r"\caption{Sensibilité du verdict à la notation, pour chaque paire évaluée (32 essais) : écart au départ au "
