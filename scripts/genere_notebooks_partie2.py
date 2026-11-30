@@ -154,6 +154,22 @@ SESSIONS = {
         "files": [[(QWEN7_IT, TP2 + ["--shard", "1/2"])]],
         "tp": True,
     },
+    18: {
+        "titre": "session 18 : 7B, modèle de départ 7B, graine de génération 1, moitié 0/2 (ponts, T = 4)",
+        "texte": ("Amendement du 24 novembre (réplication 7B), clause « si le quota le permet » : second run du modèle "
+                  "de départ (graine de génération 1), pour 64 essais du départ et les essais équivalents sans modèle "
+                  "paramétrique, comme sur 2WikiMultiHopQA (session 13)."),
+        "files": [[(QWEN7_IT, TP2 + ["--seed", "1", "--shard", "0/2"])]],
+        "tp": True,
+    },
+    19: {
+        "titre": "session 19 : 7B, modèle de départ 7B, graine de génération 1, moitié 1/2 (ponts, T = 4)",
+        "texte": ("Amendement du 24 novembre (réplication 7B), clause « si le quota le permet » : second run du modèle "
+                  "de départ (graine de génération 1), pour 64 essais du départ et les essais équivalents sans modèle "
+                  "paramétrique, comme sur 2WikiMultiHopQA (session 13)."),
+        "files": [[(QWEN7_IT, TP2 + ["--seed", "1", "--shard", "1/2"])]],
+        "tp": True,
+    },
     6: {
         "titre": "session 6 : lecture croisée, variante « réponse forcée » (exploratoire)",
         "texte": ("Amendement du 13 novembre, après la session 5 : les lectures sans réponse (le lecteur voulait chercher "
