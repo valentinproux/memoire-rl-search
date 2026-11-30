@@ -37,6 +37,59 @@ Answer the given question. You must conduct reasoning inside <think> and </think
 \end{figure}}{}
 \FloatBarrier
 
+\section{Résultats détaillés}\label{ann:details-p2}
+Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyses exploratoires du chapitre, pour HotpotQA (ponts, $T = 4$ et $T = 8$, modèles SFT) et pour 2WikiMultiHopQA. Les tableaux sont produits par \texttt{analysis/details\_partie2.py} à partir des fichiers JSON des analyses, sans recalcul ni saisie à la main. Les intervalles sont des IC à 95~\% par bootstrap des questions, sauf mention contraire.
+
+\paragraph{Essais équivalents.} Pour chaque modèle comparé à son modèle de départ (64 essais réunis), $m(k)$ est le nombre d'essais du départ qui donne la même réussite que $k$ essais du modèle, divisé par $k$. Avec 64 essais du départ, $m(32)$ ne peut dépasser 2 : sa borne haute est tronquée. La prédiction « fiabilisation pure » est pass@$(32\,g)$ du départ, avec $g = m(1)$ ; quand $32\,g > 64$, elle est remplacée par pass@64, borne basse (signe $\geq$), et l'écart observé moins prédit devient une borne haute (signe $\leq$).
+
+\paragraph{Puissance.} $s$ : écart-type par question de la différence de frontière à 32 essais ; $q$ : quantile de la bande simultanée. Puissance de la règle à $N = 500$ pour un élargissement vrai $\delta$, et nombre de questions nécessaire pour 80~\%.
+
+\paragraph{Diversité.} Par modèle : nombre moyen de réponses distinctes sur 32 essais, entropie de leur distribution, part de la réponse la plus fréquente, part des questions où cette réponse est juste, réussite du vote majoritaire maj@$k$, part des trajectoires qui chaînent (une requête de rang au moins 2 nomme l'entité pont après avoir ramené l'autre paragraphe utile), part avec au moins deux requêtes, et EM selon le chaînage. Le second tableau donne les écarts au modèle de départ, puis les questions perdues à la frontière (et la part où le modèle s'effondre sur une réponse fausse répétée dans au moins la moitié des essais), les questions gagnées (et la part où le départ s'effondre), l'effondrement sur toutes les questions, et la corrélation, par question, entre baisse de diversité et gain au premier essai.
+
+\paragraph{Type de fiabilisation.} Vraisemblance des 32 essais du modèle sachant les 64 du départ (loi de difficulté du départ : bêta-binomiale à excès de zéros), pour sept transformations $p \mapsto f(p)$ : identité, puissance $1 - f = (1-p)^g$, cotes $\frac{f}{1-f} = \lambda \frac{p}{1-p}$, logit-linéaire, bimodalisation (une part des questions poussée vers 0 ou 1), et puissance ou cotes avec une dispersion gaussienne par question sur l'échelle logit ($\sigma$). $\Delta$AIC : écart au meilleur modèle ; erreurs : pass@$k$ prédit moins observé. Contrôle : le départ contre lui-même (deux runs de 32 essais).
+
+\begin{landscape}
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_equivalents.tex}}
+\caption{Essais équivalents, détail par $k$ (HotpotQA : ponts, départ à $T = 4$ et $T = 8$ réunis ; 2Wiki : départ à deux graines de génération).}\label{tab:ann-equivalents}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_puissance.tex}}
+\caption{Puissance de la règle de décision à 32 essais, par agent.}\label{tab:ann-puissance}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_diversite.tex}}
+\caption{Diversité des réponses, vote majoritaire et chaînage, par modèle.}\label{tab:ann-diversite}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_diversite_ecarts.tex}}
+\caption{Écarts de diversité au modèle de départ (IC à 95~\%), questions perdues et gagnées à la frontière, effondrement.}\label{tab:ann-diversite-ecarts}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_sft.tex}}
+\caption{H4, détail par $k$ : pass@$k$ des quatre modèles, écart au départ $D(k)$ avec bande simultanée, écart à l'agent PPO $E(k)$ avec IC à 95~\%, puis verdicts, frontière et statuts des trajectoires.}\label{tab:ann-sft}
+\end{table}
+\clearpage
+{\scriptsize
+\input{\genere/detail_fiabilisation.tex}}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_notation_modeles.tex}}
+\caption{Réussite moyenne de chaque modèle selon la notation (part des trajectoires), part des trajectoires sans réponse et, parmi elles, part où la réponse de référence apparaît dans le texte.}\label{tab:ann-notation-modeles}
+\end{table}
+\clearpage
+{\scriptsize
+\input{\genere/detail_notation_paires.tex}}
+\end{landscape}
+\FloatBarrier
+
+\IfFileExists{\genere/annexe_courbes.tex}{\input{\genere/annexe_courbes.tex}}{}
+\FloatBarrier
+
 \section{Exemples de trajectoires}\label{ann:exemples}
 \IfFileExists{\genere/exemples_trajectoires.tex}{\input{\genere/exemples_trajectoires.tex}}{}
 

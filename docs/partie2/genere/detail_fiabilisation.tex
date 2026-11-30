@@ -1,0 +1,62 @@
+\begin{longtable}{llcp{4.2cm}ccc}
+\caption{Type de fiabilisation : sept transformations de la réussite du départ, par modèle et par jeu ; contrôle départ contre départ.}\label{tab:ann-fiabilisation}\\\toprule
+Jeu & Modèle & Transformation & Paramètres & $\Delta$AIC & erreur max & erreur à $k = 32$\\\midrule\endhead
+HotpotQA & agent PPO, $T = 4$ & identité & -- & 2703{,}5 & 0{,}071 & $-$0{,}020\\
+HotpotQA & agent PPO, $T = 4$ & puissance & $g$ = 1{,}35 & 2458{,}6 & 0{,}021 & $-$0{,}002\\
+HotpotQA & agent PPO, $T = 4$ & cotes & $\lambda$ = 1{,}65 & 2355{,}8 & 0{,}014 & $+$0{,}008\\
+HotpotQA & agent PPO, $T = 4$ & logit-linéaire & $b$ = 0{,}27, $c$ = 0{,}64 & 2176{,}0 & 0{,}082 & $+$0{,}065\\
+HotpotQA & agent PPO, $T = 4$ & bimodalisation & $\to 1$ = 0{,}00, $\to 0$ = 0{,}04 & 2463{,}3 & 0{,}086 & $-$0{,}049\\
+HotpotQA & agent PPO, $T = 4$ & puissance+dispersion & $g$ = 1{,}12, $\sigma$ = 1{,}84 & 16{,}1 & 0{,}066 & $-$0{,}051\\
+HotpotQA & agent PPO, $T = 4$ & cotes+dispersion & $\lambda$ = 1{,}54, $\sigma$ = 1{,}78 & 0{,}0 & 0{,}036 & $-$0{,}030\\
+HotpotQA & agent PPO, $T = 4$ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $-$51{,}4 [$-$77{,}3 ; $-$27{,}3]}\\\midrule
+HotpotQA & agent GRPO, $T = 4$ & identité & -- & 932{,}0 & 0{,}057 & $-$0{,}018\\
+HotpotQA & agent GRPO, $T = 4$ & puissance & $g$ = 1{,}16 & 875{,}6 & 0{,}036 & $-$0{,}009\\
+HotpotQA & agent GRPO, $T = 4$ & cotes & $\lambda$ = 1{,}36 & 804{,}5 & 0{,}020 & $+$0{,}000\\
+HotpotQA & agent GRPO, $T = 4$ & logit-linéaire & $b$ = 0{,}12, $c$ = 0{,}67 & 602{,}9 & 0{,}063 & $+$0{,}058\\
+HotpotQA & agent GRPO, $T = 4$ & bimodalisation & $\to 1$ = 0{,}00, $\to 0$ = 0{,}02 & 912{,}8 & 0{,}065 & $-$0{,}028\\
+HotpotQA & agent GRPO, $T = 4$ & puissance+dispersion & $g$ = 1{,}03, $\sigma$ = 1{,}15 & 12{,}2 & 0{,}066 & $-$0{,}032\\
+HotpotQA & agent GRPO, $T = 4$ & cotes+dispersion & $\lambda$ = 1{,}27, $\sigma$ = 1{,}11 & 0{,}0 & 0{,}042 & $-$0{,}018\\
+HotpotQA & agent GRPO, $T = 4$ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $-$35{,}5 [$-$49{,}9 ; $-$18{,}3]}\\\midrule
+HotpotQA & agent PPO, $T = 8$ & identité & -- & 3135{,}3 & 0{,}104 & $-$0{,}036\\
+HotpotQA & agent PPO, $T = 8$ & puissance & $g$ = 1{,}64 & 2454{,}1 & 0{,}024 & $-$0{,}008\\
+HotpotQA & agent PPO, $T = 8$ & cotes & $\lambda$ = 2{,}17 & 2301{,}3 & 0{,}012 & $+$0{,}005\\
+HotpotQA & agent PPO, $T = 8$ & logit-linéaire & $b$ = 0{,}58, $c$ = 0{,}73 & 2204{,}2 & 0{,}063 & $+$0{,}045\\
+HotpotQA & agent PPO, $T = 8$ & bimodalisation & $\to 1$ = 0{,}00, $\to 0$ = 0{,}03 & 3076{,}6 & 0{,}113 & $-$0{,}053\\
+HotpotQA & agent PPO, $T = 8$ & puissance+dispersion & $g$ = 1{,}32, $\sigma$ = 1{,}83 & 28{,}7 & 0{,}072 & $-$0{,}055\\
+HotpotQA & agent PPO, $T = 8$ & cotes+dispersion & $\lambda$ = 2{,}03, $\sigma$ = 1{,}72 & 0{,}0 & 0{,}034 & $-$0{,}028\\
+HotpotQA & agent PPO, $T = 8$ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $-$76{,}4 [$-$109{,}9 ; $-$47{,}0]}\\\midrule
+HotpotQA & SFT-PPO & identité & -- & 3956{,}0 & 0{,}154 & $-$0{,}024\\
+HotpotQA & SFT-PPO & puissance & $g$ = 2{,}20 & 2159{,}6 & 0{,}024 & $+$0{,}019\\
+HotpotQA & SFT-PPO & cotes & $\lambda$ = 3{,}37 & 1978{,}9 & 0{,}038 & $+$0{,}035\\
+HotpotQA & SFT-PPO & logit-linéaire & $b$ = 1{,}22, $c$ = 1{,}00 & 1980{,}9 & 0{,}037 & $+$0{,}035\\
+HotpotQA & SFT-PPO & bimodalisation & $\to 1$ = 0{,}01, $\to 0$ = 0{,}03 & 3730{,}3 & 0{,}153 & $-$0{,}043\\
+HotpotQA & SFT-PPO & puissance+dispersion & $g$ = 1{,}69, $\sigma$ = 1{,}98 & 41{,}3 & 0{,}076 & $-$0{,}032\\
+HotpotQA & SFT-PPO & cotes+dispersion & $\lambda$ = 3{,}18, $\sigma$ = 1{,}74 & 0{,}0 & 0{,}027 & $+$0{,}005\\
+HotpotQA & SFT-PPO & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $-$90{,}3 [$-$141{,}9 ; $-$37{,}3]}\\\midrule
+HotpotQA & SFT-départ & identité & -- & 448{,}6 & 0{,}067 & $+$0{,}000\\
+HotpotQA & SFT-départ & puissance & $g$ = 1{,}50 & 24{,}5 & 0{,}024 & $+$0{,}024\\
+HotpotQA & SFT-départ & cotes & $\lambda$ = 1{,}78 & 31{,}3 & 0{,}034 & $+$0{,}032\\
+HotpotQA & SFT-départ & logit-linéaire & $b$ = 0{,}66, $c$ = 1{,}13 & 9{,}7 & 0{,}012 & $+$0{,}012\\
+HotpotQA & SFT-départ & bimodalisation & $\to 1$ = 0{,}00, $\to 0$ = 0{,}00 & 452{,}6 & 0{,}067 & $+$0{,}000\\
+HotpotQA & SFT-départ & puissance+dispersion & $g$ = 1{,}48, $\sigma$ = 0{,}38 & 0{,}0 & 0{,}021 & $+$0{,}021\\
+HotpotQA & SFT-départ & cotes+dispersion & $\lambda$ = 1{,}75, $\sigma$ = 0{,}38 & 3{,}1 & 0{,}032 & $+$0{,}030\\
+HotpotQA & SFT-départ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $+$3{,}4 [$-$3{,}9 ; $+$14{,}8]}\\\midrule
+HotpotQA & départ / départ & \multicolumn{5}{p{11cm}}{identité : log-vr. $-$864{,}2 ; cotes : log-vr. $-$864{,}1, $\lambda$ = 0{,}99 ; cotes+dispersion : log-vr. $-$864{,}1, $\lambda$ = 0{,}99, $\sigma$ = 0{,}00}\\\midrule
+2Wiki & agent PPO, $T = 4$ & identité & -- & 2985{,}8 & 0{,}134 & $-$0{,}004\\
+2Wiki & agent PPO, $T = 4$ & puissance & $g$ = 2{,}11 & 1729{,}0 & 0{,}067 & $+$0{,}067\\
+2Wiki & agent PPO, $T = 4$ & cotes & $\lambda$ = 2{,}62 & 1721{,}7 & 0{,}083 & $+$0{,}083\\
+2Wiki & agent PPO, $T = 4$ & logit-linéaire & $b$ = 1{,}21, $c$ = 1{,}20 & 1693{,}0 & 0{,}038 & $+$0{,}038\\
+2Wiki & agent PPO, $T = 4$ & bimodalisation & $\to 1$ = 0{,}00, $\to 0$ = 0{,}04 & 2913{,}1 & 0{,}142 & $-$0{,}030\\
+2Wiki & agent PPO, $T = 4$ & puissance+dispersion & $g$ = 1{,}66, $\sigma$ = 1{,}71 & 6{,}1 & 0{,}035 & $+$0{,}006\\
+2Wiki & agent PPO, $T = 4$ & cotes+dispersion & $\lambda$ = 1{,}98, $\sigma$ = 1{,}67 & 0{,}0 & 0{,}025 & $+$0{,}020\\
+2Wiki & agent PPO, $T = 4$ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $-$3{,}7 [$-$27{,}0 ; $+$16{,}5]}\\\midrule
+2Wiki & agent GRPO, $T = 4$ & identité & -- & 1299{,}1 & 0{,}135 & $-$0{,}068\\
+2Wiki & agent GRPO, $T = 4$ & puissance & $g$ = 1{,}73 & 627{,}2 & 0{,}040 & $-$0{,}013\\
+2Wiki & agent GRPO, $T = 4$ & cotes & $\lambda$ = 2{,}13 & 525{,}5 & 0{,}019 & $+$0{,}003\\
+2Wiki & agent GRPO, $T = 4$ & logit-linéaire & $b$ = 0{,}49, $c$ = 0{,}78 & 452{,}8 & 0{,}059 & $+$0{,}058\\
+2Wiki & agent GRPO, $T = 4$ & bimodalisation & $\to 1$ = 0{,}00, $\to 0$ = 0{,}00 & 1303{,}1 & 0{,}135 & $-$0{,}068\\
+2Wiki & agent GRPO, $T = 4$ & puissance+dispersion & $g$ = 1{,}63, $\sigma$ = 1{,}00 & 36{,}2 & 0{,}056 & $-$0{,}035\\
+2Wiki & agent GRPO, $T = 4$ & cotes+dispersion & $\lambda$ = 2{,}06, $\sigma$ = 0{,}92 & 0{,}0 & 0{,}031 & $-$0{,}013\\
+2Wiki & agent GRPO, $T = 4$ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $-$50{,}9 [$-$65{,}6 ; $-$36{,}6]}\\\midrule
+2Wiki & départ / départ & \multicolumn{5}{p{11cm}}{identité : log-vr. $-$967{,}3 ; cotes : log-vr. $-$967{,}0, $\lambda$ = 1{,}02 ; cotes+dispersion : log-vr. $-$965{,}8, $\lambda$ = 1{,}02, $\sigma$ = 0{,}21}\\\midrule
+\bottomrule\end{longtable}
