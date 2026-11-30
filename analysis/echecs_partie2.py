@@ -78,7 +78,7 @@ def main(argv=None):
 
     res, ex = {}, {}
     rng = random.Random(0)
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     # ponts (clés « modèle », comme avant) et 2WikiMultiHopQA (clés « modèle_compositional »)
     for typ, sfx in (("bridge", ""), ("compositional", "_compositional")):
       qs = {q["id"]: q for q in charger_questions(typ, n=500, seed=42, data_hotpot=args.data)}

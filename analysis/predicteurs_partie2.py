@@ -67,7 +67,7 @@ def main(argv=None):
         qs = {q["id"]: q for q in charger_questions(typ, n=500, seed=42, data_hotpot=args.data)}
         retr = ClosedBM25Retriever(list(qs.values()))
         X = pd.DataFrame({i: caracteristiques(q, retr) for i, q in qs.items()}).T.astype(float)
-        runs = {court(m): L for (m, c), L in charger(args.indir).items()
+        runs = {court(m): L for (m, c), L in charger(args.indir, taille=3).items()
                 if c[0] == typ and c[3] == 4 and c[6] == "42" and c[7] == 0}
         succes = {}
         for m, L in runs.items():

@@ -48,7 +48,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     dep = court(DEPART["it"])
     res = {}
     for nom, filtre, typ in (("principal", "42", "bridge"), ("difficile", "ids-difficiles-ponts", "bridge"),

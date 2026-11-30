@@ -43,7 +43,7 @@ def main(argv=None):
     ap.add_argument("--repetitions", type=int, default=200)
     args = ap.parse_args(argv)
     g_dir = Path(args.genere)
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     comp = json.loads((g_dir / "complements.json").read_text())["asymetrie_selection"]
     res = {}
     for typ, sfx, dep_runs in (("bridge", "", ((4, 0), (8, 0))), ("compositional", "_2wiki", ((4, 0), (4, 1)))):

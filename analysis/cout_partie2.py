@@ -54,7 +54,7 @@ def main(argv=None):
     ap.add_argument("--indir", default="results/partie2")
     ap.add_argument("--genere", default="docs/partie2/genere")
     args = ap.parse_args(argv)
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     dep = court(DEPART["it"])
     res = {}
     for typ in ("bridge", "comparison", "compositional"):  # compositional : 2WikiMultiHopQA ; graine de génération 0

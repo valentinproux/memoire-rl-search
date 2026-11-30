@@ -38,8 +38,10 @@ PRINCIPAUX = ("qwen2.5-3b-it-em-ppo-v0.3", "qwen2.5-3b-it-em-grpo-v0.3")
 ALPHA = 0.05
 
 
-def charger(indir):
-    """{(modele, condition): [lignes]} ; condition = (type, N, n, T, temp, tag, questions, graine de génération)."""
+def charger(indir, taille=None):
+    """{(modele, condition): [lignes]} ; condition = (type, N, n, T, temp, tag, questions, graine de génération).
+    taille : ne garder que les modèles de cette taille (3 pour les analyses du 3B, dont le départ est fixé au 3B :
+    sans ce filtre, un agent 7B y serait comparé au départ 3B)."""
     runs = defaultdict(list)
     for f in sorted(Path(indir).glob("*.jsonl")):
         m = NOM.match(f.stem)
@@ -50,6 +52,8 @@ def charger(indir):
         # graine des questions, ou nom de la liste d'ids (sous-ensemble difficile) ; graine de génération à part
         cond = (g["type"], int(g["N"]), int(g["n"]), int(g["T"]), g["temp"], g["tag"],
                 ("ids-" + g["ids"]) if g["ids"] else (g["sq"] or "42"), int(g["g"] or 0))
+        if taille is not None and taille_de(g["modele"]) != taille:
+            continue
         lignes = [json.loads(l) for l in f.read_text().split("\n") if l.strip()]
         for l in lignes:  # statut recalculé avec la règle courante (corrigée le 13 nov. ; l'EM ne change pas)
             if "trajectory" in l:

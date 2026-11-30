@@ -110,7 +110,7 @@ def main(argv=None):
     from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
 
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     res = {}
     for t in ("bridge", "comparison", "compositional"):  # compositional : 2WikiMultiHopQA (sessions 12 et 13)
         qs = {q["id"]: q for q in charger_questions(t, n=500, seed=42, data_hotpot=args.data)}

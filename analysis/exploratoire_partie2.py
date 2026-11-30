@@ -125,7 +125,7 @@ def main(argv=None):
     ap.add_argument("--indir", default="results/partie2")
     ap.add_argument("--outdir", default="docs/partie2/genere")
     args = ap.parse_args(argv)
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
     resultats = {}

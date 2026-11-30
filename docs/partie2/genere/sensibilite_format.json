@@ -197,6 +197,15 @@
   "em_souple": 0.451,
   "f1_05": 0.5723125
  },
+ "7b-it-em-grpo_bridge_T4": {
+  "sans_reponse": 0.1723125,
+  "dont_reponse_mentionnee": 0.01994922016684802,
+  "em_stricte": 0.403,
+  "em_reparee": 0.4031875,
+  "em_mention": 0.4064375,
+  "em_souple": 0.430625,
+  "f1_05": 0.5651875
+ },
  "paire_f1_it-em-grpo_bridge_T4_difficiles": {
   "D": [
    0.041878633720929585,

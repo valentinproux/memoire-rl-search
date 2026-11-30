@@ -166,7 +166,7 @@ def main(argv=None):
             res["effet_exclu"][f"{court(p['agent'])}_{c[0]}"] = {
                 "D32": r["D"][-1], "bande_simultanee_k32": [r["simul_bas"][-1], r["simul_haut"][-1]],
                 "ic_ponctuel_k32": [r["ponct_bas"][-1], r["ponct_haut"][-1]], "D1": r["D"][0]}
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     for typ in ("bridge", "comparison", "compositional"):  # compositional : 2WikiMultiHopQA ; graine de génération 0
         h = {court(m): moities(L, c[2]) for (m, c), L in runs.items()
              if c[0] == typ and c[3] == 4 and c[6] == "42" and c[7] == 0}

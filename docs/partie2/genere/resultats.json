@@ -719,6 +719,30 @@
    "tronquees": 0.010375,
    "recherches": 2.5624375,
    "jetons": 307.1165
+  },
+  {
+   "modele": "qwen2.5-7b-it-em-grpo-v0.3",
+   "condition": [
+    "bridge",
+    500,
+    32,
+    4,
+    "0.7",
+    "chat",
+    "42",
+    0
+   ],
+   "trajectoires": 16000,
+   "questions": 500,
+   "em": 0.403,
+   "sans_reponse": 0.17231249999999998,
+   "format": 0.1709375,
+   "budget_epuise": 0.001375,
+   "contexte_depasse": 0.0,
+   "sans_recherche_permise": 0.0,
+   "tronquees": 0.0,
+   "recherches": 1.162625,
+   "jetons": 114.55075
   }
  ],
  "paires": [

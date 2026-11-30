@@ -371,7 +371,9 @@ def tab_recherche(rech):
     L = [r"\begin{tabular}{llcccccccccc}\toprule",
          r"Jeu & Modèle & EM & cherche & 2 utiles & 2 utiles si cherche & EM si 2 utiles & EM sinon & répond si 2 utiles & "
          r"EM si 2 utiles et répond & requêtes répétées & 1re requête = question\\\midrule"]
+    # modèles du 3B seulement (le 7B a sa propre section) : un nom inconnu est ignoré plutôt que de faire échouer l'annexe
     lignes = [(separer(k), v) for k, v in rech.items() if not k.startswith("decomposition_")]
+    lignes = [x for x in lignes if x[0][0] in MODELE and x[0][1] in JEU]
     for (m, t, _), r in sorted(lignes, key=lambda x: (list(JEU).index(x[0][1]), list(MODELE).index(x[0][0]))):
         L.append(f"{JEU[t]} & {MODELE.get(m, m)} & {fr(r['em'])} & {pct(r['a_cherche'], 0)} & {pct(r['trouve_2'])} & "
                  f"{pct(r['trouve_2_si_cherche'])} & {fr(r['em_si_trouve_2'])} & {fr(r['em_si_non_trouve_2'])} & "

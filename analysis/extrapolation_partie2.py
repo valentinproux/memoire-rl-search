@@ -73,7 +73,7 @@ def main(argv=None):
     ap.add_argument("--genere", default="docs/partie2/genere")
     ap.add_argument("--n-boot", type=int, default=400)
     args = ap.parse_args(argv)
-    runs = charger(args.indir)
+    runs = charger(args.indir, taille=3)
     dep = court(DEPART["it"])
     res = {"ks": KS + ["inf"]}
     rng = np.random.default_rng(0)
