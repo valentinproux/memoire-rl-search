@@ -278,3 +278,27 @@ n'étudie un agent de recherche public face à son modèle de départ avec infé
   d'échantillonnage.
 - Toutes les autres sources de la veille (Zhai et al., Sharpening Tax, Elicitation or Expansion, What pass@k Cannot
   Measure, Budget Internalization, Pass@k Inversion, Primitives and Paths) ont été lues en entier plus haut.
+
+## Veille du 30 novembre 2026 (Consensus, OpenAlex, arXiv ; trois articles lus en entier, références vérifiées dans OpenAlex)
+
+Aucun article ne refait l'étude (agents de recherche publics contre leur propre modèle de départ, test apparié par
+question). Trois recoupements :
+- **Sun et al., « From Base Rollouts to RL Reasoning: A Budgeted Search Perspective », Findings EMNLP 2026**
+  (doi 10.18653/2026.findings-emnlp.1593, arXiv 2609.01274 ; déjà au corpus le 12 nov., jamais cité). Sans outil
+  (SimpleRL-Zoo ; Math500, AIME, GPQA, IFEval ; dix modèles) : le budget d'essais de la base qui égale le modèle RL suit
+  N_base ≈ α · N_RL^β ; β ≈ 1 hors maths (GPQA, IFEval), β ≈ 0,6 en maths ; erreur de transfert 3,4 points ; bootstrap
+  apparié par question. Pas d'agent, pas de test de la fiabilisation pure 1 − (1 − p)^g, pas de SFT.
+  → précédent direct de nos essais équivalents (m(k) constant = β = 1) : revendication de nouveauté reformulée
+  (« appliquée aux agents après Sun et al. », notre apport = prédiction testable de la frontière, testée sur 2Wiki).
+- **Chang et al., « KARL: Knowledge Agents via Reinforcement Learning », arXiv 2603.05218.** Agents de recherche
+  d'entreprise (GLM 4.5 Air) ; « RL generalizes beyond sharpening » : plus de 20 % des questions non résolues en
+  16 essais par le départ deviennent partiellement résolues, sur les données d'entraînement synthétiques, sans
+  contrôle de sélection ni de régression vers la moyenne, sans IC. → exemple du piège que traite le test miroir.
+- **Ye et al., « OPDSearch+ », arXiv 2608.24310.** Élève Qwen2.5-3B (base), NQ + HotpotQA, E5, top 3 (cadre
+  Search-R1). EM HotpotQA / 2Wiki : RL seul 0,347 / 0,314 ; SFT hors ligne sur un professeur 14B 0,295 / 0,312 ;
+  distillation en ligne puis RL 0,458 / 0,426. Pas de pass@k. → nuance H4 : le SFT qui récupère le gain imite des
+  trajectoires du même modèle ; imiter un professeur plus grand échoue (même constat chez « Plan Before Search »,
+  arXiv 2605.28354, professeur 72B).
+Secondaires, dans le même sens : Jeddi et al. (VLM médicaux : le SFT élargit le support, le RL fiabilise) ;
+« New Skills or Sharper Primitives? » (arXiv 2602.08281, théorie) ; « What Broke & Why » (arXiv 2611.10844, retour
+d'expérience : pass@1 en hausse, pass@64 en baisse). Déjà cités : Zhai et al., Oh et al. (Sharpening Tax), Zhu et al.
