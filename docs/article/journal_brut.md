@@ -554,3 +554,25 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   l'IC ne gardait que les rééchantillons où g ≤ 2, biaisé). Elle vaut désormais pass_départ(64), borne basse puisque
   pass@k croît en k ; l'écart devient une borne haute (affiché « ≤ »). HotpotQA inchangé sauf la borne haute de l'IC
   de PPO T = 8 (+0,027 → +0,028). Test ajouté (73 tests, tous passent). Article : 17 valeurs en attente (7B seulement).
+
+## 30 novembre 2026
+
+- Décision de l'utilisateur (25 nov.) : le mémoire n'a pas de limite de pages, « on ne laisse rien de côté ».
+  `CLAUDE.md` mis à jour. Audit : aucune analyse n'avait été coupée pour la longueur ; manquaient des figures et des
+  tableaux pour 2Wiki et H4, et sept analyses n'avaient tourné que sur HotpotQA.
+- `analysis/details_partie2.py` (nouveau) : figures 2Wiki et SFT (essais équivalents, diversité, fiabilisation, pass@k
+  et E(k) de H4), 14 tableaux d'annexe générés depuis les JSON, annexe de toutes les courbes run par run (38 figures).
+- Sensibilité à la notation, 2Wiki : l'« élargissement » de GRPO disparaît avec F1 >= 0,5 (D(32) +0,020
+  [−0,016 ; +0,056], frontière 435/425) et avec la correspondance souple ; il ne tient qu'à l'EM, aux balises réparées et
+  à la mention. Frontière du départ : 345 (EM) contre 425 (F1).
+- Analyses étendues à 2Wiki et aux modèles SFT (`data/questions_partie2.py`, chargeur commun) : recherche, échecs,
+  compléments, coût, extrapolation, mécanisme, prédicteurs, difficulté. Valeurs HotpotQA inchangées (extrapolation :
+  ordre du bootstrap fixé pour retrouver exactement les anciennes valeurs). Résultats : SFT-départ gagne surtout en
+  « lire » (+0,048 sur +0,067), SFT-PPO en « trouver » (+0,100) et « lire » (+0,054) ; 2Wiki : GRPO « trouver » +0,089,
+  PPO « trouver » +0,081 et « lire » +0,041 ; GRPO 2Wiki et SFT-départ gagnent à coût égal en jetons et en recherches.
+- `analysis/asymetrie_fiabilisation_partie2.py` (nouveau) : asymétrie du contrôle de sélection attendue sous
+  fiabilisation pure (200 simulations à partir des 64 essais du départ). GRPO 2Wiki observé +0,219 contre +0,177
+  attendu [0,099 ; 0,259] : compatible avec la fiabilisation ; PPO 2Wiki +0,032 contre +0,218 ; SFT +0,029 contre
+  +0,144 et −0,028 contre +0,067 : en deçà, redistribution. La référence du test miroir n'est pas 0.
+- Défaut ancien corrigé : l'en-tête du tableau par difficulté (« IC 95\\% ») coupait la fin de la ligne d'en-tête.
+- `apres_session.sh` lance désormais toutes ces analyses. Mémoire : 135 pages.

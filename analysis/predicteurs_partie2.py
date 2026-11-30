@@ -59,46 +59,54 @@ def main(argv=None):
     import pandas as pd
     import statsmodels.api as sm
     import statsmodels.formula.api as smf
-    from data.hotpot_distractor import charger as charger_q
+    from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
-    qs = {q["id"]: q for q in charger_q(args.data, "bridge", n=500, seed=42)}
-    retr = ClosedBM25Retriever(list(qs.values()))
-    X = pd.DataFrame({i: caracteristiques(q, retr) for i, q in qs.items()}).T.astype(float)
-    runs = {court(m): L for (m, c), L in charger(args.indir).items() if c[0] == "bridge" and c[3] == 4 and c[6] == "42"}
-    succes = {}
-    for m, L in runs.items():
-        s = defaultdict(list)
-        for t in L:
-            s[t["id"]].append(int(t["em"]))
-        succes[m] = {i: np.mean(v) for i, v in s.items()}
-    dep = court(DEPART["it"])
-    Z = (X - X.mean()) / X.std()
-    res = {"description": X.describe().to_dict(), "correlations": X.corr().round(3).to_dict()}
-    print("Caractéristiques (moyenne) : " + ", ".join(f"{v} {X[v].mean():.2f}" for v in VARS))
-    for ag in ("it-em-ppo", "it-em-grpo"):
-        ids = [i for i in X.index if i in succes[ag] and i in succes[dep]]
-        d = pd.Series({i: succes[ag][i] - succes[dep][i] for i in ids})
-        ols = sm.OLS(d, sm.add_constant(Z.loc[ids, VARS])).fit(cov_type="HC3")
-        # Trajectoires : em ~ agent * caractéristiques, GEE groupé par question
-        lignes = [{"id": t["id"], "em": int(t["em"]), "agent": int(m == ag)} for m in (ag, dep) for t in runs[m]]
-        T = pd.DataFrame(lignes).join(Z[VARS], on="id")
-        formule = "em ~ agent * (" + " + ".join(VARS) + ")"
-        gee = smf.gee(formule, groups="id", data=T, family=sm.families.Binomial(),
-                      cov_struct=sm.cov_struct.Exchangeable()).fit()
-        r = {}
-        for v in VARS:
-            it = f"agent:{v}"
-            r[v] = {"ols_points": float(ols.params[v]), "ols_ic": [float(x) for x in ols.conf_int().loc[v]],
-                    "ols_p": float(ols.pvalues[v]), "gee_or_interaction": float(np.exp(gee.params[it])),
-                    "gee_ic": [float(np.exp(x)) for x in gee.conf_int().loc[it]], "gee_p": float(gee.pvalues[it])}
-        res[ag] = {"questions": len(ids), "r2": float(ols.rsquared), "constante": float(ols.params["const"]),
-                   "effets": r}
-        print(f"== {ag} ({len(ids)} q.) : écart moyen {ols.params['const']:+.3f}, R² {ols.rsquared:.3f}")
-        for v in VARS:
-            x = r[v]
-            print(f"  {NOMS[v]:40} {x['ols_points']:+.3f} [{x['ols_ic'][0]:+.3f}, {x['ols_ic'][1]:+.3f}] p {x['ols_p']:.3f}"
-                  f" | GEE RC interaction {x['gee_or_interaction']:.2f} [{x['gee_ic'][0]:.2f}, {x['gee_ic'][1]:.2f}]"
-                  f" p {x['gee_p']:.3f}")
+    res = {}
+    # ponts (clés « agent », « description », « correlations », comme avant) et 2WikiMultiHopQA (suffixe _compositional)
+    for typ, sfx in (("bridge", ""), ("compositional", "_compositional")):
+        qs = {q["id"]: q for q in charger_questions(typ, n=500, seed=42, data_hotpot=args.data)}
+        retr = ClosedBM25Retriever(list(qs.values()))
+        X = pd.DataFrame({i: caracteristiques(q, retr) for i, q in qs.items()}).T.astype(float)
+        runs = {court(m): L for (m, c), L in charger(args.indir).items()
+                if c[0] == typ and c[3] == 4 and c[6] == "42" and c[7] == 0}
+        succes = {}
+        for m, L in runs.items():
+            s_ = defaultdict(list)
+            for t in L:
+                s_[t["id"]].append(int(t["em"]))
+            succes[m] = {i: np.mean(v) for i, v in s_.items()}
+        dep = court(DEPART["it"])
+        if dep not in succes:
+            continue
+        vars_ = [v for v in VARS if X[v].std() > 0]  # une caractéristique constante sur un jeu est écartée
+        Z = (X - X.mean()) / X.std()
+        res["description" + sfx] = X.describe().to_dict()
+        res["correlations" + sfx] = X.corr().round(3).to_dict()
+        print(f"### {typ} : caractéristiques (moyenne) : " + ", ".join(f"{v} {X[v].mean():.2f}" for v in VARS))
+        for ag in [a for a in ("it-em-ppo", "it-em-grpo", "it-sft-ppo", "it-sft-depart") if a in succes]:
+            ids = [i for i in X.index if i in succes[ag] and i in succes[dep]]
+            d = pd.Series({i: succes[ag][i] - succes[dep][i] for i in ids})
+            ols = sm.OLS(d, sm.add_constant(Z.loc[ids, vars_])).fit(cov_type="HC3")
+            # Trajectoires : em ~ agent * caractéristiques, GEE groupé par question
+            lignes = [{"id": t["id"], "em": int(t["em"]), "agent": int(m == ag)} for m in (ag, dep) for t in runs[m]]
+            T = pd.DataFrame(lignes).join(Z[vars_], on="id")
+            formule = "em ~ agent * (" + " + ".join(vars_) + ")"
+            gee = smf.gee(formule, groups="id", data=T, family=sm.families.Binomial(),
+                          cov_struct=sm.cov_struct.Exchangeable()).fit()
+            r = {}
+            for v in vars_:
+                it = f"agent:{v}"
+                r[v] = {"ols_points": float(ols.params[v]), "ols_ic": [float(x) for x in ols.conf_int().loc[v]],
+                        "ols_p": float(ols.pvalues[v]), "gee_or_interaction": float(np.exp(gee.params[it])),
+                        "gee_ic": [float(np.exp(x)) for x in gee.conf_int().loc[it]], "gee_p": float(gee.pvalues[it])}
+            res[ag + sfx] = {"questions": len(ids), "r2": float(ols.rsquared), "constante": float(ols.params["const"]),
+                             "effets": r}
+            print(f"== {ag}{sfx} ({len(ids)} q.) : écart moyen {ols.params['const']:+.3f}, R² {ols.rsquared:.3f}")
+            for v in vars_:
+                x = r[v]
+                print(f"  {NOMS[v]:40} {x['ols_points']:+.3f} [{x['ols_ic'][0]:+.3f}, {x['ols_ic'][1]:+.3f}] "
+                      f"p {x['ols_p']:.3f} | GEE RC interaction {x['gee_or_interaction']:.2f} "
+                      f"[{x['gee_ic'][0]:.2f}, {x['gee_ic'][1]:.2f}] p {x['gee_p']:.3f}")
     Path(args.out).write_text(json.dumps(res, indent=1, ensure_ascii=False, default=float))
     return res
 

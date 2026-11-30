@@ -169,6 +169,30 @@
     11.0,
     32.0
    ]
+  },
+  "it-em-grpo_compositional": {
+   "questions": 500,
+   "change_agent_depart": 95.5,
+   "change_depart_depart": 86.0,
+   "gagnees": 73.0,
+   "perdues": 22.5,
+   "difference": 9.5,
+   "ic95": [
+    -7.0,
+    26.0
+   ]
+  },
+  "it-em-ppo_compositional": {
+   "questions": 500,
+   "change_agent_depart": 113.0,
+   "change_depart_depart": 86.0,
+   "gagnees": 66.5,
+   "perdues": 46.5,
+   "difference": 27.0,
+   "ic95": [
+    9.0,
+    45.0
+   ]
   }
  },
  "composition": {
@@ -207,6 +231,24 @@
    "trouve_2_sur_perdues": 0.33984375,
    "trouve_2_reussites_gagnees": 0.9184549356223176,
    "trouve_2_reussites_partout": 0.8320540374577833
+  },
+  "it-em-grpo_compositional": {
+   "perdues": 22,
+   "gagnees": 75,
+   "sans_reponse_sur_perdues": 0.2215909090909091,
+   "sans_reponse_partout": 0.2005,
+   "trouve_2_sur_perdues": 0.5028409090909091,
+   "trouve_2_reussites_gagnees": 0.944206008583691,
+   "trouve_2_reussites_partout": 0.9288040949278734
+  },
+  "it-em-ppo_compositional": {
+   "perdues": 44,
+   "gagnees": 71,
+   "sans_reponse_sur_perdues": 0.359375,
+   "sans_reponse_partout": 0.237125,
+   "trouve_2_sur_perdues": 0.41761363636363635,
+   "trouve_2_reussites_gagnees": 0.9828178694158075,
+   "trouve_2_reussites_partout": 0.9717102443206173
   }
  },
  "asymetrie_selection": {
@@ -252,6 +294,28 @@
    "ic95": [
     -0.05929656141662756,
     0.11748922428413382
+   ]
+  },
+  "it-em-grpo_compositional": {
+   "gain_selection_depart": 0.15151515151515152,
+   "questions_depart": 198.0,
+   "gain_selection_agent": -0.06779661016949153,
+   "questions_agent": 147.5,
+   "asymetrie": 0.21931176168464306,
+   "ic95": [
+    0.12940321999480087,
+    0.31272383819581406
+   ]
+  },
+  "it-em-ppo_compositional": {
+   "gain_selection_depart": 0.11868686868686869,
+   "questions_depart": 198.0,
+   "gain_selection_agent": 0.08707865168539326,
+   "questions_agent": 178.0,
+   "asymetrie": 0.031608217001475425,
+   "ic95": [
+    -0.0629345613766352,
+    0.12473543779620803
    ]
   }
  }

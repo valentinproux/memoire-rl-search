@@ -77,9 +77,18 @@ def main(argv=None):
     dep = court(DEPART["it"])
     res = {"ks": KS + ["inf"]}
     rng = np.random.default_rng(0)
-    for typ in ("bridge", "comparison"):
-        sel = {court(m): L for (m, c), L in runs.items() if c[0] == typ and c[3] == 4 and c[6] == "42"}
-        for ag in ("it-em-ppo", "it-em-grpo"):
+    # Ordre fixe : les paires d'origine (ponts et comparaisons, PPO et GRPO) d'abord, pour que le générateur aléatoire
+    # partagé leur donne les mêmes tirages qu'avant l'ajout de 2WikiMultiHopQA et des modèles SFT ; puis les nouvelles.
+    sels = {typ: {court(m): L for (m, c), L in runs.items() if c[0] == typ and c[3] == 4 and c[6] == "42" and c[7] == 0}
+            for typ in ("bridge", "comparison", "compositional")}
+    ordre = [(t, a) for t in ("bridge", "comparison") for a in ("it-em-ppo", "it-em-grpo")]
+    ordre += [(t, a) for t in ("bridge", "comparison", "compositional")
+              for a in ("it-em-ppo", "it-em-grpo", "it-sft-ppo", "it-sft-depart") if (t, a) not in ordre]
+    for typ, ag in ordre:
+        sel = sels[typ]
+        if ag not in sel or dep not in sel:
+            continue
+        if True:
             a, b = reussites(sel[ag], N), reussites(sel[dep], N)
             ids = sorted(set(a) & set(b))
             ca, cb = np.array([a[i] for i in ids]), np.array([b[i] for i in ids])

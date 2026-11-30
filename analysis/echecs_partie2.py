@@ -73,21 +73,24 @@ def main(argv=None):
     ap.add_argument("--out", default="docs/partie2/genere/echecs.json")
     ap.add_argument("--exemples", default="results/partie2_echecs_exemples.json")  # non versionné (textes longs)
     args = ap.parse_args(argv)
-    from data.hotpot_distractor import charger as charger_q
+    from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
 
-    qs = {q["id"]: q for q in charger_q(args.data, "bridge", n=500, seed=42)}
-    retr = ClosedBM25Retriever(list(qs.values()))
     res, ex = {}, {}
     rng = random.Random(0)
-    for (modele, cond), lignes in sorted(charger(args.indir).items()):
-        if cond[0] != "bridge" or cond[3] != 4 or cond[6] != "42":
+    runs = charger(args.indir)
+    # ponts (clés « modèle », comme avant) et 2WikiMultiHopQA (clés « modèle_compositional »)
+    for typ, sfx in (("bridge", ""), ("compositional", "_compositional")):
+      qs = {q["id"]: q for q in charger_questions(typ, n=500, seed=42, data_hotpot=args.data)}
+      retr = ClosedBM25Retriever(list(qs.values()))
+      for (modele, cond), lignes in sorted(runs.items()):
+        if cond[0] != typ or cond[3] != 4 or cond[6] != "42" or cond[7] != 0:
             continue
         r, exemples = typologie(lignes, mesurer(lignes, qs, retr))
-        res[court(modele)] = r
-        ex[court(modele)] = {k: [extrait(t) for t in rng.sample(v, min(5, len(v)))] for k, v in exemples.items()}
+        res[court(modele) + sfx] = r
+        ex[court(modele) + sfx] = {k: [extrait(t) for t in rng.sample(v, min(5, len(v)))] for k, v in exemples.items()}
         p = r["part_des_trajectoires"]
-        print(f"== {court(modele)} : {r['echecs']} échecs sur {r['trajectoires']} trajectoires")
+        print(f"== {court(modele)}{sfx} : {r['echecs']} échecs sur {r['trajectoires']} trajectoires")
         for k in CAUSES:
             print(f"  {k:24} {p[k]:6.1%} des trajectoires, {r['part_des_echecs'][k]:6.1%} des échecs")
         d = r["recherche_ratee_detail"]

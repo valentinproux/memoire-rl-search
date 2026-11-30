@@ -135,6 +135,9 @@ Sessions 10 à 13 faites (24-25 nov.) : H4 (SFT LoRA) soutenue pour `it-sft-ppo`
 (0,767 contre 0,770). Écrit dans le chapitre (sections H4 et 2Wiki), le résumé, la discussion, la conclusion (mémoire
 90 p.) et l'article court (`docs/papier/main.tex`, seules les valeurs 7B restent PENDING). Reste : 7B, sessions 14 à 17
 (quota Kaggle), puis `apres_session.sh` les analyse et remplit l'article.
+30 nov. : toutes les analyses étendues à 2Wiki et aux SFT (`data/questions_partie2.py`), détails en annexe
+(`analysis/details_partie2.py`, mémoire 135 p.). 2Wiki : l'élargissement de GRPO disparaît avec F1 >= 0,5 ; la référence
+du contrôle de sélection est l'asymétrie d'une fiabilisation pure (`analysis/asymetrie_fiabilisation_partie2.py`).
 
 Prochaine étape (partie 1, si reprise) : volet A complet (7 jeux, 500 questions) ; agents Search-R1 issus de la version Instruct (variante `-it-`) pour
 séparer règle de recherche et modèle ; H4 (BM25).

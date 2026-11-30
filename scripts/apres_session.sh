@@ -42,6 +42,8 @@ done
 echo "== Analyses"
 "$PY" analysis/confirmatoire_partie2.py --indir results/partie2
 "$PY" analysis/sensibilite_format_partie2.py --indir results/partie2 | tail -12
+"$PY" analysis/recherche_partie2.py --indir results/partie2 | tail -6
+"$PY" analysis/echecs_partie2.py --indir results/partie2 > /dev/null
 "$PY" analysis/complements_partie2.py --indir results/partie2 | tail -10
 "$PY" analysis/miroir_partie2.py --indir results/partie2
 "$PY" analysis/replication_partie2.py --indir results/partie2
@@ -70,6 +72,14 @@ if [ "$(n7b '^qwen2.5-7b-it-em-grpo')" -ge 2 ] && [ "$(n7b '^Qwen2.5-7B-Instruct
   "$PY" analysis/diversite_partie2.py --indir results/partie2 --taille 7
   "$PY" analysis/modeles_fiabilisation_partie2.py --indir results/partie2 --taille 7
 fi
+
+echo "== Analyses étendues (2Wiki, SFT) et détails pour l'annexe"
+"$PY" analysis/extrapolation_partie2.py --indir results/partie2 > /dev/null
+"$PY" analysis/mecanisme_partie2.py --indir results/partie2 > /dev/null
+"$PY" analysis/predicteurs_partie2.py --indir results/partie2 > /dev/null
+"$PY" analysis/exploratoire_partie2.py --indir results/partie2 > /dev/null
+if [ -f docs/partie2/genere/equivalents_2wiki.json ]; then "$PY" analysis/asymetrie_fiabilisation_partie2.py | tail -8; fi
+"$PY" analysis/details_partie2.py
 
 echo "== Valeurs des sections en attente de l'article (H4, 2Wiki, 7B)"
 "$PY" analysis/macros_attente.py --verifier docs/papier/main.tex | head -3

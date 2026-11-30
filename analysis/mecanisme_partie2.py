@@ -46,17 +46,18 @@ def main(argv=None):
     ap.add_argument("--data", default="data/raw/hotpot_distractor/validation.parquet")
     ap.add_argument("--out", default="docs/partie2/genere/mecanisme.json")
     args = ap.parse_args(argv)
-    from data.hotpot_distractor import charger as charger_q
+    from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
     runs = charger(args.indir)
     dep = court(DEPART["it"])
     res = {}
-    for nom, filtre in (("principal", "42"), ("difficile", "ids-difficiles-ponts")):
-        sel = {court(m): L for (m, c), L in runs.items() if c[0] == "bridge" and c[3] == 4 and c[6] == filtre}
+    for nom, filtre, typ in (("principal", "42", "bridge"), ("difficile", "ids-difficiles-ponts", "bridge"),
+                             ("2wiki", "42", "compositional")):
+        sel = {court(m): L for (m, c), L in runs.items() if c[0] == typ and c[3] == 4 and c[6] == filtre and c[7] == 0}
         if dep not in sel:
             continue
         ids_q = sorted({t["id"] for t in sel[dep]})
-        qs = {q["id"]: q for q in charger_q(args.data, "bridge", ids=ids_q)}
+        qs = {q["id"]: q for q in charger_questions(typ, ids=ids_q, data_hotpot=args.data)}
         retr = ClosedBM25Retriever(list(qs.values()))
         q_suffit = {i: set(qs[i]["gold_titles"]) <= titres(retr.search_in(i, qs[i]["question"], k=3)) for i in ids_q}
         mes_d = mesurer(sel[dep], qs, retr)
@@ -65,7 +66,7 @@ def main(argv=None):
         refs = [sel[dep][j]["golds"] for j in range(0, len(sel[dep]), 32)]
         res[f"entonnoir_{nom}"]["mots_par_reference"] = float(np.mean(
             [len((g if isinstance(g, str) else g[0]).split()) for g in refs]))
-        for ag in ("it-em-ppo", "it-em-grpo"):
+        for ag in [a for a in ("it-em-ppo", "it-em-grpo", "it-sft-ppo", "it-sft-depart") if a in sel]:
             mes_a = mesurer(sel[ag], qs, retr)
             em_a, t2_a = par_question(sel[ag], mes_a)
             res[f"entonnoir_{nom}"][ag] = resumer(mes_a)

@@ -167,8 +167,9 @@ def main(argv=None):
                 "D32": r["D"][-1], "bande_simultanee_k32": [r["simul_bas"][-1], r["simul_haut"][-1]],
                 "ic_ponctuel_k32": [r["ponct_bas"][-1], r["ponct_haut"][-1]], "D1": r["D"][0]}
     runs = charger(args.indir)
-    for typ in ("bridge", "comparison"):
-        h = {court(m): moities(L, c[2]) for (m, c), L in runs.items() if c[0] == typ and c[3] == 4 and c[6] == "42"}
+    for typ in ("bridge", "comparison", "compositional"):  # compositional : 2WikiMultiHopQA ; graine de génération 0
+        h = {court(m): moities(L, c[2]) for (m, c), L in runs.items()
+             if c[0] == typ and c[3] == 4 and c[6] == "42" and c[7] == 0}
         dep = court(DEPART["it"])
         for ag in sorted(k for k in h if k != dep):
             r = redistribution(h[ag], h[dep])
@@ -176,23 +177,29 @@ def main(argv=None):
             print(f"  {ag:12} {typ:10} questions qui changent : agent/départ {r['change_agent_depart']:.1f} "
                   f"(+{r['gagnees']:.1f} / −{r['perdues']:.1f}), départ/départ {r['change_depart_depart']:.0f} ; "
                   f"différence {r['difference']:+.1f} [{r['ic95'][0]:+.1f}, {r['ic95'][1]:+.1f}]")
-    # Composition (ponts) : d'où viennent les questions gagnées et perdues (agent tirages 16-31, départ tirages 0-15).
+    # Composition : d'où viennent les questions gagnées et perdues (agent tirages 16-31, départ tirages 0-15).
+    # Ponts (clés « agent ») et 2WikiMultiHopQA (clés « agent_compositional »).
     from analysis.recherche_partie2 import mesurer
-    from data.hotpot_distractor import charger as charger_q
+    from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
-    qs = {q["id"]: q for q in charger_q(args.data, "bridge", n=500, seed=42)}
-    retr = ClosedBM25Retriever(list(qs.values()))
-    ponts = {court(m): L for (m, c), L in runs.items() if c[0] == "bridge" and c[3] == 4 and c[6] == "42"}
-    dep = ponts[court(DEPART["it"])]
+    res["composition"], res["asymetrie_selection"] = {}, {}
     front = lambda L, moitie: {t["id"] for t in L if (int(t["sample"]) >= 16) == moitie and t["em"]}  # noqa: E731
-    for ag, L in sorted(ponts.items()):
+    for typ_c in ("bridge", "compositional"):
+      sfx = "" if typ_c == "bridge" else "_compositional"
+      qs = {q["id"]: q for q in charger_questions(typ_c, n=500, seed=42, data_hotpot=args.data)}
+      retr = ClosedBM25Retriever(list(qs.values()))
+      ponts = {court(m): L for (m, c), L in runs.items()
+               if c[0] == typ_c and c[3] == 4 and c[6] == "42" and c[7] == 0}
+      if court(DEPART["it"]) not in ponts:
+          continue
+      dep = ponts[court(DEPART["it"])]
+      for ag, L in sorted(ponts.items()):
         if ag == court(DEPART["it"]):
             continue
         B = [(t, m) for t, m in zip(L, mesurer(L, qs, retr)) if int(t["sample"]) >= 16]
         perdues, gagnees = front(dep, False) - front(L, True), front(L, True) - front(dep, False)
         tp = [(t, m) for t, m in B if t["id"] in perdues]
-        res["composition"] = res.get("composition", {})
-        res["composition"][ag] = {
+        res["composition"][ag + sfx] = {
             "perdues": len(perdues), "gagnees": len(gagnees),
             "sans_reponse_sur_perdues": float(np.mean([t["status"] != "answer" for t, _ in tp])),
             "sans_reponse_partout": float(np.mean([t["status"] != "answer" for t, _ in B])),
@@ -200,16 +207,15 @@ def main(argv=None):
             "trouve_2_reussites_gagnees": float(np.mean([m["trouve_2"] for t, m in B if t["id"] in gagnees and t["em"]])),
             "trouve_2_reussites_partout": float(np.mean([m["trouve_2"] for t, m in B if t["em"]])),
         }
-        print(f"  composition {ag} : " + ", ".join(f"{k} {v:.2f}" if isinstance(v, float) else f"{k} {v}"
-                                                  for k, v in res["composition"][ag].items()))
-    res["asymetrie_selection"] = {}
-    for ag, L in sorted(ponts.items()):
+        print(f"  composition {ag}{sfx} : " + ", ".join(f"{k} {v:.2f}" if isinstance(v, float) else f"{k} {v}"
+                                                  for k, v in res["composition"][ag + sfx].items()))
+      for ag, L in sorted(ponts.items()):
         if ag == court(DEPART["it"]):
             continue
         ids = sorted({t["id"] for t in dep} & {t["id"] for t in L})
         r = asymetrie_selection(matrice(dep, ids), matrice(L, ids))
-        res["asymetrie_selection"][ag] = r
-        print(f"  sélection {ag} : gain si sélection sur le départ {r['gain_selection_depart']:+.3f} "
+        res["asymetrie_selection"][ag + sfx] = r
+        print(f"  sélection {ag}{sfx} : gain si sélection sur le départ {r['gain_selection_depart']:+.3f} "
               f"({r['questions_depart']:.0f} q.), sur l'agent {r['gain_selection_agent']:+.3f} "
               f"({r['questions_agent']:.0f} q.) ; asymétrie {r['asymetrie']:+.3f} [{r['ic95'][0]:+.3f}, {r['ic95'][1]:+.3f}]")
     for k, v in res["effet_exclu"].items():

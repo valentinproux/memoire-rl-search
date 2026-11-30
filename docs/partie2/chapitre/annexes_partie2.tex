@@ -84,6 +84,39 @@ Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyse
 \clearpage
 {\scriptsize
 \input{\genere/detail_notation_paires.tex}}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_recherche.tex}}
+\caption{Qualité de la recherche par modèle et par jeu (paragraphes utiles de HotpotQA et de 2WikiMultiHopQA, recalculés pour chaque requête) et décomposition « trouver / lire » de l'écart d'EM au départ.}\label{tab:ann-recherche}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_echecs.tex}}
+\caption{Typologie des échecs (part des trajectoires, et entre parenthèses part des échecs), ponts de HotpotQA et 2WikiMultiHopQA ; à droite, détail des recherches ratées.}\label{tab:ann-echecs}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_cout.tex}}
+\caption{Comparaison à coût égal : coût moyen d'un essai, rapport, écart de réussite au plus petit et au plus grand budget avec bande simultanée, gain ou perte certifiés sur l'ensemble des budgets.}\label{tab:ann-cout}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_extrapolation.tex}}
+\caption{Extrapolation au-delà de 32 essais (modèle de difficulté bêta-binomial à excès de zéros) : part des questions hors de portée $\pi_0$, rapport de vraisemblance de l'excès de zéros, erreur d'ajustement et écart prédit à grand $k$ avec IC à 95~\%.}\label{tab:ann-extrapolation}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_redistribution.tex}}
+\caption{Redistribution de la frontière (questions qui changent de statut entre moitiés de tirages, contre la référence départ / départ), composition des questions gagnées et perdues, contrôle de sélection et asymétrie attendue sous fiabilisation pure (simulation, 200 répétitions).}\label{tab:ann-redistribution}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_predicteurs.tex}}
+\caption{Caractéristiques des questions et gain par question (régression linéaire, erreurs-types robustes) : coefficient standardisé et $p$ de chaque caractéristique.}\label{tab:ann-predicteurs}
+\end{table}
+\clearpage
+{\scriptsize
+\input{\genere/tableau_difficulte_complet.tex}}
 \end{landscape}
 \FloatBarrier
 

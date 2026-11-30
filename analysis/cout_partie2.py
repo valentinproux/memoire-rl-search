@@ -57,9 +57,11 @@ def main(argv=None):
     runs = charger(args.indir)
     dep = court(DEPART["it"])
     res = {}
-    for typ in ("bridge", "comparison"):
-        sel = {court(m): L for (m, c), L in runs.items() if c[0] == typ and c[3] == 4 and c[6] == "42"}
-        for ag in ("it-em-ppo", "it-em-grpo"):
+    for typ in ("bridge", "comparison", "compositional"):  # compositional : 2WikiMultiHopQA ; graine de génération 0
+        sel = {court(m): L for (m, c), L in runs.items()
+               if c[0] == typ and c[3] == 4 and c[6] == "42" and c[7] == 0}
+        # agents RL, puis modèles SFT (H4, ponts) quand leurs runs existent
+        for ag in [a for a in ("it-em-ppo", "it-em-grpo", "it-sft-ppo", "it-sft-depart") if a in sel]:
             a, b = reussites(sel[ag], 32), reussites(sel[dep], 32)
             ids = sorted(set(a) & set(b))
             c_a, c_b = np.array([a[i] for i in ids]), np.array([b[i] for i in ids])

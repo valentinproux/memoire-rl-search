@@ -44,6 +44,36 @@
   "q1_est_question": 0.3613716988569176,
   "recherches": 2.169875
  },
+ "it-sft-depart_bridge": {
+  "trajectoires": 16000,
+  "em": 0.317125,
+  "a_cherche": 0.8586875,
+  "trouve_2": 0.3859375,
+  "trouve_1": 0.8059375,
+  "trouve_2_si_cherche": 0.44945046946648226,
+  "em_si_trouve_2": 0.5023481781376519,
+  "em_si_non_trouve_2": 0.20071246819338423,
+  "repond_si_trouve_2": 0.9925506072874494,
+  "em_si_trouve_2_et_repond": 0.5061184532550171,
+  "requetes_repetees": 0.009280151393842346,
+  "q1_est_question": 0.009025402139893734,
+  "recherches": 1.061375
+ },
+ "it-sft-ppo_bridge": {
+  "trajectoires": 16000,
+  "em": 0.4038125,
+  "a_cherche": 0.964375,
+  "trouve_2": 0.6669375,
+  "trouve_1": 0.9394375,
+  "trouve_2_si_cherche": 0.6915748541801685,
+  "em_si_trouve_2": 0.5062318433136538,
+  "em_si_non_trouve_2": 0.19872396322011635,
+  "repond_si_trouve_2": 0.9199700121825508,
+  "em_si_trouve_2_et_repond": 0.5502699399001731,
+  "requetes_repetees": 0.10834413480233311,
+  "q1_est_question": 0.3683732987686325,
+  "recherches": 2.5624375
+ },
  "decomposition_it-em-grpo_bridge": {
   "point": {
    "ecart": 0.03831250000000003,
@@ -83,6 +113,48 @@
    "lire": [
     -0.02189416993681426,
     0.020486189877222213
+   ]
+  }
+ },
+ "decomposition_it-sft-depart_bridge": {
+  "point": {
+   "ecart": 0.06668750000000001,
+   "trouver": 0.018654637067192264,
+   "lire": 0.04803286293280776
+  },
+  "ic95": {
+   "ecart": [
+    0.056904687499999995,
+    0.07784843749999998
+   ],
+   "trouver": [
+    0.014923151018390089,
+    0.022937123971408253
+   ],
+   "lire": [
+    0.03922833946476593,
+    0.05846604655806776
+   ]
+  }
+ },
+ "decomposition_it-sft-ppo_bridge": {
+  "point": {
+   "ecart": 0.15337500000000004,
+   "trouver": 0.09984655212440084,
+   "lire": 0.05352844787559912
+  },
+  "ic95": {
+   "ecart": [
+    0.13194843750000002,
+    0.17593749999999997
+   ],
+   "trouver": [
+    0.08519546667880988,
+    0.11696656106510565
+   ],
+   "lire": [
+    0.02848839454757739,
+    0.07485226031497771
    ]
   }
  },
@@ -170,6 +242,93 @@
    "lire": [
     -0.05151235924267956,
     -0.013758121828391262
+   ]
+  }
+ },
+ "Qwen2.5-3B-Instruct_compositional": {
+  "trajectoires": 16000,
+  "em": 0.1675625,
+  "a_cherche": 0.8504375,
+  "trouve_2": 0.373875,
+  "trouve_1": 0.7599375,
+  "trouve_2_si_cherche": 0.4396266627471155,
+  "em_si_trouve_2": 0.37780006686726847,
+  "em_si_non_trouve_2": 0.04202435615891396,
+  "repond_si_trouve_2": 0.9593781344032096,
+  "em_si_trouve_2_et_repond": 0.3937968287158041,
+  "requetes_repetees": 0.02359079885353127,
+  "q1_est_question": 0.011685162048945395,
+  "recherches": 1.176125
+ },
+ "it-em-grpo_compositional": {
+  "trajectoires": 16000,
+  "em": 0.263125,
+  "a_cherche": 0.908625,
+  "trouve_2": 0.638625,
+  "trouve_1": 0.872875,
+  "trouve_2_si_cherche": 0.7028477094510936,
+  "em_si_trouve_2": 0.3832452534742611,
+  "em_si_non_trouve_2": 0.05084745762711865,
+  "repond_si_trouve_2": 0.7837150127226463,
+  "em_si_trouve_2_et_repond": 0.489010989010989,
+  "requetes_repetees": 0.005158893933140734,
+  "q1_est_question": 0.030747007841518778,
+  "recherches": 1.5428125
+ },
+ "it-em-ppo_compositional": {
+  "trajectoires": 16000,
+  "em": 0.2899375,
+  "a_cherche": 0.862375,
+  "trouve_2": 0.6149375,
+  "trouve_1": 0.83825,
+  "trouve_2_si_cherche": 0.7130743586026961,
+  "em_si_trouve_2": 0.4592946437646102,
+  "em_si_non_trouve_2": 0.019477357571822757,
+  "repond_si_trouve_2": 0.8441914828742758,
+  "em_si_trouve_2_et_repond": 0.5440645316638575,
+  "requetes_repetees": 0.16304295308498815,
+  "q1_est_question": 0.2654732569937672,
+  "recherches": 2.543125
+ },
+ "decomposition_it-em-grpo_compositional": {
+  "point": {
+   "ecart": 0.0955625,
+   "trouver": 0.08889661941003685,
+   "lire": 0.006665880589963128
+  },
+  "ic95": {
+   "ecart": [
+    0.08161562500000001,
+    0.10982187499999999
+   ],
+   "trouver": [
+    0.07728237450914598,
+    0.10101212283824429
+   ],
+   "lire": [
+    -0.00881928367944817,
+    0.021493544347293496
+   ]
+  }
+ },
+ "decomposition_it-em-ppo_compositional": {
+  "point": {
+   "ecart": 0.12237500000000001,
+   "trouver": 0.0809429322626327,
+   "lire": 0.04143206773736728
+  },
+  "ic95": {
+   "ecart": [
+    0.10286875000000001,
+    0.1444203125
+   ],
+   "trouver": [
+    0.06974093960331917,
+    0.09359847995062932
+   ],
+   "lire": [
+    0.0206566244575356,
+    0.06309985225728333
    ]
   }
  }

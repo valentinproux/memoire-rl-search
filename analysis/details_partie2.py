@@ -350,6 +350,144 @@ def tab_notation_modeles(sens):
     return "\n".join(L)
 
 
+# ---------- recherche, échecs, coût, extrapolation, redistribution, prédicteurs ----------
+
+MODELE = {"Qwen2.5-3B-Instruct": "départ", "it-em-ppo": "agent PPO", "it-em-grpo": "agent GRPO",
+          "it-sft-ppo": "SFT-PPO", "it-sft-depart": "SFT-départ"}
+JEU = {"bridge": "ponts", "comparison": "comparaisons", "compositional": "2Wiki"}
+
+
+def separer(cle):
+    """'it-em-ppo_compositional_jetons' -> ('it-em-ppo', 'compositional', 'jetons')."""
+    m = re.match(r"^(Qwen2\.5-3B-Instruct|it-[\w-]+?)_(bridge|comparison|compositional)(?:_(\w+))?$", cle)
+    return (m.group(1), m.group(2), m.group(3)) if m else (cle, "bridge", None)
+
+
+def pct(x, d=1):
+    return "--" if x is None or not np.isfinite(x) else f"{fr(100 * x, d)}~\\%"
+
+
+def tab_recherche(rech):
+    L = [r"\begin{tabular}{llcccccccccc}\toprule",
+         r"Jeu & Modèle & EM & cherche & 2 utiles & 2 utiles si cherche & EM si 2 utiles & EM sinon & répond si 2 utiles & "
+         r"EM si 2 utiles et répond & requêtes répétées & 1re requête = question\\\midrule"]
+    lignes = [(separer(k), v) for k, v in rech.items() if not k.startswith("decomposition_")]
+    for (m, t, _), r in sorted(lignes, key=lambda x: (list(JEU).index(x[0][1]), list(MODELE).index(x[0][0]))):
+        L.append(f"{JEU[t]} & {MODELE.get(m, m)} & {fr(r['em'])} & {pct(r['a_cherche'], 0)} & {pct(r['trouve_2'])} & "
+                 f"{pct(r['trouve_2_si_cherche'])} & {fr(r['em_si_trouve_2'])} & {fr(r['em_si_non_trouve_2'])} & "
+                 f"{pct(r['repond_si_trouve_2'], 0)} & {fr(r['em_si_trouve_2_et_repond'])} & "
+                 f"{pct(r['requetes_repetees'])} & {pct(r['q1_est_question'], 0)}\\\\")
+    L += [r"\midrule", r"\multicolumn{12}{l}{\emph{Décomposition de l'écart d'EM au départ (IC à 95~\%) :}}\\"]
+    for k, v in rech.items():
+        if not k.startswith("decomposition_"):
+            continue
+        m, t, _ = separer(k[len("decomposition_"):])
+        p, i = v["point"], v["ic95"]
+        L.append(f"\\multicolumn{{12}}{{l}}{{{JEU[t]}, {MODELE.get(m, m)} : écart {fr(p['ecart'], 3, True)} "
+                 f"{ic(*i['ecart'], 3, True)} = trouver {fr(p['trouver'], 3, True)} {ic(*i['trouver'], 3, True)} "
+                 f"+ lire {fr(p['lire'], 3, True)} {ic(*i['lire'], 3, True)}}}\\\\")
+    L.append(r"\bottomrule\end{tabular}")
+    return "\n".join(L)
+
+
+CAUSES = [("sans_reponse_budget", "budget épuisé"), ("sans_reponse_format", "format"),
+          ("sans_recherche", "sans recherche"), ("recherche_ratee", "recherche ratée"),
+          ("lecture_ratee_presque", "lecture presque juste"), ("lecture_ratee", "lecture ratée")]
+
+
+def tab_echecs(ech):
+    L = [r"\begin{tabular}{ll" + "c" * len(CAUSES) + r"ccc}\toprule",
+         r"Jeu & Modèle & " + " & ".join(n for _, n in CAUSES) +
+         r" & \multicolumn{3}{c}{recherche ratée : 1re requête = question / requête répétée / un seul utile}\\\midrule"]
+    for k, r in ech.items():
+        m, t = (k[:-len("_compositional")], "compositional") if k.endswith("_compositional") else (k, "bridge")
+        p, pe, d = r["part_des_trajectoires"], r["part_des_echecs"], r["recherche_ratee_detail"]
+        L.append(f"{JEU[t]} & {MODELE.get(m, m)} & " +
+                 " & ".join(f"{pct(p[c])} ({pct(pe[c], 0)})" for c, _ in CAUSES) +
+                 f" & {pct(d.get('q1_est_question'), 0)} & {pct(d.get('requete_repetee'), 0)} & "
+                 f"{pct(d.get('un_seul_utile'), 0)}\\\\")
+    L.append(r"\bottomrule\end{tabular}")
+    return "\n".join(L)
+
+
+def tab_cout(cout):
+    L = [r"\begin{tabular}{lllcccccc}\toprule",
+         r"Jeu & Modèle & Coût & par essai (modèle / départ) & rapport & $D$ au plus petit budget [bande] & "
+         r"$D$ au plus grand budget [bande] & gain certifié & perte certifiée\\\midrule"]
+    for k, r in cout.items():
+        m, t, c = separer(k)
+        L.append(f"{JEU[t]} & {MODELE.get(m, m)} & {c} & {fr(r['cout_agent'], 2)} / {fr(r['cout_depart'], 2)} & "
+                 f"{fr(r['rapport'], 2)} & {fr(r['D'][0], 3, True)} {ic(r['simul_bas'][0], r['simul_haut'][0], 3, True)} & "
+                 f"{fr(r['D'][-1], 3, True)} {ic(r['simul_bas'][-1], r['simul_haut'][-1], 3, True)} & "
+                 f"{'oui' if r['gain_certifie'] else 'non'} & {'oui' if r['perte_certifiee'] else 'non'}\\\\")
+    L.append(r"\bottomrule\end{tabular}")
+    return "\n".join(L)
+
+
+def tab_extrapolation(ex):
+    ks = ex["ks"]
+    cibles = [k for k in (32, 128, 1024, "inf") if k in ks]
+    L = [r"\begin{tabular}{llcccc" + "c" * len(cibles) + r"}\toprule",
+         r"Jeu & Modèle & $\pi_0$ modèle & $\pi_0$ départ & RV zéro (modèle) & erreur max ($k \leq 32$) & " +
+         " & ".join(f"$D({k})$" if k != "inf" else r"$D(\infty)$" for k in cibles) + r"\\\midrule"]
+    for k, r in ex.items():
+        if k == "ks":
+            continue
+        m, t, _ = separer(k)
+        z = r["ZIBB"]
+        cells = [f"{fr(z['D'][ks.index(c)], 3, True)} {ic(z['ic_bas'][ks.index(c)], z['ic_haut'][ks.index(c)], 3, True)}"
+                 for c in cibles]
+        L.append(f"{JEU[t]} & {MODELE.get(m, m)} & {fr(z['parametres_agent'][2])} & {fr(z['parametres_depart'][2])} & "
+                 f"{fr(r['lr_zero_agent']['statistique'], 1)} & {fr(z['erreur_max_k32_agent'])} & " + " & ".join(cells) + r"\\")
+    L.append(r"\bottomrule\end{tabular}")
+    return "\n".join(L)
+
+
+def tab_redistribution(comp, asym):
+    L = [r"\begin{tabular}{llccccccc}\toprule",
+         r"Jeu & Modèle & changent (modèle / départ, départ / départ) & excès [IC] & gagnées / perdues & "
+         r"2 utiles sur perdues & sans réponse sur perdues & asymétrie de sélection [IC] & "
+         r"attendue si fiabilisation pure [2,5 ; 97,5~\%]\\\midrule"]
+    for k, r in comp.get("redistribution", {}).items():
+        m, t, _ = separer(k)
+        if t == "comparison":
+            ck = None
+        else:
+            ck = m + ("" if t == "bridge" else "_compositional")
+        co = comp.get("composition", {}).get(ck) if ck else None
+        se = comp.get("asymetrie_selection", {}).get(ck) if ck else None
+        sim = (asym or {}).get(m + ("" if t == "bridge" else "_2wiki")) if ck else None
+        L.append(f"{JEU[t]} & {MODELE.get(m, m)} & {fr(r['change_agent_depart'], 1)} / {fr(r['change_depart_depart'], 0)} & "
+                 f"{fr(r['difference'], 1, True)} {ic(*r['ic95'], 1, True)} & "
+                 + (f"{co['gagnees']} / {co['perdues']} & {pct(co['trouve_2_sur_perdues'], 0)} & "
+                    f"{pct(co['sans_reponse_sur_perdues'], 0)}" if co else "-- & -- & --") + " & "
+                 + (f"{fr(se['asymetrie'], 3, True)} {ic(*se['ic95'], 3, True)}" if se else "--") + " & "
+                 + (f"{fr(sim['simulee_moyenne'], 3, True)} {ic(sim['simulee_2_5'], sim['simulee_97_5'], 3, True)}"
+                    if sim else "--") + r"\\")
+    L.append(r"\bottomrule\end{tabular}")
+    return "\n".join(L)
+
+
+VARS_P = {"rep_mots": "mots de la réponse", "rep_nombre": "réponse numérique", "q_mots": "mots de la question",
+          "q_suffit": "question suffit", "rang_pire": "rang du pire utile", "titres_nommes": "titres nommés"}
+
+
+def tab_predicteurs(pr):
+    L = [r"\begin{tabular}{llcc" + "c" * len(VARS_P) + r"}\toprule",
+         r"Jeu & Modèle & écart moyen & $R^2$ & " + " & ".join(VARS_P.values()) + r"\\\midrule"]
+    for k, r in pr.items():
+        if k.startswith(("description", "correlations")):
+            continue
+        m, t = (k[:-len("_compositional")], "compositional") if k.endswith("_compositional") else (k, "bridge")
+        cells = []
+        for v in VARS_P:
+            e = r["effets"].get(v)
+            cells.append("--" if e is None else f"{fr(e['ols_points'], 3, True)} ($p$ {fr(e['ols_p'], 2)})")
+        L.append(f"{JEU[t]} & {MODELE.get(m, m)} & {fr(r['constante'], 3, True)} & {fr(r['r2'])} & " + " & ".join(cells) + r"\\")
+    L.append(r"\bottomrule\end{tabular}")
+    return "\n".join(L)
+
+
 # ---------- annexe : toutes les courbes ----------
 
 TYPES = {"bridge": "ponts (HotpotQA)", "comparison": "comparaisons (HotpotQA)", "compositional": "2WikiMultiHopQA"}
@@ -425,6 +563,18 @@ def main(argv=None):
     if sens:
         Path(g, "detail_notation_paires.tex").write_text(tab_notation_paires(sens, res) + "\n")
         Path(g, "detail_notation_modeles.tex").write_text(tab_notation_modeles(sens) + "\n")
+    for nom, fonction, sources in (
+            ("detail_recherche.tex", tab_recherche, ("recherche.json",)),
+            ("detail_echecs.tex", tab_echecs, ("echecs.json",)),
+            ("detail_cout.tex", tab_cout, ("cout.json",)),
+            ("detail_extrapolation.tex", tab_extrapolation, ("extrapolation.json",)),
+            ("detail_predicteurs.tex", tab_predicteurs, ("predicteurs.json",))):
+        d = lire(g, sources[0])
+        if d:
+            Path(g, nom).write_text(fonction(d) + "\n")
+    comp = lire(g, "complements.json")
+    if comp:
+        Path(g, "detail_redistribution.tex").write_text(tab_redistribution(comp, lire(g, "asymetrie_fiabilisation.json")) + "\n")
     Path(g, "annexe_courbes.tex").write_text(annexe_courbes(g))
     print("écrit : figures 2Wiki et SFT, tableaux detail_*.tex, annexe_courbes.tex dans", g)
 

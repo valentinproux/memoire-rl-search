@@ -107,13 +107,13 @@ def main(argv=None):
     ap.add_argument("--outdir", default="docs/partie2/genere")
     ap.add_argument("--n-boot", type=int, default=500)
     args = ap.parse_args(argv)
-    from data.hotpot_distractor import charger as charger_q
+    from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
 
     runs = charger(args.indir)
     res = {}
-    for t in ("bridge", "comparison"):
-        qs = {q["id"]: q for q in charger_q(args.data, t, n=500, seed=42)}
+    for t in ("bridge", "comparison", "compositional"):  # compositional : 2WikiMultiHopQA (sessions 12 et 13)
+        qs = {q["id"]: q for q in charger_questions(t, n=500, seed=42, data_hotpot=args.data)}
         retr = ClosedBM25Retriever(list(qs.values()))
         mes = {}
         for (modele, cond), lignes in runs.items():

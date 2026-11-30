@@ -93,8 +93,16 @@ def figure(resultats, chemin):
     plt.close(fig)
 
 
-def latex(resultats):
-    L = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
+CHAPITRE = {f"{a}, {t}, T=4" for a in ("it-em-ppo", "it-em-grpo") for t in ("bridge", "comparison")}
+
+
+def latex(resultats, longue=False):
+    """Tableau par classe de difficulté. longue=False : lignes du chapitre (agents RL, ponts et comparaisons, T = 4) ;
+    longue=True : toutes les paires (T = 0, T = 8, 2WikiMultiHopQA, modèles SFT), en longtable pour l'annexe."""
+    if not longue:
+        resultats = {k: v for k, v in resultats.items() if k in CHAPITRE}
+    debut = r"\begin{longtable}{llrrrrrr}" if longue else r"\begin{tabular}{llrrrrrr}"
+    L = [debut, r"\toprule",
          r"Agent, type & Classe (départ, tirages 0--15) & $N$ & Départ & Agent & Écart [IC 95\,\%] & "
          r"Jamais résolues (départ / agent) & Sans réponse (agent) \\", r"\midrule"]
     for cle, R in resultats.items():
@@ -105,8 +113,11 @@ def latex(resultats):
                      f" & {r['agent_sans_reponse']:.0%} \\\\")
         L.append(r"\midrule")
     L[-1] = r"\bottomrule"
-    L.append(r"\end{tabular}")
-    return "\n".join(L).replace("%", r"\%").replace(r"\,\%", r"\,\%")
+    L.append(r"\end{longtable}" if longue else r"\end{tabular}")
+    if longue:  # en-tête répété sur chaque page
+        L.insert(4, r"\endhead")
+    # les « % » des valeurs deviennent « \% » ; celui de l'en-tête l'est déjà (sinon « \\% » : saut de ligne + commentaire)
+    return "\n".join(L).replace("%", r"\%").replace(r"\\%", r"\%")
 
 
 def main(argv=None):
@@ -137,6 +148,7 @@ def main(argv=None):
     if resultats:
         (out / "exploratoire.json").write_text(json.dumps(resultats, indent=1, ensure_ascii=False))
         (out / "tableau_difficulte.tex").write_text(latex(resultats) + "\n")
+        (out / "tableau_difficulte_complet.tex").write_text(latex(resultats, longue=True) + "\n")
         figure(resultats, out / "difficulte_tirages_separes.pdf")
     return resultats
 
