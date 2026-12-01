@@ -44,7 +44,19 @@ def f1_score(prediction, golds) -> float:
     return max(_f1(prediction, g) for g in _as_list(golds))
 
 
+# Observation renvoyée par la boucle officielle après une action invalide (ni <search>…</search> ni <answer>…</answer>),
+# copiée de search_r1/llm_agent/generation.py (execute_predictions). Elle contient elle-même des balises : on la
+# retire avant d'extraire la réponse ou de classer le statut (sinon « and » serait lu comme une réponse).
+MESSAGE_ACTION_INVALIDE = ("\nMy previous action is invalid. If I want to search, I should put the query between <search> "
+                           "and </search>. If I want to give the final answer, I should put the answer between <answer> "
+                           "and </answer>. Let me try again.\n")
+
+
+def sans_message_invalide(text: str) -> str:
+    return text.replace(MESSAGE_ACTION_INVALIDE, "")
+
+
 def extract_answer(text: str):
-    """Dernière réponse entre <answer> et </answer>, ou None."""
-    matches = re.findall(r"<answer>(.*?)</answer>", text, re.DOTALL)
+    """Dernière réponse entre <answer> et </answer>, ou None (message d'action invalide exclu)."""
+    matches = re.findall(r"<answer>(.*?)</answer>", sans_message_invalide(text), re.DOTALL)
     return matches[-1].strip() if matches else None

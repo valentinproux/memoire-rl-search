@@ -170,6 +170,17 @@ SESSIONS = {
         "files": [[(QWEN7_IT, TP2 + ["--seed", "1", "--shard", "1/2"])]],
         "tp": True,
     },
+    20: {
+        "titre": "session 20 : 7B, reprise des actions invalides de l'agent GRPO 7B (ponts, T = 4)",
+        "texte": ("Amendement du 1er décembre 2026, APRÈS les données 7B : l'agent écrit « =search> » au lieu de "
+                  "« <search> » dans 17 % des tirages des sessions 14 et 15, et la boucle gelée arrête alors la "
+                  "trajectoire. Chaque tirage concerné reprend à l'action invalide avec le message officiel de "
+                  "generation.py (scripts/reprise_invalides.py) : on obtient la boucle officielle de Search-R1 sans "
+                  "retirer les tirages valides. Analyse de sensibilité ; le verdict gelé reste le résultat principal."),
+        "files": [[(GRPO7, [])]],
+        "sources": ["valentinproux/memoire-partie2-s14", "valentinproux/memoire-partie2-s15"],
+        "reprise": True,
+    },
     6: {
         "titre": "session 6 : lecture croisée, variante « réponse forcée » (exploratoire)",
         "texte": ("Amendement du 13 novembre, après la session 5 : les lectures sans réponse (le lecteur voulait chercher "
@@ -368,6 +379,26 @@ for s in ("ppo", "depart"):
     assert r.returncode == 0, f"fusion {s} en échec"
 '''
 
+CELLULE_REPRISE = '''import os, time, glob
+WORK = Path("/kaggle/working")
+(WORK / "logs").mkdir(exist_ok=True)
+status = []
+env = dict(os.environ, VLLM_WORKER_MULTIPROC_METHOD="spawn", CUDA_VISIBLE_DEVICES="0,1")
+for model, _ in FILES[0]:
+    court = model.split("/")[-1].replace("SearchR1-nq_hotpotqa_train-", "")
+    entree = sorted(glob.glob(f"/kaggle/input/**/{court}_bridge_q500_n32_T4_temp0.7_chat_shard*.jsonl", recursive=True))
+    assert len(entree) == 2, f"moitiés attendues : 2, trouvées : {entree}"
+    nom = f"{court}_reprise"
+    cmd = ["python", "-u", "scripts/reprise_invalides.py", "--model", model, "--entree", *entree, "--data", PARQUET,
+           "--temperature", str(TEMP), "--max-tokens", str(MAX_TOKENS), "--max-model-len", str(MAX_MODEL_LEN),
+           "--tensor-parallel", "2", "--outdir", str(WORK / "results" / "partie2")]
+    t0 = time.time()
+    with open(WORK / "logs" / f"{nom}.log", "a") as f:
+        code = subprocess.run(cmd, cwd=CLONE, env=env, stdout=f, stderr=subprocess.STDOUT).returncode
+    status.append((nom, "0,1", code, round(time.time() - t0)))
+    print(f"{nom} code {code}, {time.time() - t0:.0f} s", flush=True)
+'''
+
 
 def source(texte):
     return texte.splitlines(keepends=True)
@@ -395,7 +426,8 @@ def generer(num, s, modele):
             "!pip freeze", "# torchao 0.10 préinstallé fait échouer l'import de peft (session 10, 23 nov.) ; inutilisé ici\n"
                            "!pip uninstall -y -q torchao\n!pip freeze", 1))
     cellules[4]["source"] = source(CELLULE_SFT if "entrainement" in s else CELLULE_FORCEE if "forcee" in s
-                                   else CELLULE_LECTURE if "lecture" in s else CELLULE_RUNS)
+                                   else CELLULE_LECTURE if "lecture" in s else CELLULE_REPRISE if s.get("reprise")
+                                   else CELLULE_RUNS)
     if s.get("tp"):  # un seul run à la fois, sur les deux GPU
         cellules[4]["source"] = source("".join(cellules[4]["source"]).replace(
             "CUDA_VISIBLE_DEVICES=str(gpu)", 'CUDA_VISIBLE_DEVICES="0,1"'))

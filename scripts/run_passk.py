@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eval.metrics import exact_match, extract_answer, f1_score  # noqa: E402
+from eval.metrics import exact_match, extract_answer, f1_score, sans_message_invalide  # noqa: E402
 
 SEED_EVAL, N_EVAL = 42, 500  # tirage d'évaluation : 500 questions par type, graine 42
 
@@ -35,7 +35,7 @@ def statut(t, max_turns):
     # Seule une recherche demandée APRÈS le dernier bloc de passages est une recherche refusée. Un <search> plus haut
     # dans la trajectoire a été exécuté (corrigé le 13 nov. : l'ancien test classait en « budget épuisé » des sorties
     # mal formées, par exemple chez it-em-grpo avec 1 recherche sur 4 permises).
-    fin = t["trajectory"].rsplit("</information>", 1)[-1]
+    fin = sans_message_invalide(t["trajectory"]).rsplit("</information>", 1)[-1]
     if re.search(r"<search>", fin):
         return "no_search_allowed" if max_turns == 0 else "budget_exhausted"
     return "format"  # ni réponse ni recherche : le modèle n'a pas suivi le format

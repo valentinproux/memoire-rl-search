@@ -307,3 +307,23 @@ devient ici une prédiction écrite avant les données.
 - **Prédictions (écrites avant) :** H1 soutenue ; H2 « fiabilisation seule » ; facteur de cotes et m(1) supérieurs à
   ceux du 3B GRPO (la littérature rapporte un gain de Search-R1 plus grand à 7B) ; pass@32 observé à moins de 3 points de
   la prédiction de la fiabilisation pure.
+
+## Amendement du 1er décembre 2026 (APRÈS les données 7B, avant la reprise) : actions invalides de l'agent 7B
+
+- **Constat :** l'agent GRPO 7B (sessions 14 et 15) n'a pas de réponse au format dans 2 735 tirages sur 16 000 (17 %,
+  contre 1 % pour son départ et 0,6 % pour l'agent GRPO 3B) ; 2 714 de ces tirages s'arrêtent au premier tour sans
+  recherche, presque tous parce que le modèle écrit « =search> » au lieu de « <search> ». La boucle gelée
+  (`systems/searchr1.py`) termine alors la trajectoire ; `generation.py` de Search-R1 renvoie un message (« My previous
+  action is invalid… Let me try again. ») qui consomme un tour, et le modèle continue. Cet écart, connu et écrit dans la
+  boucle, était sans effet à 3B.
+- **Verdict principal inchangé :** H1 non soutenue, H2 « indéterminé » (règles appliquées telles quelles).
+- **Analyse de sensibilité (session 20) :** chaque tirage « format » dont l'action invalide précède le dernier tour reprend
+  à cet endroit (même préfixe, déjà tiré), avec le message officiel, et continue avec relance des actions invalides
+  suivantes (`scripts/reprise_invalides.py`, option `relance_invalide` de la boucle). Les autres tirages, qui n'ont
+  jamais rencontré d'action invalide, sont identiques dans la boucle officielle : le résultat est un tirage de la
+  boucle officielle de Search-R1. Agent noté `7b-it-em-grpo-relance`, apparié au même départ (64 essais, sessions 16 à 19).
+- **Règles :** H1, H2, essais équivalents et diversité à l'identique, sans correction de multiplicité supplémentaire.
+- **Prédictions (écrites avant la reprise, mais après avoir vu un calcul exploratoire limité aux tirages valides : pass@1
+  0,489, pass@32 0,682 contre 0,407 et 0,702) :** H1 soutenue ; H2 « fiabilisation seule » ou « indéterminé », pas
+  d'« élargissement » ; pass@1 de l'agent repris entre 0,43 et 0,49 (les tirages repris réussissent moins que les autres :
+  questions plus difficiles, un tour en moins).
