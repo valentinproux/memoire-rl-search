@@ -170,6 +170,35 @@ def macros(genere):
             v["h4.p.rhodep"] = tenue(b["rho"] < 0.5)
             v["h4.p.frontiere"] = tenue(all(x["H2"] in ("fiabilisation seule", "indéterminé") for x in (a, b)))
 
+    # --- H4 hors distribution (session 21, amendement du 1er décembre) : sft_2wiki.json
+    sw = lire(genere, "sft_2wiki.json")
+    if sw:
+        for court, pref in (("it-sft-ppo", "h4w.ppo"), ("it-sft-depart", "h4w.dep")):
+            if court not in sw:
+                continue
+            x = sw[court]
+            res = {"H1": x["H1"], "H2": x["H2"], "passk_agent": x["passk"], "passk_depart": x["passk_depart"],
+                   "D": x["D_depart"], "simul_bas": x["simul_bas"], "simul_haut": x["simul_haut"],
+                   "frontiere": x["frontiere"], "questions": x["questions"]}
+            v.update({f"{pref}.{k}": y for k, y in paire(res).items() if y is not None})
+            v.update({f"{pref}.H4": VERDICT_H4[x["H4"]], f"{pref}.rho": f2(x["rho"]), f"{pref}.rhoic": ic2(*x["rho_ic"]),
+                      f"{pref}.E1": s3(x["E_ppo"][0]), f"{pref}.E1ic": ic3(x["E_bas"][0], x["E_haut"][0]),
+                      f"{pref}.E32": s3(x["E_ppo"][-1]), f"{pref}.E32ic": ic3(x["E_bas"][-1], x["E_haut"][-1]),
+                      f"{pref}.pass32ppo": f3(x["passk_ppo"][-1]),
+                      f"{pref}.recherches": f2(x["recherches"]),
+                      f"{pref}.sansrep": f"{100 * (1 - x['statuts'].get('answer', 0)):.1f}\\%"})
+        v.update({"h4w.ppo2w.pass1": f3(sw["ppo"]["em"]), "h4w.ppo2w.recherches": f2(sw["ppo"]["recherches"]),
+                  "h4w.base.pass1": f3(sw["depart"]["em"]), "h4w.base.recherches": f2(sw["depart"]["recherches"])})
+        if "it-sft-ppo" in sw and "it-sft-depart" in sw:
+            a, b = sw["it-sft-ppo"], sw["it-sft-depart"]
+            # prédictions de l'amendement du 1er décembre (1 à 4)
+            v["h4w.p.verdicts"] = tenue(all(x["H1"] and x["H2"] != "élargissement" for x in (a, b)))
+            rho_hotpot = sft["it-sft-ppo"]["rho"] if sft and "it-sft-ppo" in sft else float("inf")
+            v["h4w.p.ppo"] = tenue(a["H4"] == "soutenue" and a["rho"] < rho_hotpot)
+            v["h4w.p.dep"] = tenue(b["H4"] in ("partiellement", "non soutenue") and b["rho"] < 0.5)
+            r_ppo, r_dep = sw["ppo"]["recherches"], sw["depart"]["recherches"]
+            v["h4w.p.recherche"] = tenue(abs(a["recherches"] - r_ppo) < abs(a["recherches"] - r_dep))
+
     # --- 2WikiMultiHopQA (sessions 12 et 13)
     eq, div, mf = (lire(genere, f"{n}_2wiki.json") for n in ("equivalents", "diversite", "modeles_fiabilisation"))
     if eq:
