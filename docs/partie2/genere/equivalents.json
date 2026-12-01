@@ -70,6 +70,8 @@
    ],
    "part_hors_64": 0.088,
    "pass32_predit_borne": false,
+   "g_borne_haute": false,
+   "part_boot_g_borne_haute": 0.0,
    "part_boot_borne": 0.0
   },
   "it-em-grpo_T4": {
@@ -127,6 +129,8 @@
    ],
    "part_hors_64": 0.043,
    "pass32_predit_borne": false,
+   "g_borne_haute": false,
+   "part_boot_g_borne_haute": 0.0,
    "part_boot_borne": 0.0
   },
   "it-em-ppo_T8": {
@@ -184,6 +188,8 @@
    ],
    "part_hors_64": 0.329,
    "pass32_predit_borne": false,
+   "g_borne_haute": false,
+   "part_boot_g_borne_haute": 0.0,
    "part_boot_borne": 0.147
   },
   "it-sft-ppo_T4": {
@@ -241,6 +247,8 @@
    ],
    "part_hors_64": 0.107,
    "pass32_predit_borne": true,
+   "g_borne_haute": false,
+   "part_boot_g_borne_haute": 0.0,
    "part_boot_borne": 1.0
   },
   "it-sft-depart_T4": {
@@ -298,6 +306,8 @@
    ],
    "part_hors_64": 0.0,
    "pass32_predit_borne": false,
+   "g_borne_haute": false,
+   "part_boot_g_borne_haute": 0.0,
    "part_boot_borne": 0.0
   }
  },

@@ -184,7 +184,7 @@ def main(argv=None):
     second = (dep, 4, 1) if (dep, 4, 1) in C else (dep, 8, 0) if args.type == "bridge" and (dep, 8, 0) in C else None
     cb = C[(dep, 4, 0)] + (C[second] if second else 0)
     nb = 64 if second else 32
-    candidats = [("it-em-ppo", 4), ("it-em-grpo", 4), ("it-em-ppo", 8), ("it-sft-ppo", 4), ("it-sft-depart", 4)] if args.taille == 3 else [("7b-it-em-grpo", 4)]
+    candidats = [("it-em-ppo", 4), ("it-em-grpo", 4), ("it-em-ppo", 8), ("it-sft-ppo", 4), ("it-sft-depart", 4)] if args.taille == 3 else [("7b-it-em-grpo", 4), ("7b-it-em-grpo-relance", 4)]
     agents = [ag for ag in candidats if (ag[0], ag[1], 0) in C]
     a, b, pi0, _ = ajuster(cb, n=nb)
     p, w = grille(a, b, pi0, args.grille)

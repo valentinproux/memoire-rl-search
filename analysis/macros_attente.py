@@ -112,11 +112,12 @@ def bloc_agent(pref, res_paire, eq, div, mf, cle_ag):
     return {f"{pref}.{k}": x for k, x in v.items() if x is not None}
 
 
-def paire_de(resultats, type_q, motif):
-    """Paire principale (500 questions, graine 42, T = 4, n = 32, graine de génération 0) dont l'agent contient `motif`."""
+def paire_de(resultats, type_q, motif, fin=False):
+    """Paire principale (500 questions, graine 42, T = 4, n = 32, graine de génération 0) dont l'agent contient `motif`
+    (fin=True : dont l'agent se termine par `motif`, pour ne pas confondre le 7B et sa reprise « -relance »)."""
     for p in (resultats or {}).get("paires", []):
         c = p["cond"]
-        if c[0] == type_q and c[2] == 32 and c[3] == 4 and c[6] == "42" and c[7] == 0 and motif in p["agent"]:
+        if c[0] == type_q and c[2] == 32 and c[3] == 4 and c[6] == "42" and c[7] == 0 and (p["agent"].endswith(motif) if fin else motif in p["agent"]):
             return p["res"]
     return None
 
@@ -189,7 +190,7 @@ def macros(genere):
 
     # --- 7B (sessions 14 à 17), comparé au GRPO 3B sur HotpotQA
     eq, div, mf = (lire(genere, f"{n}_7b.json") for n in ("equivalents", "diversite", "modeles_fiabilisation"))
-    rp = paire_de(R, "bridge", "7b-it-em-grpo")
+    rp = paire_de(R, "bridge", "7b-it-em-grpo-v0.3", fin=True)
     cle = "7b-it-em-grpo_T4"
     v.update(bloc_agent("b7", rp, eq, div, mf, cle))
     if div and "Qwen2.5-7B-Instruct_T4" in div["modeles"]:
@@ -206,6 +207,15 @@ def macros(genere):
             l7 = mf["agents"][cle]["modeles"]["cotes"]["parametres"]["facteur_cotes"]
             l3 = mf3["agents"]["it-em-grpo_T4"]["modeles"]["cotes"]["parametres"]["facteur_cotes"]
             v["b7.p.plusfort"] = tenue(l7 > l3 and eq["agents"][cle]["g"] > eq3["agents"]["it-em-grpo_T4"]["g"])
+
+    # --- 7B, reprise des actions invalides avec le message officiel (amendement du 1er décembre, session 20)
+    rr = paire_de(R, "bridge", "7b-it-em-grpo-v0.3-relance", fin=True)
+    cr = "7b-it-em-grpo-relance_T4"
+    v.update(bloc_agent("b7r", rr, eq, div, mf, cr))
+    if rr:
+        v["b7r.p.H1"] = tenue(rr["H1"])
+        v["b7r.p.H2"] = tenue(rr["H2"] != "élargissement")
+        v["b7r.p.pass1"] = tenue(0.43 <= rr["passk_agent"][0] <= 0.49)
     return v
 
 

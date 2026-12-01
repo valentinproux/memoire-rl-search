@@ -576,3 +576,33 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   +0,144 et −0,028 contre +0,067 : en deçà, redistribution. La référence du test miroir n'est pas 0.
 - Défaut ancien corrigé : l'en-tête du tableau par difficulté (« IC 95\\% ») coupait la fin de la ligne d'en-tête.
 - `apres_session.sh` lance désormais toutes ces analyses. Mémoire : 135 pages.
+
+## 1er décembre 2026
+
+- Sessions 14 à 19 (7B) toutes faites : agent GRPO 7B (14, 15), départ Qwen2.5-7B-Instruct graine 0 (16, 17) et graine 1
+  (18, 19), 8 000 trajectoires par moitié, aucune erreur. Départ : pass@1 0,405, pass@32 0,701, pass@64 0,724 (64 essais).
+- Verdict gelé (amendement du 24 nov.) : agent pass@1 0,403 contre 0,407 (D(1) −0,004), D(32) −0,020
+  [−0,057 ; +0,017], frontière 341 contre 351 (25 gagnées, 35 perdues, McNemar p 0,25) : H1 non soutenue, H2
+  « indéterminé ». Prédictions : H1 fausse, « fiabilisation seule » fausse, λ et m(1) plus grands qu'à 3B faux (λ 0,96),
+  loi des essais équivalents tenue (écart ≥ −0,019 [−0,047 ; +0,009]). Diversité : 3,0 réponses distinctes contre 7,8 ;
+  chaînage 10,6 % contre 6,3 %.
+- Défaut trouvé en reprenant : 17 % des tirages de l'agent 7B (2 735 sur 16 000) finissent sans réponse au format,
+  presque tous au premier tour parce que le modèle écrit « =search> » au lieu de « <search> » (12 trajectoires sur
+  16 000 pour l'agent 3B). La boucle gelée arrête alors la trajectoire ; `generation.py` de Search-R1 (vérifié sur le
+  dépôt) renvoie « My previous action is invalid… Let me try again. » et continue, l'action invalide consommant un tour.
+- Décision de l'utilisateur : reprendre seulement ces tirages, avec le message officiel (amendement écrit avant la
+  reprise). `scripts/reprise_invalides.py`, option `relance_invalide` de la boucle (désactivée par défaut), message exclu
+  de la notation (il contient lui-même `<answer> and </answer>`). Un essai local avec un faux modèle a révélé un défaut
+  (la boucle s'arrêtait au tour 0 quand aucune trajectoire n'y était active), corrigé avant le lancement.
+- Session 20 (37 min) : 2 735 tirages repris, tirages valides recopiés à l'identique (vérifié), 917 aboutissent à une
+  réponse ; 1 544 enchaînent 4 actions invalides (« .answer> », « =search> » : le premier caractère des balises est
+  abîmé ; hypothèse non vérifiée : calcul en fp16 sur T4). Agent repris : pass@1 0,425, D(1) +0,018 [−0,005 ; +0,042],
+  D(32) −0,016, frontière 343 contre 351, g 1,16 [1,00 ; 1,35], écart à la fiabilisation pure −0,020 [−0,047 ; +0,006].
+  H1 non soutenue, H2 « indéterminé » : verdict inchangé. Prédictions : « H1 soutenue » fausse, « pas d'élargissement »
+  tenue, « pass@1 entre 0,43 et 0,49 » fausse (0,425). À 7B, l'agent GRPO ne fait pas mieux que son départ, même dans la
+  boucle officielle.
+- Discussion sur la valeur des extensions possibles : la plus utile pour l'article est H4 hors distribution (objection
+  « le SFT mémorise, le renforcement généralise »). Amendement écrit avant les données ; session 21 lancée (adaptateurs de
+  la session 10 évalués sur 2Wiki, moitiés sur deux GPU). Analyse : `sft_partie2.py --type compositional`.
+- `apres_session.sh` modifié pendant qu'il tournait : bash lit le script au fil de l'exécution, d'où une fausse erreur de
+  syntaxe ; la fin a été relancée à part. Ne plus modifier ce script pendant un traitement.

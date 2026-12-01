@@ -70,6 +70,8 @@
    ],
    "part_hors_64": 0.0,
    "pass32_predit_borne": true,
+   "g_borne_haute": false,
+   "part_boot_g_borne_haute": 0.0,
    "part_boot_borne": 0.934
   },
   "it-em-grpo_T4": {
@@ -127,6 +129,8 @@
    ],
    "part_hors_64": 0.374,
    "pass32_predit_borne": false,
+   "g_borne_haute": false,
+   "part_boot_g_borne_haute": 0.0,
    "part_boot_borne": 0.087
   }
  },

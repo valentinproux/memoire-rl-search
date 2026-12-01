@@ -92,7 +92,7 @@ def main(argv=None):
     else:  # un seul run du départ
         c64, n_dep = C3[(dep, 4, 0)], 32
     C = {(m, t): v for (m, t, g), v in C3.items() if g == 0}
-    agents = tuple(a for a in (AGENTS + SFT if args.taille == 3 else (("7b-it-em-grpo", 4),)) if a in C)
+    agents = tuple(a for a in (AGENTS + SFT if args.taille == 3 else (("7b-it-em-grpo", 4), ("7b-it-em-grpo-relance", 4))) if a in C)
     rng = np.random.default_rng(0)
     res = {"questions": len(ids), "ks": KS, "essais_depart": n_dep,
            "depart_64": [float(pass_at_k(n_dep, c64, k).mean()) for k in (1, 32, n_dep)], "agents": {}, "puissance": {}}
