@@ -60,4 +60,3 @@ python scripts/smoke_test.py --n 20     # sur Kaggle, GPU T4
 - Search-R1 : https://github.com/PeterGriffinJin/Search-R1 (Apache 2.0)
 - Checkpoints : https://huggingface.co/collections/PeterJinGo/search-r1-v03
 - Jeux de QA : `RUC-NLPIR/FlashRAG_datasets` (format utilisé par Search-R1)
-- Note de projet complète : document Claude « Mémoire M2 — Agents de recherche entraînés par RL »
