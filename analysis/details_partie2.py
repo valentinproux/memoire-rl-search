@@ -19,7 +19,9 @@ import numpy as np
 KS = [1, 2, 4, 8, 16, 32]
 NOMS = {"Qwen2.5-3B-Instruct_T4": "départ, $T = 4$", "Qwen2.5-3B-Instruct_T8": "départ, $T = 8$",
         "it-em-ppo_T4": "agent PPO, $T = 4$", "it-em-grpo_T4": "agent GRPO, $T = 4$",
-        "it-em-ppo_T8": "agent PPO, $T = 8$", "it-sft-ppo_T4": "SFT-PPO", "it-sft-depart_T4": "SFT-départ"}
+        "it-em-ppo_T8": "agent PPO, $T = 8$", "it-sft-ppo_T4": "SFT-PPO", "it-sft-depart_T4": "SFT-départ",
+        "Qwen2.5-7B-Instruct_T4": "départ 7B", "7b-it-em-grpo_T4": "agent GRPO 7B",
+        "7b-it-em-grpo-relance_T4": "agent GRPO 7B (reprise)"}
 COUL = {"Qwen2.5-3B-Instruct_T4": "#6b7280", "Qwen2.5-3B-Instruct_T8": "#9ca3af", "it-em-ppo_T4": "#2563eb",
         "it-em-grpo_T4": "#d97706", "it-em-ppo_T8": "#0d9488", "it-sft-ppo_T4": "#7c3aed", "it-sft-depart_T4": "#db2777"}
 MODELES_F = ["identité", "puissance", "cotes", "logit-linéaire", "bimodalisation", "puissance+dispersion",
@@ -296,7 +298,7 @@ VERDICT = {"élargissement": "élargissement", "fiabilisation seule": "fiabilisa
 
 def cle_paire(cle):
     """'it-em-grpo_bridge_T4_difficiles' -> (agent, type, T, graine des questions)."""
-    m = re.match(r"^(it-[\w-]+?)_(bridge|comparison|compositional)_T(\d+)(_difficiles)?$", cle)
+    m = re.match(r"^((?:7b-)?it-[\w-]+?)_(bridge|comparison|compositional)_T(\d+)(_difficiles)?$", cle)
     return m.group(1), m.group(2), int(m.group(3)), "ids-difficiles-ponts" if m.group(4) else "42"
 
 
@@ -304,12 +306,12 @@ def tab_notation_paires(sens, resultats):
     em = {}
     for p in (resultats or {}).get("paires", []):
         c = p["cond"]
-        if c[2] == 32 and c[7] == 0 and "qwen2.5-7b" not in p["agent"].lower():
-            ag = re.search(r"it-(em|sft)-[a-z]+", p["agent"]).group(0)
+        if c[2] == 32 and c[7] == 0:
+            # nom court : it-em-grpo (3B), 7b-it-em-grpo, 7b-it-em-grpo-relance (7B), it-sft-ppo…
+            ag = p["agent"].replace("qwen2.5-3b-", "").replace("qwen2.5-", "").replace("-v0.3", "")
             em[(ag, c[0], c[3], c[6])] = p["res"]
-    # paires du 3B seulement : cle_paire ne reconnaît pas les noms du 7B (section à part)
     cles = sorted({k[len("paire_f1_"):] for k in sens if k.startswith("paire_f1_")
-                   and re.match(r"^it-[\w-]+?_(bridge|comparison|compositional)_T\d+(_difficiles)?$", k[len("paire_f1_"):])},
+                   and re.match(r"^(7b-)?it-[\w-]+?_(bridge|comparison|compositional)_T\d+(_difficiles)?$", k[len("paire_f1_"):])},
                   key=lambda k: (list(TYPES).index(cle_paire(k)[1]), cle_paire(k)[3], cle_paire(k)[2], k))
     L = [r"\begin{longtable}{lllccccl}",
          r"\caption{Sensibilité du verdict à la notation, pour chaque paire évaluée (32 essais) : écart au départ au "
@@ -355,13 +357,14 @@ def tab_notation_modeles(sens):
 # ---------- recherche, échecs, coût, extrapolation, redistribution, prédicteurs ----------
 
 MODELE = {"Qwen2.5-3B-Instruct": "départ", "it-em-ppo": "agent PPO", "it-em-grpo": "agent GRPO",
-          "it-sft-ppo": "SFT-PPO", "it-sft-depart": "SFT-départ"}
+          "it-sft-ppo": "SFT-PPO", "it-sft-depart": "SFT-départ", "Qwen2.5-7B-Instruct": "départ 7B",
+          "7b-it-em-grpo": "agent GRPO 7B", "7b-it-em-grpo-relance": "agent GRPO 7B (reprise)"}
 JEU = {"bridge": "ponts", "comparison": "comparaisons", "compositional": "2Wiki"}
 
 
 def separer(cle):
     """'it-em-ppo_compositional_jetons' -> ('it-em-ppo', 'compositional', 'jetons')."""
-    m = re.match(r"^(Qwen2\.5-3B-Instruct|it-[\w-]+?)_(bridge|comparison|compositional)(?:_(\w+))?$", cle)
+    m = re.match(r"^(Qwen2\.5-[37]B-Instruct|(?:7b-)?it-[\w-]+?)_(bridge|comparison|compositional)(?:_(\w+))?$", cle)
     return (m.group(1), m.group(2), m.group(3)) if m else (cle, "bridge", None)
 
 
@@ -499,7 +502,9 @@ ECH = {"q42": "échantillon principal (500 q.)", "q43": "vivier (1~000 q., 16 ti
        "qids-difficiles-ponts": "sous-ensemble difficile $S_D$ (344 q.)",
        "qids-difficiles-ppo": "miroir $S_A$ de l'agent PPO (307 q.)",
        "qids-difficiles-grpo": "miroir $S_A$ de l'agent GRPO (309 q.)"}
-AGENT = {"it-em-ppo": "agent PPO", "it-em-grpo": "agent GRPO", "it-sft-ppo": "SFT-PPO", "it-sft-depart": "SFT-départ"}
+AGENT = {"it-em-ppo": "agent PPO", "it-em-grpo": "agent GRPO", "it-sft-ppo": "SFT-PPO", "it-sft-depart": "SFT-départ",
+         "7b-it-em-grpo": "agent GRPO 7B", "7b-it-em-grpo-relance": "agent GRPO 7B (reprise)",
+         "Qwen2.5-7B-Instruct": "départ 7B"}
 
 
 def annexe_courbes(genere):
@@ -556,8 +561,9 @@ def main(argv=None):
     if sft:
         fig_sft(sft, Path(g, "sft_passk.pdf"))
         Path(g, "detail_sft.tex").write_text(tab_sft(sft) + "\n")
-    blocs_eq, blocs_dv, blocs_mf = (("HotpotQA", eq), ("2Wiki", eq2)), (("HotpotQA", dv), ("2Wiki", dv2)), \
-        (("HotpotQA", mf), ("2Wiki", mf2))
+    eq7, dv7, mf7 = (lire(g, f"{n}_7b.json") for n in ("equivalents", "diversite", "modeles_fiabilisation"))
+    blocs_eq, blocs_dv, blocs_mf = (("HotpotQA", eq), ("2Wiki", eq2), ("HotpotQA 7B", eq7)), \
+        (("HotpotQA", dv), ("2Wiki", dv2), ("HotpotQA 7B", dv7)), (("HotpotQA", mf), ("2Wiki", mf2), ("HotpotQA 7B", mf7))
     Path(g, "detail_equivalents.tex").write_text(tab_equivalents(blocs_eq) + "\n")
     Path(g, "detail_puissance.tex").write_text(tab_puissance(blocs_eq) + "\n")
     Path(g, "detail_diversite.tex").write_text(tab_diversite(blocs_dv) + "\n")
@@ -568,12 +574,14 @@ def main(argv=None):
         Path(g, "detail_notation_paires.tex").write_text(tab_notation_paires(sens, res) + "\n")
         Path(g, "detail_notation_modeles.tex").write_text(tab_notation_modeles(sens) + "\n")
     for nom, fonction, sources in (
-            ("detail_recherche.tex", tab_recherche, ("recherche.json",)),
+            ("detail_recherche.tex", tab_recherche, ("recherche.json", "recherche_7b.json")),
             ("detail_echecs.tex", tab_echecs, ("echecs.json",)),
             ("detail_cout.tex", tab_cout, ("cout.json",)),
             ("detail_extrapolation.tex", tab_extrapolation, ("extrapolation.json",)),
             ("detail_predicteurs.tex", tab_predicteurs, ("predicteurs.json",))):
         d = lire(g, sources[0])
+        for autre in sources[1:]:  # 7B : mêmes clés, noms de modèles distincts
+            d = {**(d or {}), **(lire(g, autre) or {})} if d else d
         if d:
             Path(g, nom).write_text(fonction(d) + "\n")
     comp = lire(g, "complements.json")

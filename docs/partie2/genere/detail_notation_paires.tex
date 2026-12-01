@@ -13,6 +13,18 @@ agent PPO, ponts (HotpotQA), $T = 0$ & échantillon principal (500 q.)& EM stric
  & & réponse mentionnée & $-$0{,}063 & $-$0{,}220 & [$-$0{,}263 ; $-$0{,}177] & 42 / 152 & rétrécissement\\
  & & correspondance souple & $-$0{,}029 & $-$0{,}148 & [$-$0{,}189 ; $-$0{,}107] & 42 / 116 & rétrécissement\\
 \midrule
+agent GRPO 7B (reprise), ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}018 & $-$0{,}016 & [$-$0{,}052 ; $+$0{,}020] & 343 / 351 & indéterminé\\
+ & & balises réparées & $+$0{,}018 & $-$0{,}016 & [$-$0{,}052 ; $+$0{,}020] & 343 / 351 & indéterminé\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}022 & $-$0{,}008 & [$-$0{,}035 ; $+$0{,}019] & 436 / 440 & indéterminé\\
+ & & réponse mentionnée & $+$0{,}032 & $+$0{,}018 & [$-$0{,}020 ; $+$0{,}056] & 366 / 357 & fiabilisation seule\\
+ & & correspondance souple & $-$0{,}025 & $-$0{,}064 & [$-$0{,}097 ; $-$0{,}031] & 360 / 392 & rétrécissement\\
+\midrule
+agent GRPO 7B, ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $-$0{,}004 & $-$0{,}020 & [$-$0{,}057 ; $+$0{,}017] & 341 / 351 & indéterminé\\
+ & & balises réparées & $-$0{,}004 & $-$0{,}020 & [$-$0{,}057 ; $+$0{,}017] & 341 / 351 & indéterminé\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}009 & $-$0{,}010 & [$-$0{,}038 ; $+$0{,}018] & 435 / 440 & indéterminé\\
+ & & réponse mentionnée & $-$0{,}005 & $-$0{,}030 & [$-$0{,}067 ; $+$0{,}007] & 342 / 357 & indéterminé\\
+ & & correspondance souple & $-$0{,}049 & $-$0{,}072 & [$-$0{,}106 ; $-$0{,}038] & 356 / 392 & rétrécissement\\
+\midrule
 agent GRPO, ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}038 & $+$0{,}008 & [$-$0{,}031 ; $+$0{,}047] & 350 / 346 & fiabilisation seule\\
  & & balises réparées & $+$0{,}063 & $+$0{,}012 & [$-$0{,}027 ; $+$0{,}051] & 352 / 346 & fiabilisation seule\\
  & & F1 $\geq 0{,}5$ & $+$0{,}043 & $+$0{,}000 & [$-$0{,}031 ; $+$0{,}031] & 436 / 436 & fiabilisation seule\\

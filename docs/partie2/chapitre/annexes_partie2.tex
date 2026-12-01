@@ -116,7 +116,7 @@ Contrôle : départ contre départ & & \multicolumn{3}{c}{$\lambda$ = 0,99, $\si
 \FloatBarrier
 
 \section{Résultats détaillés}\label{ann:details-p2}
-Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyses exploratoires du chapitre, pour HotpotQA (ponts, $T = 4$ et $T = 8$, modèles SFT) et pour 2WikiMultiHopQA. Les tableaux sont produits par \texttt{analysis/details\_partie2.py} à partir des fichiers JSON des analyses, sans recalcul ni saisie à la main. Les intervalles sont des IC à 95~\% par bootstrap des questions, sauf mention contraire.
+Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyses exploratoires du chapitre, pour HotpotQA (ponts, $T = 4$ et $T = 8$, modèles SFT), pour 2WikiMultiHopQA et pour la paire 7B (agent GRPO dans la boucle gelée et après reprise des actions invalides, lignes « 7B »). Les tableaux sont produits par \texttt{analysis/details\_partie2.py} à partir des fichiers JSON des analyses, sans recalcul ni saisie à la main. Les intervalles sont des IC à 95~\% par bootstrap des questions, sauf mention contraire.
 
 \paragraph{Essais équivalents.} Pour chaque modèle comparé à son modèle de départ (64 essais réunis), $m(k)$ est le nombre d'essais du départ qui donne la même réussite que $k$ essais du modèle, divisé par $k$. Avec 64 essais du départ, $m(32)$ ne peut dépasser 2 : sa borne haute est tronquée. La prédiction « fiabilisation pure » est pass@$(32\,g)$ du départ, avec $g = m(1)$ ; quand $32\,g > 64$, elle est remplacée par pass@64, borne basse (signe $\geq$), et l'écart observé moins prédit devient une borne haute (signe $\leq$).
 
