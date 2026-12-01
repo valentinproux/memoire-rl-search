@@ -6,6 +6,11 @@ Mémoire de Master 2 (IA). Ce dépôt contient le code des expériences.
 (Search-R1) décide-t-il mieux *quand* et *quoi* chercher qu'un harnais fixe
 (RAG, ReAct, IRCoT), et à quel coût ?
 
+## État (décembre 2026)
+
+- **Partie 1, terminée** : comparaison contrôlée des systèmes A0 à A5 (mini-expérience NQ / TriviaQA, 1 200 trajectoires) et article de 16 pages.
+- **Partie 2, en cours** (branche `partie2-passk`) : chaque checkpoint Search-R1 face à son propre modèle de départ, courbes pass@k appariées sur HotpotQA, pour savoir si le renforcement élargit ce que l'agent sait résoudre ou le rend seulement plus fiable au premier essai. Phase pilote sur Kaggle.
+
 ## Volets
 
 | Volet | Contenu | Calcul |
