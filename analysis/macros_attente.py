@@ -216,6 +216,18 @@ def macros(genere):
         v["b7r.p.H1"] = tenue(rr["H1"])
         v["b7r.p.H2"] = tenue(rr["H2"] != "élargissement")
         v["b7r.p.pass1"] = tenue(0.43 <= rr["passk_agent"][0] <= 0.49)
+    rc = lire(genere, "recherche_7b.json")
+    if rc:  # paragraphes utiles trouvés, décomposition « trouver / lire » (analysis/recherche_partie2.py --taille 7)
+        pct = lambda x: f"{100 * x:.1f}\\%"  # noqa: E731
+        for pref, m in (("b7.base", "Qwen2.5-7B-Instruct"), ("b7", "7b-it-em-grpo"), ("b7r", "7b-it-em-grpo-relance")):
+            if f"{m}_bridge" in rc:
+                v[f"{pref}.trouve"] = pct(rc[f"{m}_bridge"]["trouve_2"])
+        for pref, m in (("b7", "7b-it-em-grpo"), ("b7r", "7b-it-em-grpo-relance")):
+            d = rc.get(f"decomposition_{m}_bridge")
+            if d:
+                for k in ("trouver", "lire"):
+                    v[f"{pref}.d{k}"] = s3(d["point"][k])
+                    v[f"{pref}.d{k}ic"] = ic3(*d["ic95"][k])
     return v
 
 

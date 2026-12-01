@@ -106,13 +106,17 @@ def main(argv=None):
     ap.add_argument("--data", default="data/raw/hotpot_distractor/validation.parquet")
     ap.add_argument("--outdir", default="docs/partie2/genere")
     ap.add_argument("--n-boot", type=int, default=500)
+    ap.add_argument("--taille", type=int, default=3, choices=[3, 7],
+                    help="7 : paire 7B (ponts seulement, départ graine 0), sortie recherche_7b.json")
     args = ap.parse_args(argv)
     from data.questions_partie2 import charger_questions
     from retrieval.closed_bm25 import ClosedBM25Retriever
 
-    runs = charger(args.indir, taille=3)
+    runs = charger(args.indir, taille=args.taille)
+    if args.taille == 7:
+        runs = {k: v for k, v in runs.items() if k[1][7] == 0}
     res = {}
-    for t in ("bridge", "comparison", "compositional"):  # compositional : 2WikiMultiHopQA (sessions 12 et 13)
+    for t in ("bridge", "comparison", "compositional") if args.taille == 3 else ("bridge",):  # compositional : 2WikiMultiHopQA (sessions 12 et 13)
         qs = {q["id"]: q for q in charger_questions(t, n=500, seed=42, data_hotpot=args.data)}
         retr = ClosedBM25Retriever(list(qs.values()))
         mes = {}
@@ -121,7 +125,7 @@ def main(argv=None):
                 continue
             mes[modele] = mesurer(lignes, qs, retr)
             res[f"{court(modele)}_{t}"] = resumer(mes[modele])
-        dep = DEPART["it"]
+        dep = DEPART["it"] if args.taille == 3 else "Qwen2.5-7B-Instruct"
         print(f"== {t}")
         for modele, m in sorted(mes.items()):
             r = res[f"{court(modele)}_{t}"]
@@ -141,7 +145,7 @@ def main(argv=None):
                       f"{d['trouver']:+.3f} {tuple(round(x, 3) for x in ic['trouver'])} + lire {d['lire']:+.3f} "
                       f"{tuple(round(x, 3) for x in ic['lire'])}")
     Path(args.outdir).mkdir(parents=True, exist_ok=True)
-    (Path(args.outdir) / "recherche.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (Path(args.outdir) / ("recherche.json" if args.taille == 3 else "recherche_7b.json")).write_text(json.dumps(res, indent=1, ensure_ascii=False))
     return res
 
 

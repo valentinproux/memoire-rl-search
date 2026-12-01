@@ -1,0 +1,89 @@
+{
+ "Qwen2.5-7B-Instruct_bridge": {
+  "trajectoires": 16000,
+  "em": 0.407,
+  "a_cherche": 0.9234375,
+  "trouve_2": 0.4698125,
+  "trouve_1": 0.8853125,
+  "trouve_2_si_cherche": 0.5087648054145516,
+  "em_si_trouve_2": 0.5528801383530664,
+  "em_si_non_trouve_2": 0.2777319344571496,
+  "repond_si_trouve_2": 0.9901556471996807,
+  "em_si_trouve_2_et_repond": 0.5583769985221013,
+  "requetes_repetees": 0.007963902989283698,
+  "q1_est_question": 0.00521150592216582,
+  "recherches": 1.229125
+ },
+ "7b-it-em-grpo-relance_bridge": {
+  "trajectoires": 16000,
+  "em": 0.4255,
+  "a_cherche": 0.8930625,
+  "trouve_2": 0.535125,
+  "trouve_1": 0.8704375,
+  "trouve_2_si_cherche": 0.5992021834977955,
+  "em_si_trouve_2": 0.5533753795842093,
+  "em_si_non_trouve_2": 0.27830061844581877,
+  "repond_si_trouve_2": 0.9781593085727633,
+  "em_si_trouve_2_et_repond": 0.5657313432835821,
+  "requetes_repetees": 0.0024727645974759135,
+  "q1_est_question": 0.24921268108335082,
+  "recherches": 1.251375
+ },
+ "7b-it-em-grpo_bridge": {
+  "trajectoires": 16000,
+  "em": 0.403,
+  "a_cherche": 0.8283125,
+  "trouve_2": 0.500625,
+  "trouve_1": 0.8086875,
+  "trouve_2_si_cherche": 0.6043914585376896,
+  "em_si_trouve_2": 0.5605493133583022,
+  "em_si_non_trouve_2": 0.24505632040050063,
+  "repond_si_trouve_2": 0.9971285892634207,
+  "em_si_trouve_2_et_repond": 0.5621635157130337,
+  "requetes_repetees": 0.0023768203425639477,
+  "q1_est_question": 0.2648456953142685,
+  "recherches": 1.162625
+ },
+ "decomposition_7b-it-em-grpo_bridge": {
+  "point": {
+   "ecart": -0.003999999999999948,
+   "trouver": 0.008478004032542926,
+   "lire": -0.01247800403254292
+  },
+  "ic95": {
+   "ecart": [
+    -0.025539062500000004,
+    0.01992656249999997
+   ],
+   "trouver": [
+    5.703491602540848e-05,
+    0.01725165632357968
+   ],
+   "lire": [
+    -0.03309482249895935,
+    0.008157231611097578
+   ]
+  }
+ },
+ "decomposition_7b-it-em-grpo-relance_bridge": {
+  "point": {
+   "ecart": 0.018500000000000016,
+   "trouver": 0.017970617066952046,
+   "lire": 0.0005293829330479598
+  },
+  "ic95": {
+   "ecart": [
+    -0.003098437500000006,
+    0.042170312499999994
+   ],
+   "trouver": [
+    0.00956764863083561,
+    0.02755193724269538
+   ],
+   "lire": [
+    -0.019664469787325535,
+    0.022359499324646186
+   ]
+  }
+ }
+}

@@ -75,6 +75,7 @@ if [ "$(n7b '^qwen2.5-7b-it-em-grpo')" -ge 2 ] && [ "$(n7b '^Qwen2.5-7B-Instruct
   "$PY" analysis/equivalents_partie2.py --indir results/partie2 --taille 7
   "$PY" analysis/diversite_partie2.py --indir results/partie2 --taille 7
   "$PY" analysis/modeles_fiabilisation_partie2.py --indir results/partie2 --taille 7
+  "$PY" analysis/recherche_partie2.py --indir results/partie2 --taille 7 | tail -3
 fi
 
 echo "== Analyses étendues (2Wiki, SFT) et détails pour l'annexe"

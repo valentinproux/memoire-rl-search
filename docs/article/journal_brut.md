@@ -583,7 +583,7 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   (18, 19), 8 000 trajectoires par moitié, aucune erreur. Départ : pass@1 0,405, pass@32 0,701, pass@64 0,724 (64 essais).
 - Verdict gelé (amendement du 24 nov.) : agent pass@1 0,403 contre 0,407 (D(1) −0,004), D(32) −0,020
   [−0,057 ; +0,017], frontière 341 contre 351 (25 gagnées, 35 perdues, McNemar p 0,25) : H1 non soutenue, H2
-  « indéterminé ». Prédictions : H1 fausse, « fiabilisation seule » fausse, λ et m(1) plus grands qu'à 3B faux (λ 0,96),
+  « indéterminé ». Prédictions : H1 fausse, « fiabilisation seule » fausse, λ et m(1) plus grands qu'à 3B faux (λ 0,98 avec 64 essais du départ),
   loi des essais équivalents tenue (écart ≥ −0,019 [−0,047 ; +0,009]). Diversité : 3,0 réponses distinctes contre 7,8 ;
   chaînage 10,6 % contre 6,3 %.
 - Défaut trouvé en reprenant : 17 % des tirages de l'agent 7B (2 735 sur 16 000) finissent sans réponse au format,
