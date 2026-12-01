@@ -327,3 +327,24 @@ devient ici une prédiction écrite avant les données.
   0,489, pass@32 0,682 contre 0,407 et 0,702) :** H1 soutenue ; H2 « fiabilisation seule » ou « indéterminé », pas
   d'« élargissement » ; pass@1 de l'agent repris entre 0,43 et 0,49 (les tirages repris réussissent moins que les autres :
   questions plus difficiles, un tour en moins).
+
+## Amendement du 1er décembre 2026 (avant toute donnée) : H4 hors distribution, modèles SFT sur 2WikiMultiHopQA
+
+Motivation : H4 n'a été testée que sur les ponts HotpotQA, la distribution des traces d'entraînement. L'objection
+attendue est que le SFT mémorise et que le renforcement généralise : le gain du SFT pourrait disparaître hors
+distribution, là où les agents PPO et GRPO gardent le leur (sessions 12 et 13).
+
+- **Modèles :** les deux adaptateurs de la session 10, sans nouvel entraînement (fusion identique à la session 11).
+- **Évaluation (session 21) :** protocole de l'amendement 2Wiki du 24 novembre à l'identique (500 questions
+  « compositional », graine 42, n = 32, T = 4, température 0,7, 1 024 jetons par tour). Chaque modèle est coupé en deux
+  moitiés de questions, une par GPU. Comparaison aux runs départ (graine 0) et PPO de 2Wiki (sessions 12 et 13).
+- **Règles :** celles de l'amendement H4 du 23 novembre, à l'identique (H1 et H2 contre le départ ; E(k) contre l'agent
+  PPO, non-infériorité à 3 points en k = 1 et k = 32 ; ρ ; `it-sft-ppo` principal, `it-sft-depart` secondaire ; pas de
+  correction multiple). Code : `analysis/sft_partie2.py --type compositional`.
+- **Prédictions (écrites avant) :**
+  1. H1 soutenue pour les deux modèles ; H2 « fiabilisation seule » ou « indéterminé », pas d'« élargissement ».
+  2. `it-sft-ppo` : H4 « soutenue » (la non-infériorité à PPO tient hors distribution), mais ρ plus petit que sur
+     HotpotQA (2,38) : le surcroît sur PPO s'amenuise hors distribution.
+  3. `it-sft-depart` : H4 « partiellement » ou « non soutenue », ρ < 0,5 (sur HotpotQA son gain venait surtout de la
+     lecture, plus liée à la distribution d'entraînement).
+  4. `it-sft-ppo` cherche plus que le départ (recherches par trajectoire plus proches de PPO que du départ).

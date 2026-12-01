@@ -1,7 +1,8 @@
 """Partie 2 : H4, le fine-tuning supervisé sur les bonnes traces récupère-t-il le gain du renforcement ?
 (amendement du 23 novembre 2026, règles écrites avant les données d'évaluation des modèles entraînés).
 
-Pour chaque modèle entraîné (it-sft-ppo, principal ; it-sft-depart, secondaire), sur les 500 ponts (T = 4, n = 32) :
+Pour chaque modèle entraîné (it-sft-ppo, principal ; it-sft-depart, secondaire), sur les 500 ponts (T = 4, n = 32), ou
+sur les 500 questions 2WikiMultiHopQA avec --type compositional (amendement du 1er décembre 2026, mêmes règles) :
 - contre le modèle de départ : règle H2 du plan et H1 (gain au premier essai), via analyser_paire ;
 - contre l'agent PPO : E(k) = pass@k(SFT) − pass@k(PPO), IC à 95 % par bootstrap des questions (10 000 tirages) ;
   H4 « soutenue » si H1 tient et si les bornes basses de E(1) et E(32) dépassent −0,03 ; « partiellement » si H1 tient
@@ -71,9 +72,11 @@ def main(argv=None):
     ap.add_argument("--indir", default="results/partie2")
     ap.add_argument("--genere", default="docs/partie2/genere")
     ap.add_argument("--essai", default=None, help="analyser ce modèle déjà évalué à la place des modèles entraînés")
+    ap.add_argument("--type", default="bridge", choices=["bridge", "compositional"],
+                    help="compositional : 2WikiMultiHopQA (amendement du 1er déc.), sortie sft_2wiki.json")
     args = ap.parse_args(argv)
     runs = {court(m): L for (m, c), L in charger(args.indir).items()
-            if c[0] == "bridge" and c[3] == 4 and c[6] == "42" and c[2] == N}
+            if c[0] == args.type and c[3] == 4 and c[6] == "42" and c[2] == N and c[7] == 0}
     dep, ppo = court(DEPART["it"]), "it-em-ppo"
     cibles = [args.essai] if args.essai else [m for m in ENTRAINES if m in runs]
     if not cibles:
@@ -100,7 +103,7 @@ def main(argv=None):
         print(f"   ρ {rho:.2f} [{rho_ic[0]:.2f} ; {rho_ic[1]:.2f}] | recherches {x['recherches']:.2f}, "
               f"jetons {x['jetons']:.0f}, statuts " + ", ".join(f"{k} {v:.1%}" for k, v in x["statuts"].items()))
     if not args.essai:
-        Path(args.genere, "sft.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+        Path(args.genere, "sft.json" if args.type == "bridge" else "sft_2wiki.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     return res
 
 

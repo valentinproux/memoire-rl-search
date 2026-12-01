@@ -181,6 +181,20 @@ SESSIONS = {
         "sources": ["valentinproux/memoire-partie2-s14", "valentinproux/memoire-partie2-s15"],
         "reprise": True,
     },
+    21: {
+        "titre": "session 21 : H4 hors distribution, modèles SFT sur 2WikiMultiHopQA (compositional, T = 4)",
+        "texte": ("Amendement du 1er décembre 2026 (avant toute donnée) : les adaptateurs de la session 10, fusionnés comme "
+                  "en session 11, évalués avec le protocole 2Wiki des sessions 12 et 13. Chaque modèle est coupé en deux "
+                  "moitiés de questions, une par GPU (l'évaluation de it-sft-ppo a pris 8,6 h sur un seul GPU en "
+                  "session 11)."),
+        "files": [[("/tmp/qwen2.5-3b-it-sft-ppo", W2 + ["--shard", "0/2"]),
+                   ("/tmp/qwen2.5-3b-it-sft-depart", W2 + ["--shard", "0/2"])],
+                  [("/tmp/qwen2.5-3b-it-sft-ppo", W2 + ["--shard", "1/2"]),
+                   ("/tmp/qwen2.5-3b-it-sft-depart", W2 + ["--shard", "1/2"])]],
+        "sources": ["valentinproux/memoire-partie2-s10"],
+        "pip": "peft==0.21.2",
+        "fusion": True,
+    },
     6: {
         "titre": "session 6 : lecture croisée, variante « réponse forcée » (exploratoire)",
         "texte": ("Amendement du 13 novembre, après la session 5 : les lectures sans réponse (le lecteur voulait chercher "

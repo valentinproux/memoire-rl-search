@@ -50,6 +50,10 @@ echo "== Analyses"
 "$PY" analysis/synthese_partie2.py
 "$PY" analysis/cout_partie2.py --indir results/partie2
 if ls results/partie2/*it-sft-* >/dev/null 2>&1; then "$PY" analysis/sft_partie2.py --indir results/partie2; fi
+# H4 hors distribution (session 21) : quand les deux moitiés des deux modèles SFT sont là
+if [ "$(ls results/partie2/ 2>/dev/null | grep -c 'it-sft-.*_compositional_')" -ge 4 ]; then
+  "$PY" analysis/sft_partie2.py --indir results/partie2 --type compositional
+fi
 "$PY" analysis/budget_partie2.py --indir results/partie2
 "$PY" analysis/equivalents_partie2.py --indir results/partie2
 "$PY" analysis/diversite_partie2.py --indir results/partie2
