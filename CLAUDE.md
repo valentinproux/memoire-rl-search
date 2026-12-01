@@ -138,6 +138,12 @@ Sessions 10 à 13 faites (24-25 nov.) : H4 (SFT LoRA) soutenue pour `it-sft-ppo`
 30 nov. : toutes les analyses étendues à 2Wiki et aux SFT (`data/questions_partie2.py`), détails en annexe
 (`analysis/details_partie2.py`, mémoire 135 p.). 2Wiki : l'élargissement de GRPO disparaît avec F1 >= 0,5 ; la référence
 du contrôle de sélection est l'asymétrie d'une fiabilisation pure (`analysis/asymetrie_fiabilisation_partie2.py`).
+1er déc. : sessions 14 à 20 (7B) faites et rédigées (chapitre, résumé, discussion, conclusion, article). Verdict gelé :
+H1 non soutenue (0,403 contre 0,407), H2 « indéterminé ». L'agent 7B écrit « =search> » dans 17 % des tirages ; la session 20
+les reprend avec le message officiel de `generation.py` (`scripts/reprise_invalides.py`, agent `7b-it-em-grpo-relance`) :
+pass@1 0,425, verdict inchangé. Le départ 7B trouve déjà les 2 paragraphes utiles dans 47 % des cas. Session 21 (H4 hors
+distribution : modèles SFT sur 2Wiki, amendement écrit avant) lancée le 1er déc. ; ensuite `apres_session.sh 21`, puis
+rédiger. Ne jamais modifier `apres_session.sh` pendant qu'il tourne (bash le lit au fil de l'eau).
 
 Prochaine étape (partie 1, si reprise) : volet A complet (7 jeux, 500 questions) ; agents Search-R1 issus de la version Instruct (variante `-it-`) pour
 séparer règle de recherche et modèle ; H4 (BM25).
