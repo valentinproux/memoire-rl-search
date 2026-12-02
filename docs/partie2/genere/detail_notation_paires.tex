@@ -103,4 +103,16 @@ agent PPO, 2WikiMultiHopQA, $T = 4$ & échantillon principal (500 q.)& EM strict
  & & réponse mentionnée & $+$0{,}131 & $+$0{,}022 & [$-$0{,}027 ; $+$0{,}071] & 384 / 373 & fiabilisation seule\\
  & & correspondance souple & $+$0{,}083 & $-$0{,}062 & [$-$0{,}104 ; $-$0{,}020] & 392 / 423 & rétrécissement\\
 \midrule
+SFT-départ, 2WikiMultiHopQA, $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}082 & $+$0{,}054 & [$+$0{,}015 ; $+$0{,}093] & 372 / 345 & élargissement\\
+ & & balises réparées & $+$0{,}082 & $+$0{,}054 & [$+$0{,}015 ; $+$0{,}093] & 372 / 345 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}119 & $+$0{,}040 & [$+$0{,}004 ; $+$0{,}076] & 445 / 425 & élargissement\\
+ & & réponse mentionnée & $+$0{,}076 & $+$0{,}012 & [$-$0{,}031 ; $+$0{,}055] & 379 / 373 & fiabilisation seule\\
+ & & correspondance souple & $+$0{,}085 & $-$0{,}010 & [$-$0{,}046 ; $+$0{,}026] & 418 / 423 & fiabilisation seule\\
+\midrule
+SFT-PPO, 2WikiMultiHopQA, $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}219 & $+$0{,}066 & [$+$0{,}021 ; $+$0{,}111] & 378 / 345 & élargissement\\
+ & & balises réparées & $+$0{,}219 & $+$0{,}066 & [$+$0{,}021 ; $+$0{,}111] & 378 / 345 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}221 & $+$0{,}018 & [$-$0{,}021 ; $+$0{,}057] & 434 / 425 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}224 & $+$0{,}060 & [$+$0{,}016 ; $+$0{,}104] & 403 / 373 & élargissement\\
+ & & correspondance souple & $+$0{,}196 & $-$0{,}018 & [$-$0{,}057 ; $+$0{,}021] & 414 / 423 & fiabilisation seule\\
+\midrule
 \bottomrule\end{longtable}

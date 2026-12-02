@@ -333,6 +333,36 @@
    "requetes_repetees": 0.005158893933140734,
    "q1_est_question": 0.030747007841518778,
    "recherches": 1.5428125
+  },
+  "it-sft-ppo": {
+   "trajectoires": 16000,
+   "em": 0.387,
+   "a_cherche": 0.9544375,
+   "trouve_2": 0.7404375,
+   "trouve_1": 0.927125,
+   "trouve_2_si_cherche": 0.7757841660664003,
+   "em_si_trouve_2": 0.5114374947244028,
+   "em_si_non_trouve_2": 0.03202504213821334,
+   "repond_si_trouve_2": 0.9172786359415885,
+   "em_si_trouve_2_et_repond": 0.5575595840618386,
+   "requetes_repetees": 0.12582127343767052,
+   "q1_est_question": 0.18656276602711022,
+   "recherches": 2.6774375
+  },
+  "it-sft-depart": {
+   "trajectoires": 16000,
+   "em": 0.249625,
+   "a_cherche": 0.9266875,
+   "trouve_2": 0.4763125,
+   "trouve_1": 0.844,
+   "trouve_2_si_cherche": 0.5139947393269036,
+   "em_si_trouve_2": 0.45833880068232513,
+   "em_si_non_trouve_2": 0.05979233798782671,
+   "repond_si_trouve_2": 0.9877968770502559,
+   "em_si_trouve_2_et_repond": 0.4640010626992561,
+   "requetes_repetees": 0.022880555742901463,
+   "q1_est_question": 0.009442233762730155,
+   "recherches": 1.3691875
   }
  },
  "it-em-ppo_2wiki": {
@@ -386,6 +416,60 @@
   },
   "D1_si_question_suffit": 0.0625,
   "D1_si_question_ne_suffit_pas": 0.10854805013927576,
+  "questions_ou_la_question_suffit": 141,
+  "questions_ou_elle_ne_suffit_pas": 359
+ },
+ "it-sft-ppo_2wiki": {
+  "gagnees": {
+   "questions": 62,
+   "q_suffit": 0.3064516129032258,
+   "ecart_trouve_2": 0.4465725806451613,
+   "em_agent": 0.1935483870967742,
+   "em_depart": 0.0
+  },
+  "perdues": {
+   "questions": 29,
+   "q_suffit": 0.27586206896551724,
+   "ecart_trouve_2": 0.31896551724137934,
+   "em_agent": 0.0,
+   "em_depart": 0.07974137931034483
+  },
+  "autres": {
+   "questions": 409,
+   "q_suffit": 0.2787286063569682,
+   "ecart_trouve_2": 0.35780867970660146,
+   "em_agent": 0.44376528117359415,
+   "em_depart": 0.199190097799511
+  },
+  "D1_si_question_suffit": 0.2296099290780142,
+  "D1_si_question_ne_suffit_pas": 0.21544220055710306,
+  "questions_ou_la_question_suffit": 141,
+  "questions_ou_elle_ne_suffit_pas": 359
+ },
+ "it-sft-depart_2wiki": {
+  "gagnees": {
+   "questions": 47,
+   "q_suffit": 0.2765957446808511,
+   "ecart_trouve_2": 0.11236702127659574,
+   "em_agent": 0.06914893617021277,
+   "em_depart": 0.0
+  },
+  "perdues": {
+   "questions": 20,
+   "q_suffit": 0.3,
+   "ecart_trouve_2": 0.0921875,
+   "em_agent": 0.0,
+   "em_depart": 0.0421875
+  },
+  "autres": {
+   "questions": 433,
+   "q_suffit": 0.2817551963048499,
+   "ecart_trouve_2": 0.10183314087759815,
+   "em_agent": 0.2807448036951501,
+   "em_depart": 0.19154157043879907
+  },
+  "D1_si_question_suffit": 0.08244680851063829,
+  "D1_si_question_ne_suffit_pas": 0.08191155988857939,
   "questions_ou_la_question_suffit": 141,
   "questions_ou_elle_ne_suffit_pas": 359
  }

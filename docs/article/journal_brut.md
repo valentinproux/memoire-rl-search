@@ -606,3 +606,17 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   la session 10 évalués sur 2Wiki, moitiés sur deux GPU). Analyse : `sft_partie2.py --type compositional`.
 - `apres_session.sh` modifié pendant qu'il tournait : bash lit le script au fil de l'exécution, d'où une fausse erreur de
   syntaxe ; la fin a été relancée à part. Ne plus modifier ce script pendant un traitement.
+
+## 2 décembre 2026
+
+- Session 21 (modèles SFT sur 2Wiki, 6,8 h de calcul) : 32 000 trajectoires, 4 runs complets, aucun échec. `apres_session.sh 21` passé
+  en entier ; 50 fichiers dans `results/partie2/`. `details_partie2.py` produit aussi la figure et le tableau H4 sur 2Wiki.
+- Résultats (règles de l'amendement du 1er décembre) : SFT-PPO pass@1 0,387, pass@32 0,756, H4 « soutenue », ρ 1,79
+  [1,63 ; 2,02], E(1) +0,097, E(32) +0,050 ; SFT-départ 0,250 et 0,744, H4 « partiellement », ρ 0,67 [0,56 ; 0,82], E(1) −0,040.
+- Prédictions : (1) fausse (H1 tient, mais H2 « élargissement » pour les deux), (2) tenue, (3) fausse (verdict juste, mais ρ 0,67
+  au lieu de < 0,5), (4) tenue (2,68 recherches contre 2,54 pour PPO et 1,18 pour le départ).
+- Lecture : l'« élargissement » ne dépasse pas la fiabilisation pure (SFT-départ 0,744 contre 0,759 prédit, asymétrie +0,146
+  contre +0,152 ; SFT-PPO ≤ −0,018 [−0,054 ; +0,020]). Sous F1 ≥ 0,5, il disparaît pour SFT-PPO (+0,018) et subsiste pour SFT-départ
+  (+0,040, bande [+0,004 ; +0,076]) ; la fiabilisation pure n'est pas recalculée sous F1. Écrit tel quel, sans l'arranger.
+- Corrigé en passant : total des trajectoires et durée (523 183 et 88,5 h, arrêtés au 25 novembre jusqu'ici), menace « une seule
+  taille » et lecture d'ensemble, qui ignoraient la paire 7B.

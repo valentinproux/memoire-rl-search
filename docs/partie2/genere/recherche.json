@@ -290,6 +290,36 @@
   "q1_est_question": 0.2654732569937672,
   "recherches": 2.543125
  },
+ "it-sft-depart_compositional": {
+  "trajectoires": 16000,
+  "em": 0.249625,
+  "a_cherche": 0.9266875,
+  "trouve_2": 0.4763125,
+  "trouve_1": 0.844,
+  "trouve_2_si_cherche": 0.5139947393269036,
+  "em_si_trouve_2": 0.45833880068232513,
+  "em_si_non_trouve_2": 0.05979233798782671,
+  "repond_si_trouve_2": 0.9877968770502559,
+  "em_si_trouve_2_et_repond": 0.4640010626992561,
+  "requetes_repetees": 0.022880555742901463,
+  "q1_est_question": 0.009442233762730155,
+  "recherches": 1.3691875
+ },
+ "it-sft-ppo_compositional": {
+  "trajectoires": 16000,
+  "em": 0.387,
+  "a_cherche": 0.9544375,
+  "trouve_2": 0.7404375,
+  "trouve_1": 0.927125,
+  "trouve_2_si_cherche": 0.7757841660664003,
+  "em_si_trouve_2": 0.5114374947244028,
+  "em_si_non_trouve_2": 0.03202504213821334,
+  "repond_si_trouve_2": 0.9172786359415885,
+  "em_si_trouve_2_et_repond": 0.5575595840618386,
+  "requetes_repetees": 0.12582127343767052,
+  "q1_est_question": 0.18656276602711022,
+  "recherches": 2.6774375
+ },
  "decomposition_it-em-grpo_compositional": {
   "point": {
    "ecart": 0.0955625,
@@ -329,6 +359,48 @@
    "lire": [
     0.0206566244575356,
     0.06309985225728333
+   ]
+  }
+ },
+ "decomposition_it-sft-depart_compositional": {
+  "point": {
+   "ecart": 0.08206250000000001,
+   "trouver": 0.03439602436568707,
+   "lire": 0.04766647563431293
+  },
+  "ic95": {
+   "ecart": [
+    0.072125,
+    0.09225937499999998
+   ],
+   "trouver": [
+    0.029312552904217005,
+    0.04043431937070811
+   ],
+   "lire": [
+    0.03828675154386788,
+    0.056403255313597335
+   ]
+  }
+ },
+ "decomposition_it-sft-ppo_compositional": {
+  "point": {
+   "ecart": 0.2194375,
+   "trouver": 0.12308278395653117,
+   "lire": 0.0963547160434688
+  },
+  "ic95": {
+   "ecart": [
+    0.196803125,
+    0.2425484375
+   ],
+   "trouver": [
+    0.10838495144678444,
+    0.13769255564189825
+   ],
+   "lire": [
+    0.07272278914363828,
+    0.12013889854577683
    ]
   }
  }

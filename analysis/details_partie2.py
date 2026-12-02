@@ -136,7 +136,7 @@ def fig_fiabilisation(mf, cles, chemin):
     plt.close(fig)
 
 
-def fig_sft(sft, chemin):
+def fig_sft(sft, chemin, jeu="ponts, $T = 4$"):
     matplotlib, plt = plt_init()
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(9.2, 3.5))
     r0 = sft["it-sft-ppo"]
@@ -153,7 +153,7 @@ def fig_sft(sft, chemin):
         axe_k(matplotlib, ax)
         ax.legend(fontsize=7.5, frameon=False)
     a1.set(xlabel="k", ylabel="pass@k")
-    a1.set_title("H4 : pass@k (ponts, $T = 4$)", fontsize=10)
+    a1.set_title(f"H4 : pass@k ({jeu})", fontsize=10)
     a2.set(xlabel="k", ylabel="E(k) = pass@k(SFT) − pass@k(PPO)")
     a2.set_title("Écart à l'agent PPO (IC à 95 %)", fontsize=10)
     fig.tight_layout()
@@ -561,6 +561,10 @@ def main(argv=None):
     if sft:
         fig_sft(sft, Path(g, "sft_passk.pdf"))
         Path(g, "detail_sft.tex").write_text(tab_sft(sft) + "\n")
+    sft2 = lire(g, "sft_2wiki.json")  # H4 hors distribution (session 21)
+    if sft2:
+        fig_sft(sft2, Path(g, "sft_2wiki_passk.pdf"), "2WikiMultiHopQA")
+        Path(g, "detail_sft_2wiki.tex").write_text(tab_sft(sft2) + "\n")
     eq7, dv7, mf7 = (lire(g, f"{n}_7b.json") for n in ("equivalents", "diversite", "modeles_fiabilisation"))
     blocs_eq, blocs_dv, blocs_mf = (("HotpotQA", eq), ("2Wiki", eq2), ("HotpotQA 7B", eq7)), \
         (("HotpotQA", dv), ("2Wiki", dv2), ("HotpotQA 7B", dv7)), (("HotpotQA", mf), ("2Wiki", mf2), ("HotpotQA 7B", mf7))

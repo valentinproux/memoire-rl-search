@@ -198,5 +198,55 @@
    "requete_repetee": 0.513770655983976,
    "un_seul_utile": 0.8953430145217827
   }
+ },
+ "it-sft-depart_compositional": {
+  "trajectoires": 16000,
+  "echecs": 12006,
+  "part_des_trajectoires": {
+   "sans_reponse_budget": 0.0065625,
+   "sans_reponse_format": 0.01575,
+   "sans_recherche": 0.065125,
+   "recherche_ratee": 0.41075,
+   "lecture_ratee_presque": 0.1024375,
+   "lecture_ratee": 0.14975
+  },
+  "part_des_echecs": {
+   "sans_reponse_budget": 0.008745627186406797,
+   "sans_reponse_format": 0.020989505247376312,
+   "sans_recherche": 0.08678993836415126,
+   "recherche_ratee": 0.5473929701815758,
+   "lecture_ratee_presque": 0.13651507579543562,
+   "lecture_ratee": 0.19956688322505414
+  },
+  "recherche_ratee_detail": {
+   "q1_est_question": 0.012172854534388313,
+   "requete_repetee": 0.06588557516737675,
+   "un_seul_utile": 0.8151247717589775
+  }
+ },
+ "it-sft-ppo_compositional": {
+  "trajectoires": 16000,
+  "echecs": 9808,
+  "part_des_trajectoires": {
+   "sans_reponse_budget": 0.1208125,
+   "sans_reponse_format": 0.024625,
+   "sans_recherche": 0.02825,
+   "recherche_ratee": 0.1388125,
+   "lecture_ratee_presque": 0.0913125,
+   "lecture_ratee": 0.2091875
+  },
+  "part_des_echecs": {
+   "sans_reponse_budget": 0.19708401305057097,
+   "sans_reponse_format": 0.040171288743882545,
+   "sans_recherche": 0.04608482871125612,
+   "recherche_ratee": 0.2264477977161501,
+   "lecture_ratee_presque": 0.1489600326264274,
+   "lecture_ratee": 0.34125203915171287
+  },
+  "recherche_ratee_detail": {
+   "q1_est_question": 0.25123818099954975,
+   "requete_repetee": 0.49572264745610084,
+   "un_seul_utile": 0.8707789284106259
+  }
  }
 }

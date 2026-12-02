@@ -60,6 +60,18 @@
    ],
    "D1": -0.003999999999999964
   },
+  "7b-it-em-grpo-relance_bridge": {
+   "D32": -0.016,
+   "bande_simultanee_k32": [
+    -0.052280613254818746,
+    0.020280613254818745
+   ],
+   "ic_ponctuel_k32": [
+    -0.046407883706913164,
+    0.014407883706913167
+   ],
+   "D1": 0.018499999999999947
+  },
   "it-em-grpo_comparison": {
    "D32": 0.002,
    "bande_simultanee_k32": [
@@ -107,6 +119,30 @@
     0.05329406580998156
    ],
    "D1": 0.12237500000000041
+  },
+  "it-sft-depart_compositional": {
+   "D32": 0.054,
+   "bande_simultanee_k32": [
+    0.014571751584906083,
+    0.09342824841509392
+   ],
+   "ic_ponctuel_k32": [
+    0.022258226939840003,
+    0.08574177306016
+   ],
+   "D1": 0.08206250000000008
+  },
+  "it-sft-ppo_compositional": {
+   "D32": 0.066,
+   "bande_simultanee_k32": [
+    0.020505293178870697,
+    0.1114947068211293
+   ],
+   "ic_ponctuel_k32": [
+    0.029283903301334555,
+    0.10271609669866545
+   ],
+   "D1": 0.21943750000000076
   }
  },
  "redistribution": {
@@ -205,6 +241,30 @@
     9.0,
     45.0
    ]
+  },
+  "it-sft-depart_compositional": {
+   "questions": 500,
+   "change_agent_depart": 86.5,
+   "change_depart_depart": 86.0,
+   "gagnees": 60.5,
+   "perdues": 26.0,
+   "difference": 0.5,
+   "ic95": [
+    -14.0,
+    15.5
+   ]
+  },
+  "it-sft-ppo_compositional": {
+   "questions": 500,
+   "change_agent_depart": 110.0,
+   "change_depart_depart": 86.0,
+   "gagnees": 81.0,
+   "perdues": 29.0,
+   "difference": 24.0,
+   "ic95": [
+    6.487500000000004,
+    42.0
+   ]
   }
  },
  "composition": {
@@ -261,6 +321,24 @@
    "trouve_2_sur_perdues": 0.41761363636363635,
    "trouve_2_reussites_gagnees": 0.9828178694158075,
    "trouve_2_reussites_partout": 0.9717102443206173
+  },
+  "it-sft-depart_compositional": {
+   "perdues": 25,
+   "gagnees": 60,
+   "sans_reponse_sur_perdues": 0.03,
+   "sans_reponse_partout": 0.021625,
+   "trouve_2_sur_perdues": 0.36,
+   "trouve_2_reussites_gagnees": 0.824,
+   "trouve_2_reussites_partout": 0.8728643216080402
+  },
+  "it-sft-ppo_compositional": {
+   "perdues": 31,
+   "gagnees": 82,
+   "sans_reponse_sur_perdues": 0.24798387096774194,
+   "sans_reponse_partout": 0.1475,
+   "trouve_2_sur_perdues": 0.6350806451612904,
+   "trouve_2_reussites_gagnees": 0.9829268292682927,
+   "trouve_2_reussites_partout": 0.981618832634634
   }
  },
  "asymetrie_selection": {
@@ -328,6 +406,28 @@
    "ic95": [
     -0.0629345613766352,
     0.12473543779620803
+   ]
+  },
+  "it-sft-depart_compositional": {
+   "gain_selection_depart": 0.08838383838383838,
+   "questions_depart": 198.0,
+   "gain_selection_agent": -0.0581039755351682,
+   "questions_agent": 163.5,
+   "asymetrie": 0.1464878139190066,
+   "ic95": [
+    0.06265427543836634,
+    0.23733988445565493
+   ]
+  },
+  "it-sft-ppo_compositional": {
+   "gain_selection_depart": 0.1919191919191919,
+   "questions_depart": 198.0,
+   "gain_selection_agent": 0.03424657534246575,
+   "questions_agent": 146.0,
+   "asymetrie": 0.15767261657672615,
+   "ic95": [
+    0.059137863584202095,
+    0.25616450308152094
    ]
   }
  }

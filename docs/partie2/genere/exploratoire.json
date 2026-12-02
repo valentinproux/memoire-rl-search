@@ -1011,6 +1011,84 @@
    "em_si_reponse_depart": 0.9875
   }
  ],
+ "it-sft-depart, compositional, T=4": [
+  {
+   "classe": "0/16",
+   "questions": 199,
+   "reussite_depart": 0.020100502512562814,
+   "reussite_agent": 0.03925879396984925,
+   "ecart": [
+    0.019158291457286432,
+    0.009296870563037582,
+    0.029019712351535283
+   ],
+   "jamais_depart": 0.7788944723618091,
+   "jamais_agent": 0.6984924623115578,
+   "agent_sans_reponse": 0.02418341708542715,
+   "agent_format": 0.017587939698492462,
+   "agent_budget": 0.006595477386934673,
+   "agent_tronquees": 0.0,
+   "em_si_reponse_agent": 0.04023173479240425,
+   "em_si_reponse_depart": 0.021319120586275817
+  },
+  {
+   "classe": "1-3/16",
+   "questions": 141,
+   "reussite_depart": 0.11923758865248227,
+   "reussite_agent": 0.20611702127659576,
+   "ecart": [
+    0.08687943262411348,
+    0.0648018742138415,
+    0.10895699103438546
+   ],
+   "jamais_depart": 0.2907801418439716,
+   "jamais_agent": 0.1773049645390071,
+   "agent_sans_reponse": 0.025709219858155996,
+   "agent_format": 0.016843971631205674,
+   "agent_budget": 0.008865248226950355,
+   "agent_tronquees": 0.0,
+   "em_si_reponse_agent": 0.21155595996360327,
+   "em_si_reponse_depart": 0.12623181604880337
+  },
+  {
+   "classe": "4-8/16",
+   "questions": 118,
+   "reussite_depart": 0.3220338983050847,
+   "reussite_agent": 0.4856991525423729,
+   "ecart": [
+    0.16366525423728814,
+    0.13099916847452692,
+    0.19633134000004937
+   ],
+   "jamais_depart": 0.00847457627118644,
+   "jamais_agent": 0.0,
+   "agent_sans_reponse": 0.017478813559322015,
+   "agent_format": 0.013241525423728813,
+   "agent_budget": 0.00423728813559322,
+   "agent_tronquees": 0.0,
+   "em_si_reponse_agent": 0.49433962264150944,
+   "em_si_reponse_depart": 0.3357261181667587
+  },
+  {
+   "classe": "9-15/16",
+   "questions": 42,
+   "reussite_depart": 0.5505952380952381,
+   "reussite_agent": 0.71875,
+   "ecart": [
+    0.16815476190476192,
+    0.11610516173113847,
+    0.22020436207838537
+   ],
+   "jamais_depart": 0.0,
+   "jamais_agent": 0.0,
+   "agent_sans_reponse": 0.007440476190476164,
+   "agent_format": 0.005952380952380952,
+   "agent_budget": 0.001488095238095238,
+   "agent_tronquees": 0.0,
+   "em_si_reponse_agent": 0.7241379310344828,
+   "em_si_reponse_depart": 0.5589123867069486
+  }
+ ],
  "it-sft-ppo, bridge, T=4": [
   {
    "classe": "0/16",
@@ -1106,6 +1184,84 @@
    "agent_tronquees": 0.0125,
    "em_si_reponse_agent": 0.948051948051948,
    "em_si_reponse_depart": 0.9875
+  }
+ ],
+ "it-sft-ppo, compositional, T=4": [
+  {
+   "classe": "0/16",
+   "questions": 199,
+   "reussite_depart": 0.020100502512562814,
+   "reussite_agent": 0.12876884422110552,
+   "ecart": [
+    0.10866834170854271,
+    0.07956015962456245,
+    0.13777652379252298
+   ],
+   "jamais_depart": 0.7788944723618091,
+   "jamais_agent": 0.5879396984924623,
+   "agent_sans_reponse": 0.15577889447236182,
+   "agent_format": 0.010050251256281407,
+   "agent_budget": 0.1397613065326633,
+   "agent_tronquees": 0.005967336683417085,
+   "em_si_reponse_agent": 0.15252976190476192,
+   "em_si_reponse_depart": 0.021319120586275817
+  },
+  {
+   "classe": "1-3/16",
+   "questions": 141,
+   "reussite_depart": 0.11923758865248227,
+   "reussite_agent": 0.424645390070922,
+   "ecart": [
+    0.3054078014184397,
+    0.2527686234881021,
+    0.35804697934877733
+   ],
+   "jamais_depart": 0.2907801418439716,
+   "jamais_agent": 0.19148936170212766,
+   "agent_sans_reponse": 0.16400709219858156,
+   "agent_format": 0.020390070921985817,
+   "agent_budget": 0.1356382978723404,
+   "agent_tronquees": 0.007978723404255319,
+   "em_si_reponse_agent": 0.5079533404029692,
+   "em_si_reponse_depart": 0.12623181604880337
+  },
+  {
+   "classe": "4-8/16",
+   "questions": 118,
+   "reussite_depart": 0.3220338983050847,
+   "reussite_agent": 0.6239406779661016,
+   "ecart": [
+    0.3019067796610169,
+    0.2493126198107599,
+    0.3545009395112739
+   ],
+   "jamais_depart": 0.00847457627118644,
+   "jamais_agent": 0.03389830508474576,
+   "agent_sans_reponse": 0.13665254237288138,
+   "agent_format": 0.019597457627118644,
+   "agent_budget": 0.11069915254237288,
+   "agent_tronquees": 0.006355932203389831,
+   "em_si_reponse_agent": 0.7226993865030675,
+   "em_si_reponse_depart": 0.3357261181667587
+  },
+  {
+   "classe": "9-15/16",
+   "questions": 42,
+   "reussite_depart": 0.5505952380952381,
+   "reussite_agent": 0.8258928571428571,
+   "ecart": [
+    0.27529761904761907,
+    0.2090868067709912,
+    0.3415084313242469
+   ],
+   "jamais_depart": 0.0,
+   "jamais_agent": 0.0,
+   "agent_sans_reponse": 0.08333333333333337,
+   "agent_format": 0.023809523809523808,
+   "agent_budget": 0.046130952380952384,
+   "agent_tronquees": 0.013392857142857142,
+   "em_si_reponse_agent": 0.900974025974026,
+   "em_si_reponse_depart": 0.5589123867069486
   }
  ]
 }

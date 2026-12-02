@@ -58,6 +58,22 @@ HotpotQA & départ / départ & \multicolumn{5}{p{11cm}}{identité : log-vr. $-$8
 2Wiki & agent GRPO, $T = 4$ & puissance+dispersion & $g$ = 1{,}63, $\sigma$ = 1{,}00 & 36{,}2 & 0{,}056 & $-$0{,}035\\
 2Wiki & agent GRPO, $T = 4$ & cotes+dispersion & $\lambda$ = 2{,}06, $\sigma$ = 0{,}92 & 0{,}0 & 0{,}031 & $-$0{,}013\\
 2Wiki & agent GRPO, $T = 4$ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $-$50{,}9 [$-$65{,}6 ; $-$36{,}6]}\\\midrule
+2Wiki & SFT-PPO & identité & -- & 5494{,}3 & 0{,}228 & $-$0{,}054\\
+2Wiki & SFT-PPO & puissance & $g$ = 3{,}50 & 1567{,}2 & 0{,}054 & $+$0{,}054\\
+2Wiki & SFT-PPO & cotes & $\lambda$ = 5{,}41 & 1608{,}7 & 0{,}080 & $+$0{,}077\\
+2Wiki & SFT-PPO & logit-linéaire & $b$ = 2{,}25, $c$ = 1{,}41 & 1476{,}9 & 0{,}020 & $+$0{,}002\\
+2Wiki & SFT-PPO & bimodalisation & $\to 1$ = 0{,}02, $\to 0$ = 0{,}01 & 5241{,}3 & 0{,}219 & $-$0{,}059\\
+2Wiki & SFT-PPO & puissance+dispersion & $g$ = 2{,}98, $\sigma$ = 1{,}78 & 12{,}8 & 0{,}039 & $+$0{,}003\\
+2Wiki & SFT-PPO & cotes+dispersion & $\lambda$ = 4{,}66, $\sigma$ = 1{,}67 & 0{,}0 & 0{,}033 & $+$0{,}033\\
+2Wiki & SFT-PPO & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $+$20{,}8 [$-$29{,}8 ; $+$56{,}8]}\\\midrule
+2Wiki & SFT-départ & identité & -- & 625{,}3 & 0{,}099 & $-$0{,}042\\
+2Wiki & SFT-départ & puissance & $g$ = 1{,}72 & 8{,}3 & 0{,}012 & $+$0{,}012\\
+2Wiki & SFT-départ & cotes & $\lambda$ = 2{,}01 & 12{,}9 & 0{,}025 & $+$0{,}024\\
+2Wiki & SFT-départ & logit-linéaire & $b$ = 0{,}79, $c$ = 1{,}08 & 5{,}4 & 0{,}005 & $+$0{,}004\\
+2Wiki & SFT-départ & bimodalisation & $\to 1$ = 0{,}00, $\to 0$ = 0{,}00 & 629{,}0 & 0{,}098 & $-$0{,}042\\
+2Wiki & SFT-départ & puissance+dispersion & $g$ = 1{,}70, $\sigma$ = 0{,}29 & 0{,}0 & 0{,}010 & $+$0{,}010\\
+2Wiki & SFT-départ & cotes+dispersion & $\lambda$ = 1{,}98, $\sigma$ = 0{,}29 & 1{,}4 & 0{,}022 & $+$0{,}022\\
+2Wiki & SFT-départ & \multicolumn{5}{l}{log-vraisemblance puissance $-$ cotes : $+$2{,}3 [$-$5{,}4 ; $+$13{,}0]}\\\midrule
 2Wiki & départ / départ & \multicolumn{5}{p{11cm}}{identité : log-vr. $-$967{,}3 ; cotes : log-vr. $-$967{,}0, $\lambda$ = 1{,}02 ; cotes+dispersion : log-vr. $-$965{,}8, $\lambda$ = 1{,}02, $\sigma$ = 0{,}21}\\\midrule
 HotpotQA 7B & agent GRPO 7B & identité & -- & 3060{,}3 & 0{,}021 & $+$0{,}018\\
 HotpotQA 7B & agent GRPO 7B & puissance & $g$ = 0{,}93 & 3044{,}8 & 0{,}017 & $+$0{,}016\\
