@@ -569,6 +569,9 @@ def main(argv=None):
     blocs_eq, blocs_dv, blocs_mf = (("HotpotQA", eq), ("2Wiki", eq2), ("HotpotQA 7B", eq7)), \
         (("HotpotQA", dv), ("2Wiki", dv2), ("HotpotQA 7B", dv7)), (("HotpotQA", mf), ("2Wiki", mf2), ("HotpotQA 7B", mf7))
     Path(g, "detail_equivalents.tex").write_text(tab_equivalents(blocs_eq) + "\n")
+    eqf, eq2f = lire(g, "equivalents_f1.json"), lire(g, "equivalents_2wiki_f1.json")  # sensibilité F1 >= 0,5 (2 déc.)
+    if eqf or eq2f:
+        Path(g, "detail_equivalents_f1.tex").write_text(tab_equivalents((("HotpotQA", eqf), ("2Wiki", eq2f))) + "\n")
     Path(g, "detail_puissance.tex").write_text(tab_puissance(blocs_eq) + "\n")
     Path(g, "detail_diversite.tex").write_text(tab_diversite(blocs_dv) + "\n")
     Path(g, "detail_diversite_ecarts.tex").write_text(tab_diversite_ecarts(blocs_dv) + "\n")

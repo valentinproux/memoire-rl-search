@@ -68,6 +68,11 @@ def souple(t):
     return int(bool(t["em"]) or any(g and f" {g} " in p for g in (normalize_answer(x) for x in golds)))
 
 
+def f1_juste(t):
+    """EM, ou réponse balisée de F1 >= 0,5 avec une référence (sensibilité retenue)."""
+    return int(bool(t["em"]) or (t["status"] == "answer" and float(t["f1"]) >= 0.5))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--indir", default="results/partie2")
@@ -88,13 +93,12 @@ def main(argv=None):
             "em_reparee": float(np.mean([reparee(t) for t in L])),
             "em_mention": float(np.mean([t["em"] or mention(t) for t in L])),
             "em_souple": float(np.mean([souple(t) for t in L])),
-            "f1_05": float(np.mean([bool(t["em"]) or (t["status"] == "answer" and float(t["f1"]) >= 0.5) for t in L])),
+            "f1_05": float(np.mean([f1_juste(t) for t in L])),
         }
         souples[("reparee", modele, cond)] = [dict(t, em=reparee(t)) for t in L]
         souples[("mention", modele, cond)] = [dict(t, em=int(t["em"] or mention(t))) for t in L]
         souples[("souple", modele, cond)] = [dict(t, em=souple(t)) for t in L]
-        souples[("f1", modele, cond)] = [dict(t, em=int(bool(t["em"]) or (t["status"] == "answer" and float(t["f1"]) >= 0.5)))
-                                         for t in L]
+        souples[("f1", modele, cond)] = [dict(t, em=f1_juste(t)) for t in L]
     for k, v in sorted(res.items()):
         print(f"  {k:32} sans réponse {v['sans_reponse']:.1%}, dont réponse juste mentionnée {v['dont_reponse_mentionnee']:.1%}"
               f" | EM stricte {v['em_stricte']:.3f}, réparée {v['em_reparee']:.3f}, mention {v['em_mention']:.3f}")

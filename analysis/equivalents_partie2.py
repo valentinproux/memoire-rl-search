@@ -15,6 +15,8 @@ question, donc un pass@k sans biais jusqu'à k = 64, sans modèle paramétrique.
    s / sqrt(N) (s : écart-type par question de d_i(32), mesuré), la puissance pour un écart vrai delta est
    Phi(delta sqrt(N) / s − q), et le N nécessaire à 80 % est ((q + z_0,8) s / delta)^2.
 IC à 95 % par bootstrap des questions (1 000 tirages).
+--notation f1 (ajouté le 2 décembre, après les résultats de la session 21) : réussite = F1 >= 0,5 (f1_juste de
+sensibilite_format_partie2.py) au lieu de l'EM, pour l'agent et pour le départ ; sortie equivalents*_f1.json.
 
     python analysis/equivalents_partie2.py --indir results/partie2
 """
@@ -30,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from analysis.confirmatoire_partie2 import analyser_paire, charger, court, reussites, taille_de  # noqa: E402
 from analysis.cout_partie2 import pass_reel  # noqa: E402
 from analysis.passk import pass_at_k  # noqa: E402
+from analysis.sensibilite_format_partie2 import f1_juste  # noqa: E402
 
 KS = [1, 2, 4, 8, 16, 32]
 AGENTS = (("it-em-ppo", 4), ("it-em-grpo", 4), ("it-em-ppo", 8))
@@ -77,10 +80,12 @@ def main(argv=None):
     ap.add_argument("--taille", type=int, default=3, choices=[3, 7],
                     help="7 : paire 7B GRPO (amendement du 24 nov.) ; départ à 64 essais si le run de graine 1 existe, "
                          "sinon 32 (m(k) seulement là où k m(k) <= 32, pas de prédiction de pass@32)")
+    ap.add_argument("--notation", default="em", choices=["em", "f1"], help="f1 : réussite à F1 >= 0,5 (sensibilité)")
     args = ap.parse_args(argv)
+    noter = (lambda L: [dict(t, em=f1_juste(t)) for t in L]) if args.notation == "f1" else (lambda L: L)
     dep = f"Qwen2.5-{args.taille}B-Instruct"
     # runs de la taille demandée seulement : l'intersection des questions ne dépend pas des runs d'une autre taille
-    R = {(court(m), c[3], c[7]): reussites(L, 32) for (m, c), L in charger(args.indir).items()
+    R = {(court(m), c[3], c[7]): reussites(noter(L), 32) for (m, c), L in charger(args.indir).items()
          if c[0] == args.type and c[6] == "42" and c[2] == 32 and c[3] in (4, 8) and taille_de(m) == args.taille}
     ids = sorted(set.intersection(*[set(v) for v in R.values()]))
     C3 = {k: np.array([v[i] for i in ids]) for k, v in R.items()}
@@ -144,6 +149,7 @@ def main(argv=None):
               ", ".join(f"δ {d} -> {v:.0%}" for d, v in p["puissance_N500"].items()) +
               " | N pour 80 % : " + ", ".join(f"δ {d} -> {v}" for d, v in p["N_80"].items()))
     suffixe = ("" if args.type == "bridge" else "_2wiki") + ("" if args.taille == 3 else f"_{args.taille}b")
+    suffixe += "" if args.notation == "em" else f"_{args.notation}"
     Path(args.genere, f"equivalents{suffixe}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     if suffixe == "":
         figure(res, C, c64, Path(args.genere, "equivalents_ponts.pdf"))

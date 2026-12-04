@@ -620,3 +620,8 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   (+0,040, bande [+0,004 ; +0,076]) ; la fiabilisation pure n'est pas recalculée sous F1. Écrit tel quel, sans l'arranger.
 - Corrigé en passant : total des trajectoires et durée (523 183 et 88,5 h, arrêtés au 25 novembre jusqu'ici), menace « une seule
   taille » et lecture d'ensemble, qui ignoraient la paire 7B.
+- Sur demande (2 déc. soir), fiabilisation pure recalculée sous F1 ≥ 0,5 (`equivalents_partie2.py --notation f1`, exploratoire,
+  ajoutée après les résultats ; règle `f1_juste` commune avec `sensibilite_format_partie2.py`). 2Wiki : SFT-départ 0,890 observé
+  contre 0,893 prédit (−0,003 [−0,027 ; +0,023], m(k) plat) : la réserve est levée. GRPO −0,015, PPO −0,070 [−0,100 ; −0,039],
+  SFT-PPO ≤ −0,032. HotpotQA : de −0,010 à −0,026. Aucun modèle au-dessus de sa fiabilisation pure, sous EM comme sous F1.
+  Ajouté à `apres_session.sh` et en annexe (tableau des essais équivalents sous F1).

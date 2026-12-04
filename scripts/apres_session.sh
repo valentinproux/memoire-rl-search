@@ -56,6 +56,7 @@ if [ "$(ls results/partie2/ 2>/dev/null | grep -c 'it-sft-.*_compositional_')" -
 fi
 "$PY" analysis/budget_partie2.py --indir results/partie2
 "$PY" analysis/equivalents_partie2.py --indir results/partie2
+"$PY" analysis/equivalents_partie2.py --indir results/partie2 --notation f1 > /dev/null
 "$PY" analysis/diversite_partie2.py --indir results/partie2
 "$PY" analysis/modeles_fiabilisation_partie2.py --indir results/partie2
 
@@ -64,6 +65,7 @@ n2w() { ls results/partie2/ 2>/dev/null | grep "_compositional_" | grep -c "$1" 
 if [ "$(n2w '^Qwen2.5-3B-Instruct_')" -ge 4 ] && [ "$(n2w 'it-em-')" -ge 2 ]; then
   echo "== 2WikiMultiHopQA"
   "$PY" analysis/equivalents_partie2.py --indir results/partie2 --type compositional
+  "$PY" analysis/equivalents_partie2.py --indir results/partie2 --type compositional --notation f1 > /dev/null
   "$PY" analysis/diversite_partie2.py --indir results/partie2 --type compositional
   "$PY" analysis/modeles_fiabilisation_partie2.py --indir results/partie2 --type compositional
 fi
