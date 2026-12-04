@@ -167,7 +167,7 @@ séparer règle de recherche et modèle ; H4 (BM25).
 - Couverture E5 sur 1m, mêmes questions : top-3 de 7,6 % à 44,0 %, top-100 de 31,8 % à 74,2 % (NQ 24,6 % et 56,4 %).
   L'index `e5_Flat-1m.index` suit bien l'ordre du corpus (similarité min 0,9997 sur 50 passages). La mesure tourne sur
   Kaggle CPU en 21 minutes environ, sans quota GPU. Le choix du corpus du volet A reste à valider.
-- Le dépôt GitHub est public, par choix de l'utilisateur : `vqlentinn/memoire-rl-search`.
+- Le dépôt GitHub est public, par choix de l'utilisateur : `valentinproux/memoire-rl-search`.
 - Splits de `RUC-NLPIR/FlashRAG_datasets` : `nq` et `triviaqa` ont train/dev/test ; `popqa` et `bamboogle` n'ont que
   test ; `hotpotqa`, `2wikimultihopqa` et `musique` n'ont que train/dev (utiliser dev).
 - Boucle Search-R1 : `systems/searchr1.py` suit `search_r1/llm_agent/generation.py` (max_turns tours avec recherche,

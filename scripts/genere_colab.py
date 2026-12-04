@@ -9,7 +9,7 @@ Mêmes runs, mêmes options que scripts/genere_notebooks_partie2.py, avec trois 
 Les sessions d'entraînement (H4) et de lecture croisée ne sont pas concernées.
 
     python scripts/genere_colab.py 13          # notebooks/colab_partie2_s13.ipynb
-Ouvrir : https://colab.research.google.com/github/vqlentinn/memoire-rl-search/blob/partie2-passk/notebooks/colab_partie2_s13.ipynb
+Ouvrir : https://colab.research.google.com/github/valentinproux/memoire-rl-search/blob/partie2-passk/notebooks/colab_partie2_s13.ipynb
 """
 import json
 import sys
@@ -74,7 +74,7 @@ def generer(num):
              "print(WORK)\n"),
         code("!nvidia-smi --query-gpu=name,memory.total --format=csv\n"
              "import subprocess\n"
-             'REPO = "vqlentinn/memoire-rl-search"\n'
+             'REPO = "valentinproux/memoire-rl-search"\n'
              'CLONE = Path("/content/memoire-rl-search")\n'
              "if not CLONE.exists():\n"
              '    subprocess.run(["git", "clone", "--depth", "1", "--branch", BRANCH, f"https://github.com/{REPO}.git", '

@@ -213,7 +213,7 @@ Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyse
 \IfFileExists{\genere/exemples_trajectoires.tex}{\input{\genere/exemples_trajectoires.tex}}{}
 
 \section{Reproduire les résultats}\label{ann:reproduire}
-Tout le code est dans le dépôt public \texttt{vqlentinn/memoire-rl-search} (branche \texttt{partie2-passk}). Les trajectoires (fichiers JSONL, une ligne par trajectoire : question, texte complet, requêtes, réponse, EM, F1, jetons) sont produites par \texttt{scripts/run\_passk.py} dans les notebooks Kaggle générés par \texttt{scripts/genere\_notebooks\_partie2.py} ; elles ne sont pas versionnées, mais chaque session se retélécharge et se contrôle par \texttt{scripts/apres\_session.sh}~\textit{N}. Chaque résultat se recalcule ensuite sans GPU, en quelques minutes au plus, par la commande \texttt{python analysis/<script>.py --indir results/partie2}.
+Tout le code est dans le dépôt public \texttt{valentinproux/memoire-rl-search} (branche \texttt{partie2-passk}). Les trajectoires (fichiers JSONL, une ligne par trajectoire : question, texte complet, requêtes, réponse, EM, F1, jetons) sont produites par \texttt{scripts/run\_passk.py} dans les notebooks Kaggle générés par \texttt{scripts/genere\_notebooks\_partie2.py} ; elles ne sont pas versionnées, mais chaque session se retélécharge et se contrôle par \texttt{scripts/apres\_session.sh}~\textit{N}. Chaque résultat se recalcule ensuite sans GPU, en quelques minutes au plus, par la commande \texttt{python analysis/<script>.py --indir results/partie2}.
 
 \begin{center}\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{5.2cm}l}
