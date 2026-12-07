@@ -96,7 +96,7 @@ Partie 2 (branche `partie2-passk`, 11 novembre 2026) : le renforcement élargit-
 ou le fiabilise-t-il seulement ? Paires exactes checkpoint / modèle de départ (variantes `-it-` vérifiées sur Hugging Face),
 HotpotQA distracteurs avec BM25 fermé par question. Note vérifiée : `docs/partie2/note_litterature.md` (deux références
 introuvables retirées). Plan v0.1 : `docs/partie2/plan_analyse.md` (sous-ensemble difficile sur tirages indépendants, prédictions écrites).
-Recherche documentaire : `docs/partie2/journal_requetes_partie2.md`, corpus de 43 articles vérifiés `docs/partie2/corpus_partie2.csv`. Code : `analysis/passk.py`, `data/hotpot_distractor.py`,
+Recherche documentaire : `docs/partie2/journal_requetes_partie2.md`, corpus de 48 articles vérifiés `docs/partie2/corpus_partie2.csv`. Code : `analysis/passk.py`, `data/hotpot_distractor.py`,
 `retrieval/closed_bm25.py`, `scripts/run_passk.py`.
 Pilote v2 (12 nov., kernel `memoire-partie2-pilote` v2, `results/partie2_pilote_v2/`, non versionné) : 6 runs complets. Défaut
 corrigé : it-em-ppo répétait `<answer>` jusqu'à la limite (arrêt à `</answer>` ajouté, comme Search-R1). Plan GELÉ v1.0

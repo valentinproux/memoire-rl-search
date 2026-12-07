@@ -28,7 +28,7 @@ Search-R1 (2503.09516).
 | S2 | Index arXiv (HF Papers) | 4 requêtes : Search-R1 + pass@k ; frontière des agents de recherche ; élicitation ou élargissement ; pièges de pass@k | 32 | — | ProRL, MATH-Beyond, « From Base Rollouts », articles de méthodologie statistique |
 | C1 | Consensus | « Le RLVR élargit-il la frontière de raisonnement au-delà du modèle de départ à grand pass@k ? » | 10 | 10 sur 10 | 1 « non » (étude d'évaluation), 9 « oui » dont 7 proposent une nouvelle méthode |
 | C2 | Consensus | « Le RL élargit-il les capacités des agents à outils ou à recherche face au modèle de départ ? » | 10 | 10 sur 10 | Tous « oui », mais 9 sur 10 mesurent le premier essai ou une moyenne ; seul Zhai et al. mesure la frontière |
-| W1 | Recherche web (veille, 4 décembre 2026) | Articles récents sur RL, agents de recherche, Search-R1, pass@k | 4 nouveaux | lu en entier : CO-GRAFT | CO-GRAFT ajouté au corpus (le 44e, vérifié dans OpenAlex le 7 décembre) ; trois autres repérés, non ajoutés : 2609.28765, 2610.23148, 2610.24663 |
+| W1 | Recherche web (veille, 4 décembre 2026) | Articles récents sur RL, agents de recherche, Search-R1, pass@k | 4 nouveaux | 4 sur 4 lus en entier (figures exceptées) | Ajoutés (vérifiés dans OpenAlex le 7 décembre) : CO-GRAFT 2611.31185, GCA 2610.23148, What RL Brings 2610.24663 (corpus : 48). Écarté : 2609.28765 (modèle 0,8B, pas de pass@k, checkpoint choisi sur le jeu d'évaluation, « reproduction » de Search-R1 sans identifiant de checkpoint) |
 | V1 | OpenAlex `resolve_references` | Les 43 articles du corpus (lots de 25 et 13, plus 4 pivots) | 43 | 42 exactes, 1 incertaine | Zéro introuvable. Incertaine : Cheng et al. (Guru, NeurIPS 2025), titre et auteurs concordants |
 
 OQL de l'équation P1 :
@@ -55,6 +55,6 @@ or "reasoning capacity") and (LLM or "language model*")) and published since 202
 
 ## Corpus
 
-`corpus_partie2.csv` : 43 articles en 5 thèmes (débat sans outil 11, agents 9, statistique de pass@k 9, méthodes pour
-élargir 7, supervisé contre RL 7), avec la position de chacun dans le débat. Tri fondé sur les résumés ; seuls Zhai
+`corpus_partie2.csv` : 48 articles en 5 thèmes (43 au 12 novembre, 2 ajoutés le 30 novembre, 3 le 7 décembre ; débat
+sans outil 12, agents 12, statistique de pass@k 9, méthodes pour élargir 7, supervisé contre RL 8), avec la position de chacun dans le débat. Tri fondé sur les résumés ; seuls Zhai
 et al., Yang et Zhu et al. ont été lus dans le texte (sections de méthode et de résultats).

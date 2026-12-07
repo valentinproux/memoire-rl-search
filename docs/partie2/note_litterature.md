@@ -6,7 +6,7 @@ affirmations sur l'industrie ont été corrigées (voir la dernière section).
 
 ## 0. Synthèse (12 novembre 2026, après la recherche documentaire)
 
-Recherche complète : `journal_requetes_partie2.md` ; corpus de 43 articles vérifiés : `corpus_partie2.csv`.
+Recherche complète : `journal_requetes_partie2.md` ; corpus de 48 articles vérifiés (43 au départ, 5 ajoutés en novembre et décembre) : `corpus_partie2.csv`.
 
 | Position | Sans outil | Agents |
 | --- | --- | --- |
