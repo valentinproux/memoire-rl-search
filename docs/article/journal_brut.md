@@ -654,4 +654,13 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   demandes). Passe de cohérence : résumés, introduction, contributions, conclusion, fil directeur, lecture d'ensemble
   et tableau de synthèse mis à jour ; nombre de trajectoires de la page « Disponibilité » corrigé (130 000 → 523 183).
   Mémoire : 154 pages. Signalé à l'utilisateur sans le modifier : la déclaration d'usage de l'IA sous-estime sa part.
+- Audit complet (7 déc., demande de l'utilisateur) : 79 références citées, toutes trouvées dans OpenAlex ; tous les DOI
+  testés sur doi.org. DÉFAUT : le DOI de Holm (1979), 10.2307/4615733, n'existe pas (404) ; remplacé par le lien JSTOR.
+  DOI ajoutés (Berger 1982, Chernozhukov 2013, HotpotQA, Chen 2026) ; cinq références passées à leur version publiée
+  (Self-RAG, ReAct, Yoran : ICLR ; Wen, MATH-Beyond : ICLR 2026) ; pages non vérifiables de Chen 2026 retirées. Liste
+  avec liens et statut de lecture : `docs/references_verifiees.md` (15 lues en texte complet ou en partie, les autres
+  sur résumé). Cohérence : chiffres du résumé, de la discussion et de la synthèse recoupés avec les JSON, sans écart ;
+  deux affirmations corrigées (« seul élargissement à T = 4 » oubliait la réplication à 16 essais ; « première
+  séparation expérimentale » nuancée par CO-GRAFT) ; carnet : phrase périmée sur les sept jeux. 45 fichiers de code
+  cités, tous présents ; aucun renvoi cassé (154 pages).
 
