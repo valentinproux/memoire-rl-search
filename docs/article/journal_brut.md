@@ -625,3 +625,18 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   contre 0,893 prédit (−0,003 [−0,027 ; +0,023], m(k) plat) : la réserve est levée. GRPO −0,015, PPO −0,070 [−0,100 ; −0,039],
   SFT-PPO ≤ −0,032. HotpotQA : de −0,010 à −0,026. Aucun modèle au-dessus de sa fiabilisation pure, sous EM comme sous F1.
   Ajouté à `apres_session.sh` et en annexe (tableau des essais équivalents sous F1).
+
+## 4 au 7 décembre 2026
+
+- Dépôt GitHub renommé : `valentinproux/memoire-rl-search` (33 fichiers mis à jour, remote changé).
+- Veille : quatre articles récents hors corpus. CO-GRAFT (arXiv 2611.31185, 23 nov.) lu en entier, sauf les annexes B et C :
+  mêmes checkpoints publics, greffe de rôles agent / départ, une génération déterministe, moteur E5 ouvert. Paires 3B
+  Instruct sur HotpotQA : gain au raisonnement 69 et 84 %, à la requête 4 et −9 %. Leur « ≤ 15 % » est contredit par
+  deux lignes de leurs tableaux (16 %). Leurs passages d'agent n'ajoutent qu'au plus 3 points au départ, contre 8 à 9
+  dans notre lecture croisée : écart signalé, non tranché.
+- Analyse ajoutée pour comprendre l'écart (`analysis/requetes_raisonnement_partie2.py`, sans GPU, 20 s) : 65 à 71 %
+  des mots nouveaux d'une requête sont déjà dans le raisonnement qui précède (73 à 84 % pour les relances), 65 à 74 % des
+  requêtes y sont annoncées en entier, pour tous les modèles. Ce qui distingue l'agent : le nombre de relances (PPO 24 217 requêtes de rang ≥ 2 contre
+  2 180 pour le départ). Les deux lectures se rejoignent. Écrit dans le chapitre, la discussion et l'article ; « chercher »
+  défini comme tout le processus (décider, planifier, formuler).
+- Décision en attente de l'utilisateur : le volet A complet (partie 1) n'est pas fait ; la mini-expérience reste.

@@ -28,6 +28,7 @@ Search-R1 (2503.09516).
 | S2 | Index arXiv (HF Papers) | 4 requêtes : Search-R1 + pass@k ; frontière des agents de recherche ; élicitation ou élargissement ; pièges de pass@k | 32 | — | ProRL, MATH-Beyond, « From Base Rollouts », articles de méthodologie statistique |
 | C1 | Consensus | « Le RLVR élargit-il la frontière de raisonnement au-delà du modèle de départ à grand pass@k ? » | 10 | 10 sur 10 | 1 « non » (étude d'évaluation), 9 « oui » dont 7 proposent une nouvelle méthode |
 | C2 | Consensus | « Le RL élargit-il les capacités des agents à outils ou à recherche face au modèle de départ ? » | 10 | 10 sur 10 | Tous « oui », mais 9 sur 10 mesurent le premier essai ou une moyenne ; seul Zhai et al. mesure la frontière |
+| W1 | Recherche web (veille, 4 décembre 2026) | Articles récents sur RL, agents de recherche, Search-R1, pass@k | 4 nouveaux | lu en entier : CO-GRAFT | CO-GRAFT ajouté au corpus (le 44e, vérifié dans OpenAlex le 7 décembre) ; trois autres repérés, non ajoutés : 2609.28765, 2610.23148, 2610.24663 |
 | V1 | OpenAlex `resolve_references` | Les 43 articles du corpus (lots de 25 et 13, plus 4 pivots) | 43 | 42 exactes, 1 incertaine | Zéro introuvable. Incertaine : Cheng et al. (Guru, NeurIPS 2025), titre et auteurs concordants |
 
 OQL de l'équation P1 :
@@ -46,6 +47,9 @@ or "reasoning capacity") and (LLM or "language model*")) and published since 202
 - **Biais de publication, encore.** Sur la question générale, presque tous les « oui » viennent d'articles qui
   proposent une nouvelle méthode et la comparent au RL standard. Leur message implicite est que le RL standard
   (celui de Search-R1) n'élargit pas, ou peu. Sur les agents, les « oui » mesurent le premier essai, pas la frontière.
+- **Un travail sur les mêmes checkpoints (ajout du 7 décembre).** CO-GRAFT (Chandradevan et al., arXiv 2611.31185)
+  étudie les checkpoints Search-R1 publics face à leur modèle de départ, mais au premier essai et pour attribuer le gain
+  à des rôles, sans pass@k ni frontière. Lu en entier sauf les annexes B et C.
 - **Pas de recoupement direct.** Le plus proche (Zhu et al., novembre 2026) porte sur du code, des appels de fonctions,
   du SQL et FrozenLake, avec Qwen3 entraîné par les auteurs, sans recherche documentaire ni test apparié.
 

@@ -43,6 +43,7 @@ echo "== Analyses"
 "$PY" analysis/confirmatoire_partie2.py --indir results/partie2
 "$PY" analysis/sensibilite_format_partie2.py --indir results/partie2 | tail -12
 "$PY" analysis/recherche_partie2.py --indir results/partie2 | tail -6
+"$PY" analysis/requetes_raisonnement_partie2.py --indir results/partie2 > /dev/null
 "$PY" analysis/echecs_partie2.py --indir results/partie2 > /dev/null
 "$PY" analysis/complements_partie2.py --indir results/partie2 | tail -10
 "$PY" analysis/miroir_partie2.py --indir results/partie2

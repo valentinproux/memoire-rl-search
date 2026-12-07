@@ -1,0 +1,147 @@
+{
+ "Qwen2.5-3B-Instruct": {
+  "toutes": {
+   "requetes": 14272,
+   "avec_mot_nouveau": 0.7521720852017937,
+   "nouveaux_dans_raisonnement": 0.6740433662091655,
+   "nouveaux_seulement_passages": 0.011585083653085516,
+   "nouveaux_nulle_part": 0.3143715501377489,
+   "annoncees": 0.6489630044843049,
+   "mots_raisonnement_mediane": 68.0
+  },
+  "rang_1": {
+   "requetes": 12092,
+   "avec_mot_nouveau": 0.721386040357261,
+   "nouveaux_dans_raisonnement": 0.660318640892968,
+   "nouveaux_seulement_passages": 0.0,
+   "nouveaux_nulle_part": 0.33968135910703195,
+   "annoncees": 0.6553092954019186,
+   "mots_raisonnement_mediane": 74.0
+  },
+  "rang_2_et_plus": {
+   "requetes": 2180,
+   "avec_mot_nouveau": 0.9229357798165138,
+   "nouveaux_dans_raisonnement": 0.7335467354602543,
+   "nouveaux_seulement_passages": 0.06181206412319732,
+   "nouveaux_nulle_part": 0.2046412004165483,
+   "annoncees": 0.6137614678899083,
+   "mots_raisonnement_mediane": 45.0
+  }
+ },
+ "it-em-ppo": {
+  "toutes": {
+   "requetes": 36902,
+   "avec_mot_nouveau": 0.6331093165682077,
+   "nouveaux_dans_raisonnement": 0.6472745468732876,
+   "nouveaux_seulement_passages": 0.09816550076789986,
+   "nouveaux_nulle_part": 0.25455995235881257,
+   "annoncees": 0.6779036366592597,
+   "mots_raisonnement_mediane": 40.0
+  },
+  "rang_1": {
+   "requetes": 12685,
+   "avec_mot_nouveau": 0.38959400867165944,
+   "nouveaux_dans_raisonnement": 0.5070778597114356,
+   "nouveaux_seulement_passages": 0.0008768379873195739,
+   "nouveaux_nulle_part": 0.49204530230124494,
+   "annoncees": 0.7743791880173433,
+   "mots_raisonnement_mediane": 43.0
+  },
+  "rang_2_et_plus": {
+   "requetes": 24217,
+   "avec_mot_nouveau": 0.7606639963661891,
+   "nouveaux_dans_raisonnement": 0.6848866215681398,
+   "nouveaux_seulement_passages": 0.12426617779203687,
+   "nouveaux_nulle_part": 0.19084720063982336,
+   "annoncees": 0.6273692034521204,
+   "mots_raisonnement_mediane": 38.0
+  }
+ },
+ "it-em-grpo": {
+  "toutes": {
+   "requetes": 21171,
+   "avec_mot_nouveau": 0.6232109961740117,
+   "nouveaux_dans_raisonnement": 0.6803072932426515,
+   "nouveaux_seulement_passages": 0.01899668910241898,
+   "nouveaux_nulle_part": 0.3006960176549294,
+   "annoncees": 0.737801709886165,
+   "mots_raisonnement_mediane": 39.0
+  },
+  "rang_1": {
+   "requetes": 15111,
+   "avec_mot_nouveau": 0.5047316524386208,
+   "nouveaux_dans_raisonnement": 0.5613434727503168,
+   "nouveaux_seulement_passages": 8.740876709934006e-05,
+   "nouveaux_nulle_part": 0.4385691184825838,
+   "annoncees": 0.7471378466018133,
+   "mots_raisonnement_mediane": 36.0
+  },
+  "rang_2_et_plus": {
+   "requetes": 6060,
+   "avec_mot_nouveau": 0.9186468646864686,
+   "nouveaux_dans_raisonnement": 0.8432922149051335,
+   "nouveaux_seulement_passages": 0.044903116463202684,
+   "nouveaux_nulle_part": 0.11180466863166384,
+   "annoncees": 0.7145214521452146,
+   "mots_raisonnement_mediane": 51.0
+  }
+ },
+ "it-sft-ppo": {
+  "toutes": {
+   "requetes": 42663,
+   "avec_mot_nouveau": 0.6297025525631109,
+   "nouveaux_dans_raisonnement": 0.7056486068103194,
+   "nouveaux_seulement_passages": 0.07216532278675597,
+   "nouveaux_nulle_part": 0.22218607040292465,
+   "annoncees": 0.7198743642031737,
+   "mots_raisonnement_mediane": 42.0
+  },
+  "rang_1": {
+   "requetes": 15430,
+   "avec_mot_nouveau": 0.37161373946856774,
+   "nouveaux_dans_raisonnement": 0.542026657790706,
+   "nouveaux_seulement_passages": 0.0,
+   "nouveaux_nulle_part": 0.45797334220929387,
+   "annoncees": 0.7983149708360338,
+   "mots_raisonnement_mediane": 46.0
+  },
+  "rang_2_et_plus": {
+   "requetes": 27233,
+   "avec_mot_nouveau": 0.7759336099585062,
+   "nouveaux_dans_raisonnement": 0.7500482213897742,
+   "nouveaux_seulement_passages": 0.0917477353966305,
+   "nouveaux_nulle_part": 0.15820404321359516,
+   "annoncees": 0.6754305438255058,
+   "mots_raisonnement_mediane": 40.0
+  }
+ },
+ "it-sft-depart": {
+  "toutes": {
+   "requetes": 17030,
+   "avec_mot_nouveau": 0.7312389900176159,
+   "nouveaux_dans_raisonnement": 0.6992145211429219,
+   "nouveaux_seulement_passages": 0.015195077468874002,
+   "nouveaux_nulle_part": 0.2855904013882042,
+   "annoncees": 0.68984145625367,
+   "mots_raisonnement_mediane": 63.0
+  },
+  "rang_1": {
+   "requetes": 13739,
+   "avec_mot_nouveau": 0.6891331246815634,
+   "nouveaux_dans_raisonnement": 0.672492604747161,
+   "nouveaux_seulement_passages": 0.0,
+   "nouveaux_nulle_part": 0.327507395252839,
+   "annoncees": 0.693936967756023,
+   "mots_raisonnement_mediane": 69.0
+  },
+  "rang_2_et_plus": {
+   "requetes": 3291,
+   "avec_mot_nouveau": 0.9070191431175935,
+   "nouveaux_dans_raisonnement": 0.7839726800826416,
+   "nouveaux_seulement_passages": 0.06339172519929244,
+   "nouveaux_nulle_part": 0.1526355947180659,
+   "annoncees": 0.6727438468550593,
+   "mots_raisonnement_mediane": 46.0
+  }
+ }
+}
