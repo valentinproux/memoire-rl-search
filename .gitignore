@@ -36,3 +36,7 @@ outputs/
 
 # Dossier de rendu (régénéré par scripts/rendu.sh)
 rendu/
+
+# Configuration locale de l assistant (non publiée)
+CLAUDE.md
+.claude/
