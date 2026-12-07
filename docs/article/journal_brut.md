@@ -640,3 +640,18 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   2 180 pour le départ). Les deux lectures se rejoignent. Écrit dans le chapitre, la discussion et l'article ; « chercher »
   défini comme tout le processus (décider, planifier, formuler).
 - Décision en attente de l'utilisateur : le volet A complet (partie 1) n'est pas fait ; la mini-expérience reste.
+- (7 déc., suite) Les trois autres articles lus en entier (figures exceptées) avant décision : GCA (2610.23148) et
+  What RL Brings (2610.24663) ajoutés, Small Search Agents (2609.28765) écarté ; corpus à 48 articles. GCA, en moteur
+  ouvert : Search-R1 améliore surtout la justesse quand la réponse est ramenée (55 → 66 %), peu la présence (43 → 46 %) ;
+  écrit comme contrepoint (le mécanisme dépend de l'environnement ; notre partie 1, en moteur ouvert, concluait aussi
+  à la lecture).
+- Formalisation (section Statistique) : quatre propositions démontrées (fiabilisation pure ⇒ m(k) = g ; unicité de la
+  forme puissance ; réciproque seulement en loi, par les moments de Hausdorff, donc pass@k ne peut pas exclure une
+  redistribution ; élargissement ⇒ m(k) = +∞ au-delà d'un k0, perte ⇒ m(k) → 0). Calcul : sous la forme des cotes,
+  m(k) croît de 13 à 21 % entre k = 1 et 32 et s'approche de λ, sans élargissement. Légende de la figure des scénarios
+  nuancée en conséquence.
+- Carnet de bord complété jusqu'au 7 décembre (D40 à D49, données, difficultés, étonnements, ressources, chronologie,
+  demandes). Passe de cohérence : résumés, introduction, contributions, conclusion, fil directeur, lecture d'ensemble
+  et tableau de synthèse mis à jour ; nombre de trajectoires de la page « Disponibilité » corrigé (130 000 → 523 183).
+  Mémoire : 154 pages. Signalé à l'utilisateur sans le modifier : la déclaration d'usage de l'IA sous-estime sa part.
+

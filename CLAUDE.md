@@ -145,7 +145,11 @@ pass@1 0,425, verdict inchangé. Le départ 7B trouve déjà les 2 paragraphes u
 distribution : modèles SFT sur 2Wiki, amendement écrit avant) faite et rédigée le 2 déc. : SFT-PPO H4 « soutenue » (pass@1 0,387 contre PPO 0,290, ρ 1,79), SFT-départ
 « partiellement » (ρ 0,67) ; H2 « élargissement » pour les deux, compatible avec la fiabilisation pure, mais celui de SFT-départ
 subsiste avec F1 >= 0,5 ; recalculée sous F1 (`equivalents_partie2.py --notation f1`), la fiabilisation pure le prédit
-(0,890 contre 0,893) : aucun modèle au-dessus de sa fiabilisation pure, sous EM comme sous F1. Ne jamais modifier `apres_session.sh` pendant qu'il tourne (bash le lit au fil de l'eau).
+(0,890 contre 0,893) : aucun modèle au-dessus de sa fiabilisation pure, sous EM comme sous F1.
+7 déc. : CO-GRAFT, GCA et What RL Brings lus en entier et intégrés (2609.28765 écarté) ; `analysis/requetes_raisonnement_partie2.py`
+(requêtes annoncées dans le raisonnement ; l'agent se distingue par ses relances) ; formalisation des essais équivalents
+(propositions 1 à 4, section Statistique) ; carnet de bord à jour ; mémoire 154 p. Reste : relecture par l'utilisateur,
+décision sur le volet A (partie 1), déclaration d'usage de l'IA à revoir, article court (relecture anglaise, arXiv). Ne jamais modifier `apres_session.sh` pendant qu'il tourne (bash le lit au fil de l'eau).
 
 Prochaine étape (partie 1, si reprise) : volet A complet (7 jeux, 500 questions) ; agents Search-R1 issus de la version Instruct (variante `-it-`) pour
 séparer règle de recherche et modèle ; H4 (BM25).
