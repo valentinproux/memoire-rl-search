@@ -37,7 +37,7 @@ eval/        métriques (EM, F1, même normalisation que Search-R1)
 prompts/     prompts (searchr1.txt = texte exact du dépôt Search-R1)
 scripts/     runs, traitement après chaque session (apres_session.sh), fine-tuning LoRA (H4), assemblage du mémoire
 kaggle/      métadonnées des sessions Kaggle ; notebooks/ : notebooks correspondants
-docs/        mémoire, article, chapitre de l'étude principale, littérature, journal de bord
+docs/        mémoire, article, chapitre de l'étude principale, littérature
 tests/       tests (python -m pytest tests/)
 results/     trajectoires JSONL (non versionnées)
 ```
