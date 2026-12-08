@@ -1,6 +1,6 @@
 # Références citées : vérification du 7 décembre 2026
 
-79 références citées. Où : M = chapitres propres au mémoire ; A = article court ; P1 = partie 1 (article du 9 novembre, repris comme chapitre 2 du mémoire). Toutes trouvées dans OpenAlex (78 exactes, HotpotQA par titre puis DOI). Tous les DOI testés sur doi.org le 7 décembre : 55 sur 55 valides, après correction de Holm 1979, dont le DOI était inexistant (remplacé par le lien JSTOR). « Lu » : texte complet, ou seulement résumé et métadonnées.
+79 références citées. Où : M = chapitres propres au mémoire ; A = article court ; P1 = partie 1 (article du 9 novembre, repris comme chapitre 2 du mémoire). Toutes trouvées dans OpenAlex (78 exactes, HotpotQA par titre puis DOI). Tous les DOI testés sur doi.org le 7 décembre : 55 sur 55 valides, après correction de Holm 1979, dont le DOI était inexistant (remplacé par le lien JSTOR). « Lu » : texte complet, ou seulement résumé et métadonnées. Le 8 décembre, cinq références de plus ont été lues pour vérifier les phrases qui les citent ; quatre phrases ont été corrigées (Liu, Yao, Wen et Cheng dans l'état de l'art de la partie 2 ; Wu et Pezzuti dans la partie 1).
 
 | # | Référence | Année | Titre | Lieu | Lien | Lu | Où |
 |---|---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 7 | Chen et al. | 2025 | ReSearch: Learning to Reason with Search for LLMs via Reinforcement Learning | Advances in Neural Information Processing Systems | https://doi.org/10.52202/085713-2858 | résumé / métadonnées | A+P1 |
 | 8 | Chen et al. | 2026 | Why Do LLM Agents Fail in Exploring New Environments? A World-Modeling Perspective | Findings of the Association for Computational Linguistics: EMNLP 2026 | https://doi.org/10.18653/2026.findings-emnlp.1023 | résumé / métadonnées | M |
 | 9 | Chen et al. | 2026 | Learning When Not to Act: Mitigating Tool Abuse in Agentic Reinforcement Learning | arXiv | https://doi.org/10.48550/arXiv.2606.02132 | résumé / métadonnées | P1 |
-| 10 | Cheng et al. | 2025 | Atomic Skills are the Prerequisite: When Reinforcement Learning Synthesizes Compositional Reasoning, and When It Only Amplifies | arXiv 2512.01970 | https://arxiv.org/abs/2512.01970 | résumé / métadonnées | M |
+| 10 | Cheng et al. | 2025 | Atomic Skills are the Prerequisite: When Reinforcement Learning Synthesizes Compositional Reasoning, and When It Only Amplifies | arXiv 2512.01970 | https://arxiv.org/abs/2512.01970 | texte complet (annexes B à E sur résumé) | M |
 | 11 | Chernozhukov et al. | 2013 | Gaussian Approximations and Multiplier Bootstrap for Maxima of Sums of High-Dimensional Random Vectors | The Annals of Statistics | https://doi.org/10.1214/13-AOS1161 | résumé / métadonnées | A+M |
 | 12 | Efron | 1979 | Bootstrap Methods: Another Look at the Jackknife | The Annals of Statistics | https://doi.org/10.1214/aos/1176344552 | résumé / métadonnées | P1 |
 | 13 | Guo et al. | 2025 | DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning | Nature | https://doi.org/10.1038/s41586-025-09422-z | résumé / métadonnées | P1 |
@@ -31,7 +31,7 @@
 | 25 | Lewis et al. | 2020 | Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks | arXiv | https://arxiv.org/abs/2005.11401 | résumé / métadonnées | M+P1 |
 | 26 | Lin et al. | 2025 | A Comprehensive Survey on Reinforcement Learning-based Agentic Search: Foundations, Roles, Optimizations, Evaluations, and Applications | arXiv | https://doi.org/10.48550/arXiv.2510.16724 | résumé / métadonnées | P1 |
 | 27 | Lin et al. | 2026 | AdaSearch: Balancing Parametric Knowledge and Search in Large Language Models via Reinforcement Learning | Proceedings of EMNLP | https://doi.org/10.18653/2026.emnlp-main.2696 | résumé / métadonnées | P1 |
-| 28 | Liu | 2026 | There Is No Free Lunch in RLVR: Every pass@1 Gain Has a pass@k Price | arXiv 2610.39295 | https://arxiv.org/abs/2610.39295 | résumé / métadonnées | M |
+| 28 | Liu | 2026 | There Is No Free Lunch in RLVR: Every pass@1 Gain Has a pass@k Price | arXiv 2610.39295 | https://arxiv.org/abs/2610.39295 | texte complet (annexes de preuve sur résumé) | M |
 | 29 | Liu et al. | 2024 | Lost in the Middle: How Language Models Use Long Contexts | Transactions of the Association for Computational Linguistics | https://doi.org/10.1162/tacl_a_00638 | résumé / métadonnées | P1 |
 | 30 | Liu et al. | 2025 | ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models | Advances in Neural Information Processing Systems (NeurIPS) | https://doi.org/10.52202/085713-0608 | résumé / métadonnées | A+M+P1 |
 | 31 | Liu et al. | 2026 | Grounded Credit Assignment in Reinforcement Learning for Multi-Turn Search Agents | arXiv | https://doi.org/10.48550/arXiv.2610.23148 | texte complet | M |
@@ -43,7 +43,7 @@
 | 37 | Mei et al. | 2025 | AI-SearchPlanner: Modular Agentic Search via Pareto-Optimal Multi-Objective Reinforcement Learning | arXiv | https://arxiv.org/abs/2508.20368 | résumé / métadonnées | P1 |
 | 38 | Moskvoretskii et al. | 2025 | Adaptive Retrieval Without Self-Knowledge? Bringing Uncertainty Back Home | Proceedings of ACL | https://doi.org/10.18653/v1/2025.acl-long.319 | résumé / métadonnées | P1 |
 | 39 | Oh et al. | 2026 | Sharpening Tax in Post-Training | arXiv | https://doi.org/10.48550/arXiv.2610.01509 | texte complet | A+M |
-| 40 | Pezzuti et al. | 2026 | How AI agents search | PLoS ONE | https://doi.org/10.1371/journal.pone.0360157 | résumé / métadonnées | P1 |
+| 40 | Pezzuti et al. | 2026 | How AI agents search | PLoS ONE | https://doi.org/10.1371/journal.pone.0360157 | première moitié du texte, reste sur résumé | P1 |
 | 41 | Pirolli et al. | 1999 | Information Foraging | Psychological Review | https://doi.org/10.1037/0033-295X.106.4.643 | résumé / métadonnées | P1 |
 | 42 | Poudel et al. | 2026 | Reasoning-Search-Augmented LLMs: An Operational Taxonomy, Benchmark Analysis and Controlled Evidence Synthesis | arXiv | https://arxiv.org/abs/2610.29189 | résumé / métadonnées | P1 |
 | 43 | Qian et al. | 2025 | Scent of Knowledge: Optimizing Search-Enhanced Reasoning with Information Foraging | Advances in Neural Information Processing Systems (NeurIPS) | https://doi.org/10.52202/085713-5204 | résumé / métadonnées | P1 |
@@ -64,12 +64,12 @@
 | 58 | Trivedi et al. | 2023 | Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions | Proceedings of ACL | https://doi.org/10.18653/v1/2023.acl-long.557 | résumé / métadonnées | M+P1 |
 | 59 | Wang et al. | 2022 | Text Embeddings by Weakly-Supervised Contrastive Pre-training | arXiv | https://arxiv.org/abs/2212.03533 | résumé / métadonnées | P1 |
 | 60 | Wang et al. | 2025 | Acting Less is Reasoning More! Teaching Model to Act Efficiently | arXiv | https://arxiv.org/abs/2504.14870 | résumé / métadonnées | P1 |
-| 61 | Wen et al. | 2026 | Reinforcement Learning with Verifiable Rewards Implicitly Incentivizes Correct Reasoning in Base LLMs | International Conference on Learning Representations (ICLR) | https://arxiv.org/abs/2506.14245 | résumé / métadonnées | M |
-| 62 | Wu et al. | 2025 | Search Wisely: Mitigating Sub-optimal Agentic Searches By Reducing Uncertainty | Proceedings of EMNLP | https://doi.org/10.18653/v1/2025.emnlp-main.998 | résumé / métadonnées | P1 |
+| 61 | Wen et al. | 2026 | Reinforcement Learning with Verifiable Rewards Implicitly Incentivizes Correct Reasoning in Base LLMs | International Conference on Learning Representations (ICLR) | https://arxiv.org/abs/2506.14245 | texte complet (annexes A.6 à A.8 sur résumé) | M |
+| 62 | Wu et al. | 2025 | Search Wisely: Mitigating Sub-optimal Agentic Searches By Reducing Uncertainty | Proceedings of EMNLP | https://doi.org/10.18653/v1/2025.emnlp-main.998 | résumé ; corps lu pour la partie 1 (Search-R1 nommé) | P1 |
 | 63 | Yang | 2026 | When Pass@k Crossovers Are Real -- and Why: Paired Inference and the Markov Kernel of RLVR | arXiv | https://doi.org/10.48550/arXiv.2609.22547 | méthode et résultats | A+M+P1 |
 | 64 | Yang et al. | 2018 | HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering | Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing | https://doi.org/10.18653/v1/D18-1259 | résumé / métadonnées | A+M |
 | 65 | Yao et al. | 2023 | ReAct: Synergizing Reasoning and Acting in Language Models | International Conference on Learning Representations (ICLR) | https://arxiv.org/abs/2210.03629 | résumé / métadonnées | M+P1 |
-| 66 | Yao et al. | 2025 | The Debate on RLVR Reasoning Capability Boundary: Shrinkage, Expansion, or Both? A Two-Stage Dynamic View | arXiv 2510.04028 | https://arxiv.org/abs/2510.04028 | résumé / métadonnées | M |
+| 66 | Yao et al. | 2025 | The Debate on RLVR Reasoning Capability Boundary: Shrinkage, Expansion, or Both? A Two-Stage Dynamic View | arXiv 2510.04028 | https://arxiv.org/abs/2510.04028 | texte complet (annexes sur résumé) | M |
 | 67 | Ye et al. | 2026 | OPDSearch+: On-Policy Distillation with RL Refinement for Search-Augmented Reasoning | arXiv | https://doi.org/10.48550/arXiv.2608.24310 | texte complet | A+M |
 | 68 | Yin et al. | 2023 | Do Large Language Models Know What They Don't Know? | Findings of ACL | https://doi.org/10.18653/v1/2023.findings-acl.551 | résumé / métadonnées | P1 |
 | 69 | Yoran et al. | 2024 | Making Retrieval-Augmented Language Models Robust to Irrelevant Context | International Conference on Learning Representations (ICLR) | https://arxiv.org/abs/2310.01558 | résumé / métadonnées | P1 |

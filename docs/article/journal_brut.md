@@ -664,3 +664,15 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   séparation expérimentale » nuancée par CO-GRAFT) ; carnet : phrase périmée sur les sept jeux. 45 fichiers de code
   cités, tous présents ; aucun renvoi cassé (154 pages).
 
+## 8 décembre 2026
+
+- Pull request #5 (partie2-passk vers main) ouverte et fusionnée ; conflit sur le README résolu (nouveau README, section
+  « Règles du projet » reprise de la version de main). `CLAUDE.md` et `.claude/` ne sont plus suivis par git (option A,
+  sans réécriture d'historique) ; sauvegarde locale `refs/original/` supprimée.
+- Lecture complète des cinq références citées sur leur seul résumé, pour vérifier la phrase qui les cite :
+  Liu (No Free Lunch) : le croisement n'est forcé que sous deux hypothèses (spécialisation et couverture de la question
+  la plus difficile) ; Yao : article de recherche, pas une revue, et l'élargissement vient surtout de GRPO-N ; Wen : la
+  mesure CoT-pass@k n'est pas une condition générale (le code suffit avec pass@k) ; Cheng : compétences atomiques
+  acquises par SFT avant le RL ; Pezzuti : 186 est un maximum en banc contrôlé, sans jugement d'excès ; Wu : aussi des
+  recherches insuffisantes. Phrases corrigées dans l'état de l'art de la partie 2 et la revue de la partie 1.
+
