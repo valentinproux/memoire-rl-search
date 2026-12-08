@@ -1,0 +1,16 @@
+{
+  "id": "valentinproux/memoire-partie2-s20",
+  "title": "memoire-partie2-s20",
+  "code_file": "../../notebooks/kaggle_partie2_s20.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "valentinproux/memoire-partie2-s14",
+    "valentinproux/memoire-partie2-s15"
+  ]
+}

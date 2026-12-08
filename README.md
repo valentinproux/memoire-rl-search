@@ -1,67 +1,72 @@
-# Chercher ou répondre ? RL contre harnais fixes pour les petits agents de recherche
+# Le renforcement élargit-il ce qu'un agent de recherche sait faire ?
 
-Mémoire de Master 2 (IA). Ce dépôt contient le code des expériences.
+Mémoire de Master 2 (Intelligence Artificielle), Université Paris Dauphine-PSL. Ce dépôt contient le code, les plans
+d'analyse gelés, les analyses et les sources LaTeX du mémoire et de l'article.
 
-**Question :** à corpus et questions identiques, un agent de recherche entraîné par RL
-(Search-R1) décide-t-il mieux *quand* et *quoi* chercher qu'un harnais fixe
-(RAG, ReAct, IRCoT), et à quel coût ?
+**Question :** à modèle de départ identique, l'entraînement par renforcement élargit-il l'ensemble des questions
+qu'un agent de recherche finit par résoudre, ou augmente-t-il seulement sa réussite au premier essai ? Les checkpoints
+publics de Search-R1 sont comparés à leur propre modèle de départ (Qwen2.5-3B-Instruct, et une paire 7B), avec des
+courbes pass@k appariées par question, sur HotpotQA et 2WikiMultiHopQA, dans un environnement de recherche fermé.
 
-## État (décembre 2026)
+**Réponse :** le renforcement fiabilise sans élargir. Un essai de l'agent vaut un nombre fixe d'essais de son modèle
+de départ (environ 1,5), ce qui prédit sa réussite à 32 essais ; un fine-tuning supervisé de quelques heures sur des
+trajectoires réussies obtient le même gain, y compris hors distribution.
 
-- **Partie 1, terminée** : comparaison contrôlée des systèmes A0 à A5 (mini-expérience NQ / TriviaQA, 1 200 trajectoires) et article de 16 pages.
-- **Partie 2, en cours** (branche `partie2-passk`) : chaque checkpoint Search-R1 face à son propre modèle de départ, courbes pass@k appariées sur HotpotQA, pour savoir si le renforcement élargit ce que l'agent sait résoudre ou le rend seulement plus fiable au premier essai. Phase pilote sur Kaggle.
+## Deux parties
 
-## Volets
-
-| Volet | Contenu | Calcul |
+| Partie | Question | Où |
 | --- | --- | --- |
-| A | Comparaison contrôlée de 6 systèmes (A0 à A5) sur 7 jeux de QA | Inférence seule |
-| B | Mini-entraînement GRPO (TRL) avec plusieurs récompenses | Exploratoire |
-| C | Taxonomie des échecs sur 300 trajectoires | Annotation |
+| 1 (9 novembre 2026) | À corpus et questions identiques, un agent Search-R1 décide-t-il mieux quand et quoi chercher qu'un harnais fixe (RAG, ReAct, IRCoT) ? Mini-expérience, 2 jeux de 100 questions. | `docs/article/main.tex`, chapitre 2 du mémoire |
+| 2 (cœur du mémoire) | Le renforcement élargit-il ou fiabilise-t-il ? Agent contre son propre modèle de départ, 500 questions, 32 essais par question, plan d'analyse gelé avant les données. | `docs/partie2/`, chapitre 3 du mémoire |
 
-| Code | Système |
-| --- | --- |
-| A0 | Réponse directe, sans recherche |
-| A1 | RAG classique (1 recherche) |
-| A2 | ReAct par prompt |
-| A3 | IRCoT |
-| A4 | Search-R1 Qwen2.5-3B PPO v0.3 |
-| A5 | Search-R1 Qwen2.5-3B GRPO v0.3 |
+La partie 1 comparait des systèmes issus de modèles de départ différents ; la partie 2 lève cette limite.
+
+## Documents
+
+- Mémoire complet : `docs/article/memoire.tex` (assemblé par `scripts/assemble_memoire.py`)
+- Article court en anglais : `docs/papier/main.tex` ; archive arXiv : `scripts/arxiv_papier.sh`
+- Plan d'analyse gelé et amendements datés : `docs/partie2/plan_analyse.md`
+- Références vérifiées, avec liens : `docs/references_verifiees.md`
 
 ## Structure
 
 ```
-configs/     un YAML par expérience
-prompts/     prompts des systèmes (searchr1.txt = texte exact du dépôt Search-R1)
-data/        chargement des jeux de QA, construction du corpus
-retrieval/   index BM25 (bm25s) et dense (E5 + FAISS)
-systems/     un module par système
-eval/        métriques (EM, F1), oracle, statistiques
-train/       volet B (GRPO)
-scripts/     points d'entrée (smoke test, runs)
-notebooks/   notebook Kaggle prêt à lancer (smoke test)
-analysis/    notebooks de figures
-results/     JSONL des trajectoires (non versionné)
+analysis/    analyses de la partie 2 (*_partie2.py) et de la partie 1 ; statistiques pass@k (passk.py)
+data/        chargement des questions (HotpotQA distracteurs, 2WikiMultiHopQA, jeux FlashRAG)
+retrieval/   BM25 fermé par question (partie 2), BM25 et E5 sur corpus (partie 1)
+systems/     boucle Search-R1 (searchr1.py), harnais fixes de la partie 1 (baselines.py)
+eval/        métriques (EM, F1, même normalisation que Search-R1)
+prompts/     prompts (searchr1.txt = texte exact du dépôt Search-R1)
+scripts/     runs, traitement après chaque session (apres_session.sh), fine-tuning LoRA (H4), rendus
+kaggle/      métadonnées des sessions Kaggle ; notebooks/ : notebooks correspondants
+docs/        mémoire, article, chapitre de la partie 2, littérature, journal de bord
+tests/       tests (python -m pytest tests/)
+results/     trajectoires JSONL (non versionnées)
 ```
 
-## Démarrage
+## Reproduire
+
+Les calculs ont tourné sur les GPU gratuits de Kaggle (2 × T4), en 21 sessions (environ 88 h). Chaque notebook
+clone ce dépôt ; après une session :
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests/                 # vérifie les métriques
-python scripts/smoke_test.py --n 20     # sur Kaggle, GPU T4
+python -m pytest tests/
+PY=python scripts/apres_session.sh <N>    # télécharge, contrôle, analyse la session N
 ```
+
+Les trajectoires (environ 540 000) ne sont pas versionnées ; elles se régénèrent avec les notebooks.
 
 ## Règles du projet
 
-- Chaque trajectoire est écrite en JSONL dans `results/` : question, système, texte complet,
-  requêtes, documents, réponse, EM, F1, tokens, durée. Les analyses partent de ces fichiers.
+- Chaque trajectoire est écrite en JSONL dans `results/` : question, système, texte complet, requêtes, documents,
+  réponse, EM, F1, jetons, durée. Les analyses partent de ces fichiers, jamais de résultats gardés en mémoire.
 - Résultats écrits par lots : un run coupé reprend là où il s'est arrêté.
-- Graines et versions de bibliothèques figées. Protocole gelé en semaine 5.
-- Données et index lourds : jamais dans git. Dataset Kaggle privé ou Hub Hugging Face.
+- Graines et versions figées ; plan d'analyse gelé avant les données, puis seulement amendé par écrit et daté.
+- Données, index et modèles : jamais dans git.
 
 ## Ressources
 
 - Search-R1 : https://github.com/PeterGriffinJin/Search-R1 (Apache 2.0)
 - Checkpoints : https://huggingface.co/collections/PeterJinGo/search-r1-v03
-- Jeux de QA : `RUC-NLPIR/FlashRAG_datasets` (format utilisé par Search-R1)
+- Jeux de questions : `RUC-NLPIR/FlashRAG_datasets`, HotpotQA (distracteurs), 2WikiMultiHopQA

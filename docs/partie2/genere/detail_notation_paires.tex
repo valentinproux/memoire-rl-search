@@ -1,0 +1,118 @@
+\begin{longtable}{lllccccl}
+\caption{Sensibilité du verdict à la notation, pour chaque paire évaluée (32 essais) : écart au départ au premier essai et à 32 essais, bande simultanée à 32 essais, frontière et verdict H2 selon la règle du plan. La notation du plan est l'EM stricte ; les autres sont des sensibilités.}\label{tab:ann-notation}\\\toprule
+Paire & Échantillon & Notation & $D(1)$ & $D(32)$ & bande à 32 & frontière & verdict\\\midrule\endhead
+agent GRPO, ponts (HotpotQA), $T = 0$ & échantillon principal (500 q.)& EM stricte (plan) & $-$0{,}023 & $-$0{,}140 & [$-$0{,}178 ; $-$0{,}102] & 30 / 100 & rétrécissement\\
+ & & balises réparées & $-$0{,}023 & $-$0{,}138 & [$-$0{,}176 ; $-$0{,}100] & 31 / 100 & rétrécissement\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}042 & $-$0{,}218 & [$-$0{,}262 ; $-$0{,}174] & 53 / 162 & rétrécissement\\
+ & & réponse mentionnée & $-$0{,}060 & $-$0{,}204 & [$-$0{,}247 ; $-$0{,}161] & 50 / 152 & rétrécissement\\
+ & & correspondance souple & $-$0{,}031 & $-$0{,}160 & [$-$0{,}198 ; $-$0{,}122] & 36 / 116 & rétrécissement\\
+\midrule
+agent PPO, ponts (HotpotQA), $T = 0$ & échantillon principal (500 q.)& EM stricte (plan) & $-$0{,}021 & $-$0{,}126 & [$-$0{,}164 ; $-$0{,}088] & 37 / 100 & rétrécissement\\
+ & & balises réparées & $-$0{,}021 & $-$0{,}126 & [$-$0{,}164 ; $-$0{,}088] & 37 / 100 & rétrécissement\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}038 & $-$0{,}202 & [$-$0{,}247 ; $-$0{,}157] & 61 / 162 & rétrécissement\\
+ & & réponse mentionnée & $-$0{,}063 & $-$0{,}220 & [$-$0{,}263 ; $-$0{,}177] & 42 / 152 & rétrécissement\\
+ & & correspondance souple & $-$0{,}029 & $-$0{,}148 & [$-$0{,}189 ; $-$0{,}107] & 42 / 116 & rétrécissement\\
+\midrule
+agent GRPO 7B (reprise), ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}018 & $-$0{,}016 & [$-$0{,}052 ; $+$0{,}020] & 343 / 351 & indéterminé\\
+ & & balises réparées & $+$0{,}018 & $-$0{,}016 & [$-$0{,}052 ; $+$0{,}020] & 343 / 351 & indéterminé\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}022 & $-$0{,}008 & [$-$0{,}035 ; $+$0{,}019] & 436 / 440 & indéterminé\\
+ & & réponse mentionnée & $+$0{,}032 & $+$0{,}018 & [$-$0{,}020 ; $+$0{,}056] & 366 / 357 & fiabilisation seule\\
+ & & correspondance souple & $-$0{,}025 & $-$0{,}064 & [$-$0{,}097 ; $-$0{,}031] & 360 / 392 & rétrécissement\\
+\midrule
+agent GRPO 7B, ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $-$0{,}004 & $-$0{,}020 & [$-$0{,}057 ; $+$0{,}017] & 341 / 351 & indéterminé\\
+ & & balises réparées & $-$0{,}004 & $-$0{,}020 & [$-$0{,}057 ; $+$0{,}017] & 341 / 351 & indéterminé\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}009 & $-$0{,}010 & [$-$0{,}038 ; $+$0{,}018] & 435 / 440 & indéterminé\\
+ & & réponse mentionnée & $-$0{,}005 & $-$0{,}030 & [$-$0{,}067 ; $+$0{,}007] & 342 / 357 & indéterminé\\
+ & & correspondance souple & $-$0{,}049 & $-$0{,}072 & [$-$0{,}106 ; $-$0{,}038] & 356 / 392 & rétrécissement\\
+\midrule
+agent GRPO, ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}038 & $+$0{,}008 & [$-$0{,}031 ; $+$0{,}047] & 350 / 346 & fiabilisation seule\\
+ & & balises réparées & $+$0{,}063 & $+$0{,}012 & [$-$0{,}027 ; $+$0{,}051] & 352 / 346 & fiabilisation seule\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}043 & $+$0{,}000 & [$-$0{,}031 ; $+$0{,}031] & 436 / 436 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}140 & $+$0{,}112 & [$+$0{,}068 ; $+$0{,}156] & 409 / 353 & élargissement\\
+ & & correspondance souple & $+$0{,}009 & $-$0{,}050 & [$-$0{,}091 ; $-$0{,}009] & 367 / 392 & rétrécissement\\
+\midrule
+agent PPO, ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}065 & $+$0{,}010 & [$-$0{,}032 ; $+$0{,}052] & 351 / 346 & fiabilisation seule\\
+ & & balises réparées & $+$0{,}065 & $+$0{,}010 & [$-$0{,}032 ; $+$0{,}052] & 351 / 346 & fiabilisation seule\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}080 & $-$0{,}004 & [$-$0{,}040 ; $+$0{,}032] & 434 / 436 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}097 & $+$0{,}058 & [$+$0{,}016 ; $+$0{,}100] & 382 / 353 & élargissement\\
+ & & correspondance souple & $+$0{,}043 & $-$0{,}044 & [$-$0{,}087 ; $-$0{,}001] & 370 / 392 & rétrécissement\\
+\midrule
+SFT-départ, ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}067 & $-$0{,}010 & [$-$0{,}047 ; $+$0{,}027] & 341 / 346 & fiabilisation seule\\
+ & & balises réparées & $+$0{,}067 & $-$0{,}010 & [$-$0{,}047 ; $+$0{,}027] & 341 / 346 & fiabilisation seule\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}086 & $-$0{,}006 & [$-$0{,}036 ; $+$0{,}024] & 433 / 436 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}063 & $-$0{,}018 & [$-$0{,}055 ; $+$0{,}019] & 344 / 353 & fiabilisation seule\\
+ & & correspondance souple & $+$0{,}056 & $-$0{,}042 & [$-$0{,}079 ; $-$0{,}005] & 371 / 392 & rétrécissement\\
+\midrule
+SFT-PPO, ponts (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}153 & $+$0{,}014 & [$-$0{,}026 ; $+$0{,}054] & 353 / 346 & fiabilisation seule\\
+ & & balises réparées & $+$0{,}154 & $+$0{,}016 & [$-$0{,}024 ; $+$0{,}056] & 354 / 346 & fiabilisation seule\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}201 & $+$0{,}012 & [$-$0{,}021 ; $+$0{,}045] & 442 / 436 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}177 & $+$0{,}056 & [$+$0{,}011 ; $+$0{,}101] & 381 / 353 & élargissement\\
+ & & correspondance souple & $+$0{,}139 & $-$0{,}034 & [$-$0{,}074 ; $+$0{,}006] & 375 / 392 & fiabilisation seule\\
+\midrule
+agent PPO, ponts (HotpotQA), $T = 8$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}102 & $+$0{,}044 & [$+$0{,}003 ; $+$0{,}085] & 359 / 337 & élargissement\\
+ & & balises réparées & $+$0{,}102 & $+$0{,}044 & [$+$0{,}003 ; $+$0{,}085] & 359 / 337 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}132 & $+$0{,}020 & [$-$0{,}014 ; $+$0{,}054] & 443 / 433 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}106 & $+$0{,}050 & [$+$0{,}007 ; $+$0{,}093] & 369 / 344 & élargissement\\
+ & & correspondance souple & $+$0{,}081 & $+$0{,}000 & [$-$0{,}041 ; $+$0{,}041] & 382 / 382 & fiabilisation seule\\
+\midrule
+agent GRPO, ponts (HotpotQA), $T = 4$ & sous-ensemble difficile $S_D$ (344 q.)& EM stricte (plan) & $+$0{,}020 & $+$0{,}076 & [$+$0{,}017 ; $+$0{,}134] & 104 / 78 & élargissement\\
+ & & balises réparées & $+$0{,}024 & $+$0{,}087 & [$+$0{,}029 ; $+$0{,}145] & 108 / 78 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}042 & $+$0{,}070 & [$+$0{,}020 ; $+$0{,}120] & 254 / 230 & élargissement\\
+ & & réponse mentionnée & $+$0{,}074 & $+$0{,}294 & [$+$0{,}230 ; $+$0{,}358] & 199 / 98 & élargissement\\
+ & & correspondance souple & $+$0{,}003 & $-$0{,}055 & [$-$0{,}118 ; $+$0{,}008] & 125 / 144 & indéterminé\\
+\midrule
+agent PPO, ponts (HotpotQA), $T = 4$ & sous-ensemble difficile $S_D$ (344 q.)& EM stricte (plan) & $+$0{,}043 & $+$0{,}116 & [$+$0{,}056 ; $+$0{,}177] & 118 / 78 & élargissement\\
+ & & balises réparées & $+$0{,}043 & $+$0{,}116 & [$+$0{,}056 ; $+$0{,}177] & 118 / 78 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}078 & $+$0{,}052 & [$-$0{,}008 ; $+$0{,}113] & 248 / 230 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}061 & $+$0{,}189 & [$+$0{,}119 ; $+$0{,}259] & 163 / 98 & élargissement\\
+ & & correspondance souple & $+$0{,}034 & $+$0{,}023 & [$-$0{,}045 ; $+$0{,}091] & 152 / 144 & fiabilisation seule\\
+\midrule
+agent GRPO, comparaisons (HotpotQA), $T = 0$ & échantillon principal (500 q.)& EM stricte (plan) & $-$0{,}072 & $-$0{,}360 & [$-$0{,}418 ; $-$0{,}302] & 99 / 279 & rétrécissement\\
+ & & balises réparées & $-$0{,}071 & $-$0{,}360 & [$-$0{,}418 ; $-$0{,}302] & 99 / 279 & rétrécissement\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}098 & $-$0{,}454 & [$-$0{,}514 ; $-$0{,}394] & 124 / 351 & rétrécissement\\
+ & & réponse mentionnée & $-$0{,}061 & $-$0{,}100 & [$-$0{,}133 ; $-$0{,}067] & 342 / 392 & rétrécissement\\
+ & & correspondance souple & $-$0{,}094 & $-$0{,}436 & [$-$0{,}491 ; $-$0{,}381] & 102 / 320 & rétrécissement\\
+\midrule
+agent PPO, comparaisons (HotpotQA), $T = 0$ & échantillon principal (500 q.)& EM stricte (plan) & $-$0{,}054 & $-$0{,}252 & [$-$0{,}310 ; $-$0{,}194] & 153 / 279 & rétrécissement\\
+ & & balises réparées & $-$0{,}052 & $-$0{,}242 & [$-$0{,}299 ; $-$0{,}185] & 158 / 279 & rétrécissement\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}076 & $-$0{,}306 & [$-$0{,}369 ; $-$0{,}243] & 198 / 351 & rétrécissement\\
+ & & réponse mentionnée & $-$0{,}085 & $-$0{,}106 & [$-$0{,}138 ; $-$0{,}074] & 339 / 392 & rétrécissement\\
+ & & correspondance souple & $-$0{,}075 & $-$0{,}318 & [$-$0{,}376 ; $-$0{,}260] & 161 / 320 & rétrécissement\\
+\midrule
+agent GRPO, comparaisons (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}015 & $+$0{,}002 & [$-$0{,}020 ; $+$0{,}024] & 367 / 366 & indéterminé\\
+ & & balises réparées & $+$0{,}064 & $+$0{,}008 & [$-$0{,}013 ; $+$0{,}029] & 370 / 366 & fiabilisation seule\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}005 & $-$0{,}008 & [$-$0{,}034 ; $+$0{,}018] & 453 / 457 & indéterminé\\
+ & & réponse mentionnée & $+$0{,}176 & $+$0{,}082 & [$+$0{,}048 ; $+$0{,}116] & 422 / 381 & élargissement\\
+ & & correspondance souple & $-$0{,}146 & $-$0{,}056 & [$-$0{,}083 ; $-$0{,}029] & 385 / 413 & rétrécissement\\
+\midrule
+agent PPO, comparaisons (HotpotQA), $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $-$0{,}020 & $+$0{,}016 & [$-$0{,}011 ; $+$0{,}043] & 374 / 366 & indéterminé\\
+ & & balises réparées & $-$0{,}018 & $+$0{,}016 & [$-$0{,}011 ; $+$0{,}043] & 374 / 366 & indéterminé\\
+ & & F1 $\geq 0{,}5$ & $-$0{,}056 & $-$0{,}006 & [$-$0{,}032 ; $+$0{,}020] & 454 / 457 & rétrécissement\\
+ & & réponse mentionnée & $+$0{,}125 & $+$0{,}046 & [$+$0{,}014 ; $+$0{,}078] & 404 / 381 & élargissement\\
+ & & correspondance souple & $-$0{,}184 & $-$0{,}038 & [$-$0{,}067 ; $-$0{,}009] & 394 / 413 & rétrécissement\\
+\midrule
+agent GRPO, 2WikiMultiHopQA, $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}096 & $+$0{,}080 & [$+$0{,}038 ; $+$0{,}122] & 385 / 345 & élargissement\\
+ & & balises réparées & $+$0{,}122 & $+$0{,}090 & [$+$0{,}049 ; $+$0{,}131] & 390 / 345 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}089 & $+$0{,}020 & [$-$0{,}016 ; $+$0{,}056] & 435 / 425 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}194 & $+$0{,}152 & [$+$0{,}106 ; $+$0{,}198] & 449 / 373 & élargissement\\
+ & & correspondance souple & $+$0{,}063 & $-$0{,}016 & [$-$0{,}054 ; $+$0{,}022] & 415 / 423 & fiabilisation seule\\
+\midrule
+agent PPO, 2WikiMultiHopQA, $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}122 & $+$0{,}016 & [$-$0{,}029 ; $+$0{,}061] & 353 / 345 & fiabilisation seule\\
+ & & balises réparées & $+$0{,}123 & $+$0{,}016 & [$-$0{,}029 ; $+$0{,}061] & 353 / 345 & fiabilisation seule\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}107 & $-$0{,}030 & [$-$0{,}071 ; $+$0{,}011] & 410 / 425 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}131 & $+$0{,}022 & [$-$0{,}027 ; $+$0{,}071] & 384 / 373 & fiabilisation seule\\
+ & & correspondance souple & $+$0{,}083 & $-$0{,}062 & [$-$0{,}104 ; $-$0{,}020] & 392 / 423 & rétrécissement\\
+\midrule
+SFT-départ, 2WikiMultiHopQA, $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}082 & $+$0{,}054 & [$+$0{,}015 ; $+$0{,}093] & 372 / 345 & élargissement\\
+ & & balises réparées & $+$0{,}082 & $+$0{,}054 & [$+$0{,}015 ; $+$0{,}093] & 372 / 345 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}119 & $+$0{,}040 & [$+$0{,}004 ; $+$0{,}076] & 445 / 425 & élargissement\\
+ & & réponse mentionnée & $+$0{,}076 & $+$0{,}012 & [$-$0{,}031 ; $+$0{,}055] & 379 / 373 & fiabilisation seule\\
+ & & correspondance souple & $+$0{,}085 & $-$0{,}010 & [$-$0{,}046 ; $+$0{,}026] & 418 / 423 & fiabilisation seule\\
+\midrule
+SFT-PPO, 2WikiMultiHopQA, $T = 4$ & échantillon principal (500 q.)& EM stricte (plan) & $+$0{,}219 & $+$0{,}066 & [$+$0{,}021 ; $+$0{,}111] & 378 / 345 & élargissement\\
+ & & balises réparées & $+$0{,}219 & $+$0{,}066 & [$+$0{,}021 ; $+$0{,}111] & 378 / 345 & élargissement\\
+ & & F1 $\geq 0{,}5$ & $+$0{,}221 & $+$0{,}018 & [$-$0{,}021 ; $+$0{,}057] & 434 / 425 & fiabilisation seule\\
+ & & réponse mentionnée & $+$0{,}224 & $+$0{,}060 & [$+$0{,}016 ; $+$0{,}104] & 403 / 373 & élargissement\\
+ & & correspondance souple & $+$0{,}196 & $-$0{,}018 & [$-$0{,}057 ; $+$0{,}021] & 414 / 423 & fiabilisation seule\\
+\midrule
+\bottomrule\end{longtable}

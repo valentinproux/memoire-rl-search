@@ -6,7 +6,7 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{booktabs,array,graphicx,xcolor,longtable}
 \usepackage{tikz}
-\usetikzlibrary{calc,arrows.meta,positioning}
+\usetikzlibrary{calc,arrows.meta,positioning,decorations.pathreplacing}
 \usepackage[round,authoryear]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{setspace}\onehalfspacing
@@ -573,7 +573,7 @@ Interne & A0 à A3 utilisent Qwen2.5-3B-Instruct, A4 et A5 un modèle entraîné
 Interne & Les prompts de A2 et A3 ont été corrigés en mise au point. & Correction faite sur d'autres questions (graine 7), puis gel. A3 s'abstient explicitement sur \valAbst{A3} des 200 questions d'évaluation : il est probablement sous-estimé.\\
 Construit & L'EM compte comme fausses des réponses justes formulées autrement. & F1 rapporté à côté de l'EM ; même normalisation que Search-R1 pour tous.\\
 Construit & La connaissance préalable est mesurée par une seule réponse de A0, produite par le modèle Instruct. & Le mémoire prévoit huit échantillons par question (oracle de connaissance).\\
-Statistique & 100 questions par jeu, une graine : un vrai écart de 10 points n'a qu'environ \valPuiss{200}{10}{holm} de chances d'être détecté pour HA1. & Règles fixées d'avance, correction de Holm, intervalles rapportés. Une absence d'effet significatif ne prouve pas l'absence d'effet. Le mémoire passe à 500 questions par jeu.\\
+Statistique & 100 questions par jeu, une graine : un vrai écart de 10 points n'a qu'environ \valPuiss{200}{10}{holm} de chances d'être détecté pour HA1. & Règles fixées d'avance, correction de Holm, intervalles rapportés. Une absence d'effet significatif ne prouve pas l'absence d'effet. La partie~2 du mémoire passe à 500 questions et à des comparaisons appariées par question.\\
 Statistique & Décodage glouton : la répétabilité exacte de la génération entre deux machines n'est pas testée. & La recherche est rendue déterministe (ex aequo départagés) ; la génération reste à tester.\\
 Externe & Corpus d'un million de passages : réponse dans les trois premiers passages pour 25~\% (NQ) et 44~\% (TriviaQA) des questions ; A4 et A5 ont été entraînés sur le corpus complet. & Couverture mesurée et rapportée. Le plafond de précision est bas pour tous les systèmes qui cherchent.\\
 Externe & Deux jeux à une étape, en anglais, Wikipédia 2018, modèles de 3 milliards de paramètres. & Les jeux multi-étapes et d'autres retrievers sont prévus dans le mémoire (H4).\\
@@ -596,7 +596,7 @@ Nous avons comparé, à corpus, retriever, budget et questions identiques, deux 
 Un assistant d'IA (Claude, Anthropic) a été utilisé à chaque étape : recherche documentaire par OpenAlex, écriture de tout le code (systèmes, statistiques, analyse, figures), premier jet de toutes les sections, mise en page LaTeX. L'auteur a fixé la question, les hypothèses et le protocole, validé chaque décision de méthode et chaque lancement, et relu le texte. Les références ont toutes été vérifiées dans OpenAlex ; les articles n'ont pas tous été lus en entier. Le carnet de bord joint détaille, étape par étape, ce que l'IA a fait, ce qui a été gardé, refait ou vérifié, et les erreurs de l'IA qui ont été rattrapées.
 
 \section*{Disponibilité du code et des données}
-Le code, les consignes données aux modèles, les règles d'analyse et ce texte sont publics : \url{https://github.com/vqlentinn/memoire-rl-search}. Les questions (FlashRAG), le corpus (\texttt{maknee/wiki-18-subsets}) et les modèles sont publics sur Hugging Face. Les trajectoires produites ne sont pas versionnées dans le dépôt, mais se régénèrent avec \texttt{scripts/run\_volet\_a.py} sur un GPU gratuit ; l'article se régénère avec \texttt{scripts/rendu.sh}.
+Le code, les consignes données aux modèles, les règles d'analyse et ce texte sont publics : \url{https://github.com/valentinproux/memoire-rl-search}. Les questions (FlashRAG), le corpus (\texttt{maknee/wiki-18-subsets}) et les modèles sont publics sur Hugging Face. Les trajectoires produites ne sont pas versionnées dans le dépôt, mais se régénèrent avec \texttt{scripts/run\_volet\_a.py} sur un GPU gratuit ; l'article se régénère avec \texttt{scripts/rendu.sh}.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

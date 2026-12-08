@@ -1,0 +1,407 @@
+{
+ "Qwen2.5-3B-Instruct_bridge": {
+  "trajectoires": 16000,
+  "em": 0.2504375,
+  "a_cherche": 0.75575,
+  "trouve_2": 0.321375,
+  "trouve_1": 0.7064375,
+  "trouve_2_si_cherche": 0.4252398279854449,
+  "em_si_trouve_2": 0.44651886425515364,
+  "em_si_non_trouve_2": 0.15757966476330815,
+  "repond_si_trouve_2": 0.9813302217036173,
+  "em_si_trouve_2_et_repond": 0.45501387237415775,
+  "requetes_repetees": 0.00743604587054802,
+  "q1_est_question": 0.010585511081706914,
+  "recherches": 0.8906875
+ },
+ "it-em-grpo_bridge": {
+  "trajectoires": 16000,
+  "em": 0.28875,
+  "a_cherche": 0.9444375,
+  "trouve_2": 0.54125,
+  "trouve_1": 0.9145,
+  "trouve_2_si_cherche": 0.5730924492091853,
+  "em_si_trouve_2": 0.3894919168591224,
+  "em_si_non_trouve_2": 0.16989100817438693,
+  "repond_si_trouve_2": 0.8031177829099307,
+  "em_si_trouve_2_et_repond": 0.4849748382458663,
+  "requetes_repetees": 0.0034963492378620427,
+  "q1_est_question": 0.07537555423201642,
+  "recherches": 1.319125
+ },
+ "it-em-ppo_bridge": {
+  "trajectoires": 16000,
+  "em": 0.315,
+  "a_cherche": 0.7928125,
+  "trouve_2": 0.542125,
+  "trouve_1": 0.7704375,
+  "trouve_2_si_cherche": 0.6837997635001971,
+  "em_si_trouve_2": 0.4784413188840212,
+  "em_si_non_trouve_2": 0.12148512148512149,
+  "repond_si_trouve_2": 0.8594650680193682,
+  "em_si_trouve_2_et_repond": 0.556673373574782,
+  "requetes_repetees": 0.11964262252003678,
+  "q1_est_question": 0.3613716988569176,
+  "recherches": 2.169875
+ },
+ "it-sft-depart_bridge": {
+  "trajectoires": 16000,
+  "em": 0.317125,
+  "a_cherche": 0.8586875,
+  "trouve_2": 0.3859375,
+  "trouve_1": 0.8059375,
+  "trouve_2_si_cherche": 0.44945046946648226,
+  "em_si_trouve_2": 0.5023481781376519,
+  "em_si_non_trouve_2": 0.20071246819338423,
+  "repond_si_trouve_2": 0.9925506072874494,
+  "em_si_trouve_2_et_repond": 0.5061184532550171,
+  "requetes_repetees": 0.009280151393842346,
+  "q1_est_question": 0.009025402139893734,
+  "recherches": 1.061375
+ },
+ "it-sft-ppo_bridge": {
+  "trajectoires": 16000,
+  "em": 0.4038125,
+  "a_cherche": 0.964375,
+  "trouve_2": 0.6669375,
+  "trouve_1": 0.9394375,
+  "trouve_2_si_cherche": 0.6915748541801685,
+  "em_si_trouve_2": 0.5062318433136538,
+  "em_si_non_trouve_2": 0.19872396322011635,
+  "repond_si_trouve_2": 0.9199700121825508,
+  "em_si_trouve_2_et_repond": 0.5502699399001731,
+  "requetes_repetees": 0.10834413480233311,
+  "q1_est_question": 0.3683732987686325,
+  "recherches": 2.5624375
+ },
+ "decomposition_it-em-grpo_bridge": {
+  "point": {
+   "ecart": 0.03831250000000003,
+   "trouver": 0.06353050648826952,
+   "lire": -0.025218006488269527
+  },
+  "ic95": {
+   "ecart": [
+    0.02099999999999999,
+    0.054042187500000005
+   ],
+   "trouver": [
+    0.053009354024236226,
+    0.07486006776349678
+   ],
+   "lire": [
+    -0.04227261544594431,
+    -0.00898287538981279
+   ]
+  }
+ },
+ "decomposition_it-em-ppo_bridge": {
+  "point": {
+   "ecart": 0.06456250000000002,
+   "trouver": 0.06378332828782488,
+   "lire": 0.0007791717121751057
+  },
+  "ic95": {
+   "ecart": [
+    0.043359375,
+    0.08472656249999998
+   ],
+   "trouver": [
+    0.05323799437691564,
+    0.07710461601204113
+   ],
+   "lire": [
+    -0.02189416993681426,
+    0.020486189877222213
+   ]
+  }
+ },
+ "decomposition_it-sft-depart_bridge": {
+  "point": {
+   "ecart": 0.06668750000000001,
+   "trouver": 0.018654637067192264,
+   "lire": 0.04803286293280776
+  },
+  "ic95": {
+   "ecart": [
+    0.056904687499999995,
+    0.07784843749999998
+   ],
+   "trouver": [
+    0.014923151018390089,
+    0.022937123971408253
+   ],
+   "lire": [
+    0.03922833946476593,
+    0.05846604655806776
+   ]
+  }
+ },
+ "decomposition_it-sft-ppo_bridge": {
+  "point": {
+   "ecart": 0.15337500000000004,
+   "trouver": 0.09984655212440084,
+   "lire": 0.05352844787559912
+  },
+  "ic95": {
+   "ecart": [
+    0.13194843750000002,
+    0.17593749999999997
+   ],
+   "trouver": [
+    0.08519546667880988,
+    0.11696656106510565
+   ],
+   "lire": [
+    0.02848839454757739,
+    0.07485226031497771
+   ]
+  }
+ },
+ "Qwen2.5-3B-Instruct_comparison": {
+  "trajectoires": 16000,
+  "em": 0.3746875,
+  "a_cherche": 0.7736875,
+  "trouve_2": 0.408875,
+  "trouve_1": 0.7274375,
+  "trouve_2_si_cherche": 0.5284756442362065,
+  "em_si_trouve_2": 0.4312136961173953,
+  "em_si_non_trouve_2": 0.335588919433284,
+  "repond_si_trouve_2": 0.9874656068480587,
+  "em_si_trouve_2_et_repond": 0.43668730650154797,
+  "requetes_repetees": 0.005398928292538439,
+  "q1_est_question": 0.023103643266822845,
+  "recherches": 1.0210625
+ },
+ "it-em-grpo_comparison": {
+  "trajectoires": 16000,
+  "em": 0.39,
+  "a_cherche": 0.9739375,
+  "trouve_2": 0.6416875,
+  "trouve_1": 0.9445,
+  "trouve_2_si_cherche": 0.6588590130270167,
+  "em_si_trouve_2": 0.41579818837050747,
+  "em_si_non_trouve_2": 0.34379905808477235,
+  "repond_si_trouve_2": 0.7722801207752995,
+  "em_si_trouve_2_et_repond": 0.5384033295497541,
+  "requetes_repetees": 0.006139168752272775,
+  "q1_est_question": 0.06147725085028557,
+  "recherches": 1.539875
+ },
+ "it-em-ppo_comparison": {
+  "trajectoires": 16000,
+  "em": 0.3549375,
+  "a_cherche": 0.8505625,
+  "trouve_2": 0.552375,
+  "trouve_1": 0.8288125,
+  "trouve_2_si_cherche": 0.6494231758395179,
+  "em_si_trouve_2": 0.42849060873500794,
+  "em_si_non_trouve_2": 0.2641720189891092,
+  "repond_si_trouve_2": 0.7352342158859471,
+  "em_si_trouve_2_et_repond": 0.5827947060634041,
+  "requetes_repetees": 0.15456683077375266,
+  "q1_est_question": 0.39400396796237785,
+  "recherches": 2.543375
+ },
+ "decomposition_it-em-grpo_comparison": {
+  "point": {
+   "ecart": 0.015312500000000007,
+   "trouver": 0.022262643321769658,
+   "lire": -0.006950143321769664
+  },
+  "ic95": {
+   "ecart": [
+    -0.0017500000000000029,
+    0.032571874999999986
+   ],
+   "trouver": [
+    0.014212955586686941,
+    0.03116868062331537
+   ],
+   "lire": [
+    -0.025747409639914638,
+    0.011622914407519254
+   ]
+  }
+ },
+ "decomposition_it-em-ppo_comparison": {
+  "point": {
+   "ecart": -0.01974999999999999,
+   "trouver": 0.013722155454169967,
+   "lire": -0.03347215545416997
+  },
+  "ic95": {
+   "ecart": [
+    -0.037509375000000005,
+    -0.0002640625000000247
+   ],
+   "trouver": [
+    0.008562498415778514,
+    0.01963581048366085
+   ],
+   "lire": [
+    -0.05151235924267956,
+    -0.013758121828391262
+   ]
+  }
+ },
+ "Qwen2.5-3B-Instruct_compositional": {
+  "trajectoires": 16000,
+  "em": 0.1675625,
+  "a_cherche": 0.8504375,
+  "trouve_2": 0.373875,
+  "trouve_1": 0.7599375,
+  "trouve_2_si_cherche": 0.4396266627471155,
+  "em_si_trouve_2": 0.37780006686726847,
+  "em_si_non_trouve_2": 0.04202435615891396,
+  "repond_si_trouve_2": 0.9593781344032096,
+  "em_si_trouve_2_et_repond": 0.3937968287158041,
+  "requetes_repetees": 0.02359079885353127,
+  "q1_est_question": 0.011685162048945395,
+  "recherches": 1.176125
+ },
+ "it-em-grpo_compositional": {
+  "trajectoires": 16000,
+  "em": 0.263125,
+  "a_cherche": 0.908625,
+  "trouve_2": 0.638625,
+  "trouve_1": 0.872875,
+  "trouve_2_si_cherche": 0.7028477094510936,
+  "em_si_trouve_2": 0.3832452534742611,
+  "em_si_non_trouve_2": 0.05084745762711865,
+  "repond_si_trouve_2": 0.7837150127226463,
+  "em_si_trouve_2_et_repond": 0.489010989010989,
+  "requetes_repetees": 0.005158893933140734,
+  "q1_est_question": 0.030747007841518778,
+  "recherches": 1.5428125
+ },
+ "it-em-ppo_compositional": {
+  "trajectoires": 16000,
+  "em": 0.2899375,
+  "a_cherche": 0.862375,
+  "trouve_2": 0.6149375,
+  "trouve_1": 0.83825,
+  "trouve_2_si_cherche": 0.7130743586026961,
+  "em_si_trouve_2": 0.4592946437646102,
+  "em_si_non_trouve_2": 0.019477357571822757,
+  "repond_si_trouve_2": 0.8441914828742758,
+  "em_si_trouve_2_et_repond": 0.5440645316638575,
+  "requetes_repetees": 0.16304295308498815,
+  "q1_est_question": 0.2654732569937672,
+  "recherches": 2.543125
+ },
+ "it-sft-depart_compositional": {
+  "trajectoires": 16000,
+  "em": 0.249625,
+  "a_cherche": 0.9266875,
+  "trouve_2": 0.4763125,
+  "trouve_1": 0.844,
+  "trouve_2_si_cherche": 0.5139947393269036,
+  "em_si_trouve_2": 0.45833880068232513,
+  "em_si_non_trouve_2": 0.05979233798782671,
+  "repond_si_trouve_2": 0.9877968770502559,
+  "em_si_trouve_2_et_repond": 0.4640010626992561,
+  "requetes_repetees": 0.022880555742901463,
+  "q1_est_question": 0.009442233762730155,
+  "recherches": 1.3691875
+ },
+ "it-sft-ppo_compositional": {
+  "trajectoires": 16000,
+  "em": 0.387,
+  "a_cherche": 0.9544375,
+  "trouve_2": 0.7404375,
+  "trouve_1": 0.927125,
+  "trouve_2_si_cherche": 0.7757841660664003,
+  "em_si_trouve_2": 0.5114374947244028,
+  "em_si_non_trouve_2": 0.03202504213821334,
+  "repond_si_trouve_2": 0.9172786359415885,
+  "em_si_trouve_2_et_repond": 0.5575595840618386,
+  "requetes_repetees": 0.12582127343767052,
+  "q1_est_question": 0.18656276602711022,
+  "recherches": 2.6774375
+ },
+ "decomposition_it-em-grpo_compositional": {
+  "point": {
+   "ecart": 0.0955625,
+   "trouver": 0.08889661941003685,
+   "lire": 0.006665880589963128
+  },
+  "ic95": {
+   "ecart": [
+    0.08161562500000001,
+    0.10982187499999999
+   ],
+   "trouver": [
+    0.07728237450914598,
+    0.10101212283824429
+   ],
+   "lire": [
+    -0.00881928367944817,
+    0.021493544347293496
+   ]
+  }
+ },
+ "decomposition_it-em-ppo_compositional": {
+  "point": {
+   "ecart": 0.12237500000000001,
+   "trouver": 0.0809429322626327,
+   "lire": 0.04143206773736728
+  },
+  "ic95": {
+   "ecart": [
+    0.10286875000000001,
+    0.1444203125
+   ],
+   "trouver": [
+    0.06974093960331917,
+    0.09359847995062932
+   ],
+   "lire": [
+    0.0206566244575356,
+    0.06309985225728333
+   ]
+  }
+ },
+ "decomposition_it-sft-depart_compositional": {
+  "point": {
+   "ecart": 0.08206250000000001,
+   "trouver": 0.03439602436568707,
+   "lire": 0.04766647563431293
+  },
+  "ic95": {
+   "ecart": [
+    0.072125,
+    0.09225937499999998
+   ],
+   "trouver": [
+    0.029312552904217005,
+    0.04043431937070811
+   ],
+   "lire": [
+    0.03828675154386788,
+    0.056403255313597335
+   ]
+  }
+ },
+ "decomposition_it-sft-ppo_compositional": {
+  "point": {
+   "ecart": 0.2194375,
+   "trouver": 0.12308278395653117,
+   "lire": 0.0963547160434688
+  },
+  "ic95": {
+   "ecart": [
+    0.196803125,
+    0.2425484375
+   ],
+   "trouver": [
+    0.10838495144678444,
+    0.13769255564189825
+   ],
+   "lire": [
+    0.07272278914363828,
+    0.12013889854577683
+   ]
+  }
+ }
+}

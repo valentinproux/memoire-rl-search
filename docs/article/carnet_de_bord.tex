@@ -15,7 +15,7 @@
 
 \title{Carnet de bord\\[2pt]\large Travailler avec l'IA sur le mémoire « Chercher ou répondre ? »}
 \author{Valentin Proux}
-\date{Version du 9 novembre 2026, deuxième passe}
+\date{Version du 17 novembre 2026, troisième passe (partie 2)}
 
 \begin{document}
 \maketitle
@@ -28,7 +28,7 @@ Ce carnet suit les quatre rubriques demandées par la trame : les outils utilis�
 
 \textbf{Convention.} Dans le registre des décisions, \moi{} marque une décision que j'ai prise ou imposée, \ia{} une proposition de l'IA que j'ai acceptée. Une décision \ia{} acceptée reste sous ma responsabilité : c'est moi qui la défends.
 
-\textbf{Dépôt.} Tout le code, l'article et ce carnet sont dans le dépôt public \f{github.com/vqlentinn/memoire-rl-search}. Les commits sont à mon nom, sans mention de l'IA : c'est un choix de forme pour l'historique du code, pas une dissimulation. La part de l'IA est déclarée ici et dans la section « Limites » de l'article.
+\textbf{Dépôt.} Tout le code, l'article et ce carnet sont dans le dépôt public \f{github.com/valentinproux/memoire-rl-search}. Les commits sont à mon nom, sans mention de l'IA : c'est un choix de forme pour l'historique du code, pas une dissimulation. La part de l'IA est déclarée ici et dans la section « Limites » de l'article.
 
 \tableofcontents
 
@@ -38,9 +38,15 @@ Ce carnet suit les quatre rubriques demandées par la trame : les outils utilis�
 
 \textbf{Contraintes.} Budget de 0~€ : pas de crédit d'API, calcul uniquement sur les GPU gratuits de Kaggle (deux T4 ou une P100, environ 30~h par semaine, 20~Go de sortie). Ces contraintes expliquent la plupart des choix du registre (section~\ref{sec:registre}).
 
-\textbf{Livrables.} L'article (\f{docs/article/main.pdf}) est une mini-expérience tirée du mémoire : six systèmes, deux jeux de 100 questions. Le mémoire, lui, prévoit sept jeux, 500 questions par jeu et trois volets (inférence, entraînement, analyse des échecs).
+\textbf{Livrables.} L'article (\f{docs/article/main.pdf}) est une mini-expérience tirée du mémoire : six systèmes, deux jeux de 100 questions. Le mémoire prévoyait au départ sept jeux, 500 questions par jeu et trois volets (inférence, entraînement, analyse des échecs) ; il a été réorienté vers la partie 2 (11 novembre), et la partie 1 n'a pas été étendue (D50).
 
 \textbf{État au 9 novembre.} L'article est complet, sur des résultats réels : le run d'évaluation (1\,200 trajectoires) a tourné sur Kaggle le 9 novembre. Un premier rendu avait été fait le matin même sur des \textbf{données fictives}, déclarées comme telles (section~\ref{sec:donnees}), pour tester la chaîne ; il a été entièrement remplacé.
+
+\textbf{Partie 2, cœur du mémoire (11 au 17 novembre).} La limite principale de l'article (agents et harnais issus de modèles de départ différents) a réorienté le mémoire : chaque agent Search-R1 public est comparé à \emph{son propre} modèle de départ, Qwen2.5-3B-Instruct, à 1 et jusqu'à 32 essais (courbes pass@k appariées), sur HotpotQA avec un moteur fermé. Question : le renforcement élargit-il ce que l'agent sait faire, ou le rend-il seulement plus fiable ?
+
+\textbf{État au 17 novembre.} Neuf sessions Kaggle prévues, huit faites (312\,448 trajectoires, environ 45~h de GPU), toutes complètes. Résultat principal, selon un plan gelé avant les données : fiabilisation sans élargissement. Le gain vient de la recherche ; la frontière se déplace plus qu'elle ne s'étend (test miroir) ; à coût égal, l'avantage disparaît presque. Le mémoire complet (77 pages) assemble l'article et le chapitre de la partie 2 ; un diaporama de soutenance de 15 diapositives existe. La part de l'IA y est plus grande encore que dans l'article : je l'ai déléguée explicitement (D31 à D39), en gardant la main sur les règles de décision et sur ce qui a été écrit comme résultat.
+
+\textbf{État au 7 décembre.} Vingt et une sessions Kaggle faites (523\,183 trajectoires, environ 88~h de calcul), toutes complètes. Le résultat principal tient partout : sur 2WikiMultiHopQA, hors des données d'entraînement des agents ; à 7 milliards de paramètres, où l'agent ne bat même plus son modèle de départ au premier essai ; et sous une notation par F1. Un fine-tuning supervisé de quelques heures sur des trajectoires réussies obtient autant que le renforcement, y compris hors de la distribution de ses traces (H4). Le mémoire fait 150 pages ; un article court en anglais (11 pages) en reprend le message. La formalisation des essais équivalents est démontrée (quatre propositions), et la veille de littérature est à jour au 7 décembre (corpus de 48 articles).
 
 \section{La trame, étape par étape}
 
@@ -85,6 +91,11 @@ La trame suppose un article de cours rédigé dans Word, converti en LaTeX avec 
 9 & Claude Code, matplotlib & Figures, tableaux, tests des hypothèses & Programme gardé. Figures relues en image. Tableau de contrôle vérifié (D15).\\
 10, 11 & Claude Code & Discussion et résumé, d'abord sur les données fictives, puis sur les vrais résultats ; relecture « rapporteur » & Version fictive jetée en entier. Version réelle relue avec le prompt de la trame : six corrections, surtout des affirmations causales trop fortes.\\
 12 & Claude Code, \f{tectonic} & Mise en page, schéma du modèle complet et du protocole & Pages relues en image après chaque compilation. Deux erreurs de compilation corrigées (difficultés).\\
+P2 & Claude Code, connecteur Hugging Face & Vérifier que chaque agent Search-R1 a bien un modèle de départ public identique & Paires exactes vérifiées sur les fiches des modèles avant tout calcul (variantes \f{-it-}).\\
+P2 & Claude Code, Kaggle (2 T4), vLLM & Plan d'analyse, pilote, neuf sessions générées par un script, contrôle après chaque session & Plan gelé et poussé avant les runs ; le statut « COMPLETE » de Kaggle n'a jamais été pris pour une preuve : journal et trajectoires relus à chaque session (\f{scripts/apres\_session.sh}).\\
+P2 & Claude Code, numpy, scipy, statsmodels & Bootstrap apparié, bandes simultanées, modèles de difficulté, simulation, régressions & Chaque nouvelle méthode testée sur données simulées où la bonne réponse est connue (63 tests).\\
+P2 & Claude Code, TikZ, matplotlib & Schémas (boucle de l'agent, plan d'expérience) et figures & Pages rendues en image et relues ; deux schémas redessinés après relecture (étiquettes qui se chevauchaient).\\
+P2 & Claude (artefact « Slides ») & Diaporama de soutenance & 15 diapositives avec notes orales ; chiffres repris du mémoire.\\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -299,6 +310,154 @@ Chaque décision est donnée avec les options écartées, la raison du choix, la
 {Section 3 (équations 1 et 2) et annexe D de l'article.}
 {La formalisation décrit l'entraînement d'après l'article de Search-R1 ; nous ne l'avons pas reproduit.}
 
+\dec{D27. Partie 2 : arrêter la génération à la balise de réponse}{\ia{} constaté et corrigé, \moi{} informé puis accord (« oui go »)}
+{Garder l'arrêt sur la seule balise de recherche, comme dans le pilote ; ou couper les trajectoires après coup, à l'analyse.}
+{Au pilote v2, l'agent \texttt{it-em-ppo} continuait d'écrire après sa réponse et répétait \texttt{<answer>…</answer>} jusqu'à 1~024 jetons dans 42~\% des trajectoires, ce qui divisait son débit par quatre. Le code officiel de Search-R1 coupe la sortie au premier \texttt{</answer>} : arrêter là est donc fidèle à l'entraînement, et non un réglage de notre part. Couper seulement à l'analyse aurait gardé le coût en calcul. Avant de corriger, le pilote a été rescoré hors ligne au premier \texttt{</answer>} : les tendances ne changent pas.}
+{\f{systems/searchr1.py} ; journal du 12 novembre ; plan, section « Mesures ».}
+{Le débit corrigé n'est pas encore mesuré : le budget de l'étude repose sur une estimation.}
+
+\dec{D28. Partie 2 : geler le plan avant le premier run principal}{\moi{} décidé, \ia{} rédigé}
+{Lancer l'étude, puis choisir les règles de décision au vu des courbes ; ou fixer $N$ d'après la « puissance » simulée sur le pilote.}
+{Les courbes pass@k laissent beaucoup de libertés (quels $k$, bande ponctuelle ou simultanée, quel sous-ensemble) : les choisir après coup permettrait de trouver un « élargissement » partout. Le plan v1.0 (\f{docs/partie2/plan\_analyse.md}) a donc été commité avant la session 1, avec $N = 500$, $n = 32$, les règles de H1 et H2 et la correction de Holm. La puissance simulée sur le pilote valait 0~\%, mais parce que le pilote ne montre aucun élargissement : ce chiffre ne dit rien de la taille utile. On a donc calculé l'écart minimal détectable à partir de l'écart-type observé : environ 4 points à $k = 32$ avec 500 questions, 3 avec 1~000, pour deux fois le coût.}
+{Plan v1.0 et précisions opératoires datées ; \f{analysis/confirmatoire\_partie2.py}, testé sur données simulées.}
+{Les précisions (p-valeur de Holm, protocole de H3) ont été écrites pendant que la session 1 tournait, sans en avoir vu les résultats ; c'est vérifiable dans l'historique Git, pas autrement.}
+
+\dec{D29. Partie 2 : un sous-ensemble difficile, et un garde-fou de lecture}{\ia{} proposé et écrit, délégation de \moi{}}
+{Juger l'élargissement sur l'échantillon complet seulement.}
+{En écrivant les tests, une simulation a montré qu'un agent qui ne fait que fiabiliser « gagne » des questions où le modèle de départ a peu de chances et les rate par hasard en 32 essais. Un gain à $k = n$ ne suffit donc pas. Le mot « élargissement » sans réserve ne sera employé que si le verdict tient aussi sur un sous-ensemble difficile, présélectionné sur des tirages indépendants (réutiliser les mêmes tirages fabriquerait un élargissement, ce qu'un autre test montre).}
+{Plan, précisions opératoires ; \f{tests/test\_confirmatoire\_partie2.py}, \f{tests/test\_passk.py} ; sessions 3 et 4.}
+{Le sous-ensemble ne contient que les questions de ponts, environ 150 à 200 : sa puissance sera plus faible.}
+
+\dec{D30. Partie 2 : H3 par lecture croisée}{\ia{} proposé et écrit, délégation de \moi{}}
+{Reprendre la décomposition contrefactuelle de la partie 1 (trouver, lire, sans appui), fondée sur des indicateurs calculés après coup.}
+{La partie 1 attribuait l'écart à la lecture par une décomposition additive, sans expérience. Ici, on peut la faire : chaque modèle lit les recherches de l'autre (requêtes et passages, raisonnement retiré dans les quatre cases), puis répond sans chercher. À chercheur fixé, l'écart entre lecteurs isole la lecture ; à lecteur fixé, l'écart entre chercheurs isole la recherche. C'est une manipulation, plus probante qu'une décomposition.}
+{\f{scripts/run\_lecture.py}, \f{analysis/lecture\_croisee.py}, session 5.}
+{Retirer le raisonnement du chercheur change la situation du lecteur ; c'est le même retrait dans les quatre cases, mais l'agent lisant ses propres recherches sans son raisonnement n'est plus tout à fait l'agent.}
+
+\dec{D31. Partie 2 : lancer deux sessions Kaggle en parallèle, pas trois}{\ia{} décidé, délégation de \moi{}}
+{Enchaîner les cinq sessions une à une ; ou les lancer toutes.}
+{Les sessions 1 (ponts) et 2 (comparaisons) sont indépendantes et tournent ensemble depuis le 12 novembre au soir. La session 3 attend le débit mesuré de la session 1 : avec les estimations actuelles, trois sessions de front approcheraient le quota hebdomadaire (environ 30 h), et un dépassement pourrait couper un run en cours. Les sessions 4 et 5 dépendent des sorties des sessions 3 et 1.}
+{\f{scripts/genere\_notebooks\_partie2.py}, \f{kaggle/partie2\_s*/}.}
+{Le quota restant de la semaine n'est pas lisible depuis la ligne de commande ; la marge est estimée.}
+
+\dec{D32. Partie 2 : appliquer le plan sans retouche, et séparer nettement l'exploratoire}{\ia{} réalisé, délégation de \moi{}}
+{Ajuster les règles après avoir vu des courbes « presque » significatives ; ou présenter l'analyse par difficulté comme un résultat.}
+{Les verdicts des sessions 1 et 2 (\og fiabilisation seule\fg{} pour les deux paires principales) sont ceux du script écrit et testé avant les données. Une erreur de notre code a été trouvée en lisant les sorties : le statut « budget épuisé » se déclenchait sur n'importe quelle balise de recherche ; elle est corrigée et signalée, et ne touche pas l'EM, donc aucun verdict. Les analyses écrites ensuite (gain par difficulté, causes des sorties sans réponse) sont placées dans une section « exploratoire » et un script à part. Pour l'analyse par difficulté, classer et mesurer sur les mêmes tirages aurait fabriqué une régression vers la moyenne : classement sur les tirages 0 à 15, mesure sur 16 à 31.}
+{\f{analysis/exploratoire\_partie2.py} ; chapitre de la partie 2, sections 5 et 6 ; journal du 13 novembre.}
+{L'indice d'élargissement sur les questions difficiles (85~\% contre 70~\% jamais résolues) reste un indice : seule la session 4, sur un vivier séparé, peut le tester.}
+
+\dec{D33. Partie 2 : rapporter H3 telle que prévue, puis amender le protocole}{\ia{} constaté et proposé, délégation de \moi{}}
+{Remplacer le résultat prévu par celui de la variante ; ou abandonner H3.}
+{La règle prévue donne « H3 non soutenue », mais la lecture des sorties montre pourquoi : sans son raisonnement, l'agent PPO veut chercher encore dans 95~\% des lectures, et le protocole compte ces tentatives comme des échecs. Le résultat prévu est rapporté tel quel, avec ce constat, qui a sa valeur (la décision d'arrêter de chercher semble portée par le raisonnement écrit). Une variante « réponse forcée » a été ajoutée, datée et déclarée exploratoire dans le plan avant d'être lancée. Elle a coûté une heure de GPU. Une mesure indépendante, sans GPU, fondée sur les paragraphes utiles de HotpotQA, donne une lecture cohérente : le renforcement améliore surtout la recherche ; son gain de lecture n'apparaît que si l'agent répond.}
+{Plan, amendement du 13 novembre ; \f{scripts/run\_lecture\_forcee.py}, \f{analysis/recherche\_partie2.py} ; chapitre de la partie 2.}
+{Forcer la réponse change la tâche : l'agent répond parfois alors qu'il « savait » ne pas avoir assez d'information. La variante mesure une capacité de lecture, pas le comportement naturel.}
+
+\dec{D34. Partie 2 : rapporter l'« élargissement » du sous-ensemble difficile, puis le contrôler par le miroir}{\ia{} constaté et proposé, délégation de \moi{}}
+{Présenter l'élargissement de la session 4 comme le résultat du mémoire ; ou le taire parce qu'il gêne le verdict principal.}
+{Sur 344 questions que le modèle de départ ne résolvait pas en 16 tirages de présélection, la règle du plan donne « élargissement » pour les deux paires (118 et 104 questions résolues contre 78 en 32 tirages nouveaux). Le résultat est rapporté tel quel. Mais une sélection sur l'échec d'un seul modèle avantage l'autre dès que leurs profils par question diffèrent, ce que l'analyse de redistribution avait montré. Le contrôle miroir (sélection sur l'échec de l'agent, sur l'échantillon principal, par moitiés de tirages) donne au modèle de départ un avantage presque aussi grand : asymétrie de $+0{,}02$, IC de $-0{,}07$ à $+0{,}11$. La conclusion écrite est donc « redistribution plutôt qu'élargissement net », avec l'intervalle.}
+{\f{analysis/complements\_partie2.py} (fonction \texttt{asymetrie\_selection}, testée sur simulation) ; chapitre de la partie 2 ; discussion ; journal du 15 novembre.}
+{Le contrôle a été conçu après avoir vu la session 4 et n'utilise que 16 tirages ; un sous-ensemble miroir sur un vivier séparé en ferait un vrai test.}
+
+\dec{D35. Partie 2 : refaire le contrôle miroir comme un test, sur GPU}{\ia{} proposé, accord de \moi{} (« on peut lancer sur le GPU »)}
+{Garder le contrôle par moitiés de tirages, conçu après les données ; ou ne rien ajouter.}
+{Le contrôle par moitiés reposait sur l'échantillon principal et avait été imaginé après la session~4. La règle du test (asymétrie $\Delta(32)$, bootstrap des questions du vivier, verdicts « élargissement net », « redistribution », « indéterminé ») a été écrite et poussée avant la session~8 (commit 05db825). Coût : environ 14 h de quota GPU (sessions 8 et 9). Résultat : « redistribution » pour PPO ($\Delta(32) = -0{,}004$), « indéterminé » pour GRPO (avantage du départ à la limite), aucun élargissement net. La session~8 a aussi fourni, sans coût supplémentaire, une réplication du verdict principal sur 1~000 questions à 16 essais.}
+{Plan, amendement du 15 novembre ; \f{analysis/miroir\_partie2.py}, \f{analysis/replication\_partie2.py} ; chapitre de la partie 2 ; journal des 15 et 16 novembre.}
+{Le test reste exploratoire (ajouté après la session~4). Le quota de la semaine est presque épuisé : la sensibilité au budget de recherche ($T = 8$) attend la semaine suivante.}
+
+\subsection*{Partie 2 : derniers ajouts}
+
+\dec{D36. Partie 2 : ajouter des analyses de valeur, sans GPU}{\moi{} demandé (« on ajoute informations, calcul, data science, stat, schéma technique »), \ia{} proposé et réalisé}
+{Lancer d'autres runs ; ou s'arrêter au verdict du plan.}
+{Le quota de la semaine était presque épuisé ; les données déjà produites permettaient encore de répondre à trois questions qu'un jury poserait. À coût égal (un essai de l'agent coûte plus cher) : l'avantage disparaît presque. Au-delà de 32 essais : un modèle de la difficulté, choisi parce qu'il décrit le mieux les données, prédit un croisement, mais l'extrapolation dépend du modèle et le texte le dit. La règle de décision elle-même : une simulation calée sur les données montre qu'elle contrôle les fausses alarmes, mais qu'elle peut prendre une fiabilisation pure pour un élargissement. Une quatrième analyse (les caractéristiques des questions prédisent-elles le gain ?) a donné un résultat nul, rapporté comme tel.}
+{\f{analysis/cout\_partie2.py}, \f{extrapolation\_partie2.py}, \f{simulation\_partie2.py}, \f{predicteurs\_partie2.py} ; journal des 16 et 17 novembre.}
+{Toutes exploratoires, conçues après avoir vu les données. Le coût ne compte que les jetons générés et les recherches, pas les jetons lus (ce qui avantage l'agent).}
+
+\dec{D37. Partie 2 : écarter la notation « souple » de la partie 1}{\ia{} constaté et proposé}
+{Garder la notation souple, qui donnait un « rétrécissement » partout ; ou ne garder que l'EM.}
+{En lisant les réponses créditées par la notation souple, on trouve des phrases entières du modèle de départ, dont une réponse fausse à une comparaison qui nommait les deux entités. Le modèle de départ répond par plus de 10 mots dans 10 à 19~\% des cas, les agents dans 1 à 2~\%. Une notation qui récompense la verbosité n'est pas équitable entre les deux ; F1 d'au moins 0,5, qui pénalise la verbosité dans les deux sens, a été retenue comme sensibilité. Le verdict principal ne change pas avec elle.}
+{\f{analysis/sensibilite\_format\_partie2.py} ; chapitre de la partie 2, « Solidité du verdict ».}
+{Une notation de plus, choisie après avoir vu les données ; le texte la présente comme une sensibilité, jamais comme le verdict.}
+
+\dec{D38. Partie 2 : restructurer le chapitre et accepter un mémoire de plus de 50 pages}{\moi{} décidé (« c'est ok si le mémoire est plus que 50 pages »), \ia{} réalisé}
+{Couper pour tenir 50 pages ; ou laisser le chapitre en l'état, une suite de paragraphes ajoutés au fil des sessions.}
+{L'objectif fixé était d'avoir toutes les informations nécessaires. Le chapitre de la partie 2 a été réorganisé en cinq blocs (tests prévus, solidité, ce que l'agent apprend, déplacement de la frontière, lecture d'ensemble), sans toucher aux résultats ; la section de robustesse de la partie 1 est passée en annexe dans le mémoire seulement, l'article restant intact. Une figure et un tableau de synthèse donnent l'essentiel en une page.}
+{Commits du 16 novembre ; \f{scripts/assemble\_memoire.py}.}
+{77 pages au lieu de 40 à 50. Un lecteur pressé dispose de la synthèse ; les détails restent vérifiables.}
+
+\dec{D39. Relectures « jury » du mémoire complet}{\moi{} demandé, \ia{} réalisé}
+{Ne relire que les passages nouveaux.}
+{Un texte écrit par ajouts successifs accumule des formulations dépassées par les résultats suivants. Deux relectures complètes (16 et 17 novembre) ont ramené chaque affirmation à ce qui est mesuré, et trouvé de vrais défauts techniques (section « Relecture » ci-dessous).}
+{Commits des 16 et 17 novembre ; journal.}
+{Relectures faites par la même IA que celle qui a rédigé : elles ne remplacent pas celle de la direction du mémoire.}
+
+\subsection*{Partie 2 : extensions (23 novembre au 7 décembre)}
+
+\dec{D40. H4 : un fine-tuning supervisé sur les trajectoires réussies}{\moi{} (hypothèse posée dès D1), \ia{} protocole écrit}
+{Entraîner un agent par renforcement nous-mêmes (hors budget) ; ou laisser H4 en perspective.}
+{Si le renforcement ne fait que fiabiliser, imiter ses bonnes trajectoires devrait suffire : c'est la question économique du mémoire. Deux sources d'imitation : l'agent PPO (ses traces suffisent-elles ?) et le modèle de départ lui-même (faut-il un professeur ?). Les traces viennent du vivier, disjoint de l'évaluation. Règles et prédictions écrites avant toute évaluation (amendement du 23 novembre).}
+{\f{scripts/sft\_donnees.py}, \f{scripts/train\_sft.py}, \f{analysis/sft\_partie2.py} ; sessions 10 et 11 ; plan, amendement du 23 novembre.}
+{Un seul entraînement par source (une graine, une taille de données). Les prédictions se sont trompées dans le sens d'un gain plus grand que prévu : l'imitation de l'agent le dépasse de 9 points au premier essai.}
+
+\dec{D41. Mettre la loi des essais équivalents à l'épreuve sur un autre jeu}{\ia{} proposé, prédictions écrites avant les données}
+{En rester à HotpotQA, où la loi a été trouvée après avoir vu les données.}
+{Une loi découverte sur des données ne se confirme que sur d'autres. 2WikiMultiHopQA est absent de l'entraînement de Search-R1 ; quatre prédictions ont été écrites avant toute donnée (amendement du 24 novembre), dont la valeur de pass@32 prédite par la fiabilisation pure.}
+{Sessions 12 et 13 ; plan, amendement du 24 novembre ; \f{analysis/equivalents\_partie2.py --type compositional}.}
+{La règle du plan y a déclaré un « élargissement » pour GRPO ; la prédiction écrite avant l'explique à 0,3 point près. Sans elle, le chapitre aurait dû conclure à un élargissement.}
+
+\dec{D42. Un article court d'abord, la paire 7B ensuite}{\moi{} décidé (24 novembre)}
+{Attendre la fin du mémoire pour publier.}
+{Le rendu est prévu vers juin-juillet 2027, mais une prépublication rapide compte pour moi. L'article garde un seul message (fiabiliser sans élargir, essais équivalents) ; les analyses latérales restent dans le mémoire. La seule paire Instruct à 7B en v0.3 est GRPO : elle a été ajoutée ensuite, avec ses propres prédictions (amendement du 24 novembre).}
+{\f{docs/papier/main.tex} ; sessions 14 à 19.}
+{L'article n'est pas encore soumis : il manque une relecture en anglais et, pour arXiv, un parrainage.}
+
+\dec{D43. Pas de limite de pages pour le mémoire}{\moi{} décidé (25 novembre)}
+{Tenir 50 pages, comme le prévoyait D38.}
+{L'objectif est d'avoir toutes les informations nécessaires dans le mémoire. Un audit a montré qu'aucune analyse n'avait été coupée, mais que plusieurs n'avaient tourné que sur HotpotQA : elles ont été étendues à 2WikiMultiHopQA et aux modèles SFT, avec des tableaux d'annexe générés par programme.}
+{\f{analysis/details\_partie2.py} ; journal du 30 novembre.}
+{150 pages. La synthèse (tableau et figure) reste la porte d'entrée d'un lecteur pressé.}
+
+\dec{D44. Reprendre les actions invalides de l'agent 7B dans la boucle officielle}{\moi{} décidé (1er décembre), sur constat de \ia}
+{Garder le verdict de la boucle gelée seul ; ou refaire toute l'évaluation 7B.}
+{17~\% des tirages de l'agent 7B s'arrêtaient au premier tour parce que le modèle écrit « =search> » au lieu de « <search> ». Notre boucle arrête alors la trajectoire ; celle de Search-R1 renvoie un message et continue. Reprendre seulement ces tirages, à l'endroit de l'action invalide, donne un tirage de la boucle officielle pour 37 minutes de GPU. L'amendement a été écrit avant la reprise ; le verdict gelé reste le verdict principal.}
+{\f{scripts/reprise\_invalides.py} ; session 20 ; plan, amendement du 1er décembre.}
+{Verdict inchangé (H1 non soutenue, H2 « indéterminé »). La cause du défaut (calcul en fp16 sur T4 ?) n'est pas vérifiée, faute de GPU compatible bf16 dans le budget.}
+
+\dec{D45. H4 hors de la distribution des traces}{\ia{} proposé après discussion avec \moi{}, prédictions écrites avant}
+{S'arrêter à H4 sur HotpotQA.}
+{L'objection attendue d'un relecteur est que l'imitation mémorise quand le renforcement généralise. Évaluer les mêmes adaptateurs sur 2WikiMultiHopQA y répond pour une session de GPU, sans nouvel entraînement.}
+{Session 21 ; plan, amendement du 1er décembre ; \f{analysis/sft\_partie2.py --type compositional}.}
+{Deux prédictions sur quatre tenues. La règle y déclare un « élargissement » pour les deux modèles SFT, expliqué par la fiabilisation pure (D46).}
+
+\dec{D46. Recalculer la fiabilisation pure avec la notation F1}{\moi{} demandé (« recalcul »)}
+{Laisser une réserve écrite : l'« élargissement » d'un modèle SFT résistait à F1, sans savoir s'il dépassait une fiabilisation.}
+{Une réserve non levée affaiblit la conclusion là où elle compte le plus. Le calcul ne demande pas de GPU : il suffit de noter le modèle et le départ avec la même règle F1. Résultat : aucun modèle ne dépasse sa fiabilisation pure, sous EM comme sous F1 (0,890 observé contre 0,893 prédit pour le cas litigieux).}
+{\f{analysis/equivalents\_partie2.py --notation f1} ; annexe, tableau des essais équivalents sous F1.}
+{Analyse ajoutée après avoir vu les résultats : exploratoire, et déclarée comme telle.}
+
+\dec{D47. Lire chaque article en entier avant de l'ajouter au corpus}{\moi{} décidé (« lis complètement tous les articles avant de les ajouter »)}
+{Ajouter les quatre articles de la veille d'après leur résumé.}
+{Le résumé de CO-GRAFT annonçait que la requête ne pèse « jamais » plus de 15~\% du gain ; ses propres tableaux donnent 16~\% deux fois. Celui de l'article sur les petits agents laissait croire à une reproduction des checkpoints Search-R1 ; le texte n'en donne aucun identifiant. Lus en entier, trois articles sont ajoutés, un est écarté, et la raison est notée dans le journal des requêtes.}
+{\f{docs/partie2/journal\_requetes\_partie2.md} (ligne W1) ; \f{corpus\_partie2.csv}.}
+{Lecture déléguée à l'IA, figures exceptées ; les chiffres cités ont été recoupés dans les tableaux.}
+
+\dec{D48. Discuter CO-GRAFT plutôt que l'ignorer, et le confronter à nos données}{\moi{} demandé (« recheck le CO-GRAFT pour voir si c'est un problème »), \ia{} analysé}
+{Ne pas le citer, puisqu'il n'est pas relu par des pairs ; ou le citer comme une contradiction.}
+{C'est le travail le plus proche du nôtre (mêmes checkpoints), et un jury qui le connaît poserait la question. Il attribue peu du gain au texte des requêtes ; une mesure sur nos trajectoires montre que les requêtes sont presque toujours annoncées dans le raisonnement qui précède, et que l'agent se distingue par ses relances : les deux lectures se rejoignent. Un écart reste non tranché (valeur des passages de l'agent pour le départ), et il est écrit tel quel.}
+{\f{analysis/requetes\_raisonnement\_partie2.py} ; chapitre, « Un travail parallèle : CO-GRAFT ».}
+{La mesure compare des chaînes de caractères, sans tenir compte des reformulations.}
+
+\dec{D49. Formaliser les essais équivalents}{\moi{} demandé (« go pour la formalisation »)}
+{Laisser la loi $m(k) = g$ comme une observation, appuyée sur une formule sans démonstration.}
+{Quatre propositions démontrées : la fiabilisation pure donne $m(k)$ constant ; c'est la seule transformation qui le fasse pour toute loi de difficulté ; la réciproque ne vaut que pour la loi d'ensemble, si bien que des courbes pass@$k$ ne peuvent pas exclure une redistribution ; un élargissement rend $m(k)$ infini, une perte le fait tendre vers 0. Un calcul montre aussi que, sous la forme des cotes, $m(k)$ croît légèrement sans aucun élargissement.}
+{Chapitre de la partie 2, section « Statistique », paragraphe « Fondement formel ».}
+{Les démonstrations sont courtes et de l'IA ; elles demandent une vérification par la direction du mémoire.}
+
+\dec{D50. Ne pas étendre la partie 1 (volet A complet)}{\moi{} délégué (« je te laisse selon si c'est mieux ou pas »), \ia{} décidé}
+{Faire le volet A complet (sept jeux, 500 questions, six systèmes) ; ou un compromis, 500 questions sur les deux jeux de la mini-expérience (environ 6~h de GPU).}
+{Plus de questions donneraient plus de puissance à la partie 1, mais pas une meilleure réponse : son défaut principal, des modèles de départ différents pour les harnais et les agents, resterait entier, et c'est la partie 2 qui répond à la question du mémoire, sans ce défaut. Le temps et le quota vont plutôt à l'article court et à la relecture.}
+{Discussion générale, « Limites et perspectives » ; tableau des limites de la partie 1.}
+{La partie 1 reste une mini-expérience à faible puissance (un écart de 10 points détecté environ une fois sur deux), et le texte le dit.}
+
 \section{Données}\label{sec:donnees}
 
 \subsection*{Données réelles}
@@ -310,6 +469,15 @@ Chaque décision est donnée avec les options écartées, la raison du choix, la
 \item \textbf{Licences.} À vérifier avant le rendu final (FlashRAG, sous-corpus, Qwen2.5, points de contrôle Search-R1).
 \end{itemize}
 Le détail est dans \f{docs/article/fiche\_donnees.md}.
+
+\subsection*{Données réelles de la partie 2}
+\begin{itemize}
+\item \textbf{Questions.} HotpotQA, cadre « distracteurs », partie validation (10 paragraphes par question, dont 2 utiles) ; réponses oui/non exclues. Trois ensembles de ponts disjoints : pilote (50, graine 7), échantillon principal (500, graine 42, plus 500 comparaisons), vivier (1\,000, graine 43). Vérifié en local avant les runs.
+\item \textbf{Modèles.} Qwen2.5-3B-Instruct et les deux agents Search-R1 publics qui en sont issus (\f{it-em-ppo}, \f{it-em-grpo}, v0.3) ; Qwen2.5-7B-Instruct et l'agent GRPO correspondant (\f{7b-it-em-grpo}, v0.3). Seuls entraînements de notre part : deux adaptateurs LoRA pour H4 (session 10), non publiés.
+\item \textbf{Questions, suite.} 2WikiMultiHopQA, partie validation, 500 questions « compositionnelles » (graine 42), même cadre de dix paragraphes.
+\item \textbf{Trajectoires.} 523\,183, plus 22\,986 lectures croisées, en vingt et une sessions Kaggle (tableau des sessions dans le mémoire). Une ligne JSON par trajectoire, avec le texte complet. Non versionnées ; chaque session se retélécharge et se contrôle par \f{scripts/apres\_session.sh}.
+\item \textbf{Contrôles.} Après chaque session : aucun run en échec, toutes les questions complètes, erreurs du journal recherchées, trajectoires relues. Aucune donnée fictive dans la partie 2.
+\end{itemize}
 
 \subsection*{Données fictives (déclaration)}
 La trame est claire : des données fabriquées sont déclarées comme telles, avec le programme qui les produit ; les présenter comme réelles est une fraude.
@@ -341,6 +509,8 @@ Bibliographie & Recherche, équations, tri proposé, vérification dans OpenAlex
 Code & Tout le code : systèmes, boucle de recherche, statistiques, analyse, tests & Le protocole, la validation de chaque lancement, la lecture des sorties\\
 Rédaction & Premier jet de toutes les sections & Relecture, choix de ce qui reste, réécriture des résultats après les runs\\
 Vérification & Tests automatiques, rendu des pages en image, contrôle des références & Le jugement final sur ce qui est vrai\\
+Partie 2 & Proposer le dispositif, écrire le plan, le code, les notebooks ; lancer et contrôler les sessions ; analyser ; rédiger & Le choix de comparer chaque agent à son propre modèle de départ, l'accord pour chaque dépense de GPU, la décision d'accepter un résultat négatif, la relecture\\
+Soutenance & Diaporama et notes orales & La présentation orale\\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -361,6 +531,23 @@ Je ne cache pas que l'IA a écrit l'essentiel du code et du texte. Ma façon de 
 \item \textbf{Compilation du premier rendu} (9 novembre). Deux erreurs : un nom de style TikZ (\f{out}) qui était déjà une clé réservée, et une commande (\f{\textbackslash text}) sans son paquet. \emph{Résolu} en lisant le message d'erreur complet, comme le conseille la trame.
 \item \textbf{Caractères manquants dans les PDF} (9 novembre). Les guillemets « » s'affichaient « ń ż », et « œ » et « € » manquaient, dans l'article comme dans le carnet. Cause : \f{tectonic} compile avec XeTeX, qui gère mal le codage de police prévu pour pdfLaTeX. Le préambule choisit maintenant le bon codage selon le moteur, pour fonctionner aussi sur Overleaf. \emph{Résolu} ; trouvé seulement parce que les pages ont été relues en image.
 \item \textbf{Trois références « introuvables »} (9 novembre). La recherche par titre d'OpenAlex n'a pas trouvé trois références et en a apparié une quatrième à un autre article (R1-Searcher à R1-Searcher++). Les trois sont exactes par leur DOI arXiv. \emph{Résolu} : les DOI sont maintenant dans la bibliographie, ce qui rend la vérification exacte.
+\end{itemize}
+
+\subsection*{Partie 2}
+\begin{itemize}
+\item \textbf{Pilote v1 en échec} (12 novembre). Contexte de 4\,096 jetons trop court pour quatre recherches, et lecture des fichiers coupée par un caractère Unicode de fin de paragraphe (U+2028). \emph{Résolu} avant le pilote v2.
+\item \textbf{Un agent qui ne s'arrêtait pas.} Au pilote v2, l'agent PPO répétait sa balise de réponse jusqu'à la limite de jetons dans 42~\% des trajectoires. La génération s'arrête désormais à la balise de réponse, comme dans le code officiel. \emph{Résolu} avant le gel du plan (D27).
+\item \textbf{Un statut mal classé par notre code.} Toute trajectoire contenant une balise de recherche était comptée « budget épuisé », même quand la recherche avait eu lieu. Trouvé en lisant les sorties ; l'EM n'en dépend pas, donc aucun verdict. \emph{Résolu} le 13 novembre et signalé dans le chapitre.
+\item \textbf{Un lancement programmé qui n'a pas eu lieu} (14 novembre). La session 3 devait partir à 1~h ; la mise en veille du Mac a suspendu l'attente. Lancée à la main à 12~h~10, sans perte de quota. \emph{Contourné} : il faut laisser le Mac allumé pendant les sessions.
+\item \textbf{Une affirmation non mesurée de l'IA} (14 novembre). Le premier texte attribuait les questions perdues par l'agent à ses sorties sans réponse ; la mesure a montré l'inverse (22 contre 19~\%). Corrigé après mesure, et noté dans le journal.
+\item \textbf{Une police sans le caractère utilisé par l'agent.} L'agent GRPO écrit parfois un chevron typographique (U+3008) que la police du mémoire n'a pas ; les exemples l'affichent sous forme de code, expliqué dans le texte. \emph{Résolu.}
+\item \textbf{Des renvois qui pointaient vers la mauvaise figure} (17 novembre). Deux nouvelles figures portaient le même nom interne que des figures de la partie 1. Trouvé à la relecture globale, dans le journal de compilation. \emph{Résolu.}
+\item \textbf{Le quota de calcul.} Environ 30~h de GPU par semaine : la sensibilité au budget de recherche ($T = 8$) attend la semaine suivante.
+\item \textbf{Un paquet préinstallé qui casse l'entraînement} (23 novembre). Sur Kaggle, \f{torchao} 0.10 fait échouer l'import de \f{peft} ; la session 10 s'arrête en 79~s. \emph{Résolu} en le désinstallant dans le notebook.
+\item \textbf{Une prédiction impossible à calculer} (25 novembre). Quand $32 g$ dépassait les 64 essais du départ, la prédiction de la fiabilisation pure valait « non défini », et l'intervalle ne gardait que les rééchantillons favorables. Elle devient une borne, affichée comme telle. \emph{Résolu}, avec un test.
+\item \textbf{Un défaut de format à 7B} (1er décembre). L'agent 7B abîme le premier caractère de ses balises dans 17~\% de ses tirages, défaut presque absent à 3B. Trouvé en relisant les sorties après le verdict. \emph{Contourné} par la reprise dans la boucle officielle (D44) ; la cause n'est pas établie.
+\item \textbf{Un script modifié pendant qu'il tournait} (1er décembre). Bash lit un script au fil de l'exécution : modifier \f{apres\_session.sh} pendant un traitement a produit une fausse erreur de syntaxe. \emph{Résolu} en relançant la fin ; la règle est notée dans \f{CLAUDE.md}.
+\item \textbf{Des fichiers suivis effacés par un nettoyage} (2 décembre). Une commande de l'IA supprimant les fichiers de compilation a aussi effacé deux fichiers suivis par git. \emph{Résolu} immédiatement (restaurés depuis git) et signalé.
 \end{itemize}
 
 \section{Mon rapport d'étonnement}
@@ -384,6 +571,23 @@ Chaque étonnement est un écart entre ce que j'attendais et ce qui s'est passé
 \item \textbf{Le résumé ne suffit pas.} \emph{Attendu :} le résumé de Wu et al. parle « d'un modèle » qui fait 27,7~\% de recherches évitables. \emph{Observé :} le texte précise qu'il s'agit de Search-R1, l'un de mes systèmes.
 \end{enumerate}
 
+\subsection*{Partie 2}
+\begin{enumerate}[resume]
+\item \textbf{La partie 2 a contredit la partie 1.} \emph{Attendu :} l'avantage des agents se joue à la lecture, comme l'article le concluait. \emph{Observé :} à modèle de départ identique, l'agent gagne en trouvant les deux paragraphes utiles (54~\% contre 32~\%) ; la lecture n'y est pour rien dans ses trajectoires naturelles. La comparaison de l'article mêlait l'effet du renforcement et celui du modèle de départ.
+\item \textbf{Un protocole peut mesurer autre chose que prévu.} \emph{Attendu :} la lecture croisée mesure la lecture. \emph{Observé :} privé de son raisonnement, l'agent PPO veut chercher encore dans 95~\% des cas ; le protocole mesurait sa propension à chercher. Le résultat prévu a été rapporté tel quel, puis complété par une variante déclarée.
+\item \textbf{Un « élargissement » peut être l'envers d'un échange.} \emph{Attendu :} sur des questions que le modèle de départ ne résout pas, un gain de l'agent prouve un élargissement. \emph{Observé :} sur les questions que l'agent ne résout pas, le modèle de départ gagne presque autant (86 contre 49 pour PPO). Il fallait regarder des deux côtés.
+\item \textbf{Une règle bien conçue peut quand même tromper.} \emph{Attendu :} la règle d'élargissement, écrite avant les données, ne se trompe que dans 5~\% des cas. \emph{Observé :} c'est vrai quand rien ne change, mais en simulation elle prend une fiabilisation pure pour un élargissement dans 30 à 78~\% des cas.
+\item \textbf{« Difficile » peut vouloir dire « difficile à noter ».} \emph{Attendu :} les questions jamais résolues sont hors de portée. \emph{Observé :} avec une notation qui accepte les réponses presque justes, le modèle de départ en résout 230 sur 344.
+\item \textbf{Une notation indulgente n'est pas neutre.} \emph{Attendu :} la correspondance souple, plus tolérante, est plus juste. \emph{Observé :} elle crédite les phrases longues, et donc le modèle qui en écrit le plus.
+\item \textbf{Le gain coûte presque ce qu'il rapporte.} \emph{Attendu :} un agent meilleur au premier essai est un meilleur choix. \emph{Observé :} à budget de jetons ou de recherches égal, relancer le modèle de départ fait aussi bien.
+\item \textbf{Ce qu'on ne prédit pas.} \emph{Attendu :} l'agent gagne là où la question seule ne suffit pas comme requête. \emph{Observé :} aucune caractéristique simple de la question ne prédit le gain (moins de 3~\% de variance expliquée).
+\item \textbf{L'imitation bat l'original.} \emph{Attendu (écrit avant) :} imiter l'agent récupère entre 30 et 80~\% de son gain. \emph{Observé :} 238~\% ; le modèle imité dépasse l'agent de 9 points au premier essai. Imiter les seules réussites du modèle de départ suffit à égaler l'agent au premier essai.
+\item \textbf{Un élargissement que l'on avait prédit sans le savoir.} \emph{Attendu :} sur 2WikiMultiHopQA, « fiabilisation seule ». \emph{Observé :} la règle conclut à un élargissement pour GRPO, mais la prédiction de la fiabilisation pure, écrite avant, tombe à 0,3 point près. Le verdict et la loi se contredisent en apparence ; c'est la règle qui se trompe.
+\item \textbf{Plus grand ne veut pas dire mieux entraîné.} \emph{Attendu (écrit avant) :} à 7B, le gain du renforcement est plus fort qu'à 3B. \emph{Observé :} l'agent 7B ne bat pas son modèle de départ, même au premier essai ; ce départ trouve déjà les deux paragraphes utiles presque aussi souvent que l'agent 3B.
+\item \textbf{L'imitation ne mémorise pas.} \emph{Attendu :} hors de la distribution des traces, le gain du fine-tuning supervisé s'effondre. \emph{Observé :} il se transporte ; le modèle qui imite l'agent PPO le dépasse encore de près de 10 points au premier essai.
+\item \textbf{Un raisonnement qui n'en est pas un.} \emph{Attendu :} l'agent annonce dans son raisonnement ce qu'il va chercher. \emph{Observé :} chez l'agent PPO, le « raisonnement » commence souvent par une balise répétée une dizaine de fois et une phrase toute faite ; ses requêtes restent pourtant annoncées aussi souvent que celles des autres modèles. Il a fallu mesurer au lieu de supposer.
+\end{enumerate}
+
 \section{Ce que j'aimerais approfondir}
 
 \begin{itemize}
@@ -391,6 +595,16 @@ Chaque étonnement est un écart entre ce que j'attendais et ce qui s'est passé
 \item \textbf{Le coût d'une recherche dans la récompense} (H3 du mémoire). C'est la suite logique du cadre : si l'agent cherche trop parce que rien ne lui coûte, une pénalité devrait le corriger. À tester avec un petit entraînement GRPO (volet B).
 \item \textbf{Le biais de publication des articles de méthode.} Les 10 articles de Consensus sont favorables au RL. Une comparaison contrôlée, avec un résultat négatif possible, est une façon d'y répondre.
 \item \textbf{Lire les textes.} Le statut de tous les articles « essentiels » est encore « non lu » ; relire les 58 « doutes » du tri de l'équation 3.
+\end{itemize}
+
+\subsection*{Après la partie 2}
+\begin{itemize}
+\item \textbf{H4 : un apprentissage supervisé sur les bonnes traces de l'agent} récupère-t-il ce que le renforcement apporte ? \emph{Fait} (sessions 10, 11 et 21) : oui, y compris hors distribution. Reste à le répéter sur plusieurs graines et plusieurs tailles de données.
+\item \textbf{Un budget de recherche plus large} ($T = 8$) : \emph{fait} pour l'agent PPO (session 7) ; reste l'agent GRPO.
+\item \textbf{L'écart avec CO-GRAFT} sur la valeur des passages de l'agent (au plus 3 points chez eux, 8 à 9 chez nous) : rejouer leur intervention dans notre environnement fermé le trancherait.
+\item \textbf{La cause du défaut de format à 7B} : refaire quelques centaines de tirages en bf16, sur un GPU qui le permet.
+\item \textbf{Un test d'élargissement qui ne se laisse pas tromper par la fiabilisation} : la simulation montre la faiblesse de la règle à nombre d'essais fini ; il faudrait des questions dont on montre qu'elles sont hors de portée, ou un test fondé sur un modèle de la difficulté.
+\item \textbf{Des renforcements qui récompensent l'exploration ou font payer la recherche}, pour voir s'ils changent le bilan.
 \end{itemize}
 
 \section{Relecture de la discussion par l'IA (étape 10.3)}
@@ -414,6 +628,24 @@ Passage signalé & Type & Ce que j'ai changé\\
 
 Aucune phrase ne répétait les chiffres sans les interpréter : le rappel des résultats est écrit sans chiffres, comme le demande l'étape 10.
 
+\subsection*{Relecture du mémoire complet (16 et 17 novembre)}
+
+\small
+\begin{longtable}{@{}P{5.6cm}P{3cm}P{7cm}@{}}
+\toprule
+Passage ou défaut & Type & Ce qui a été changé\\
+\midrule\endhead
+« Le renforcement rend plus fiable sans rendre possible ce qui ne l'était pas » & Trop fort & L'agent résout des questions nouvelles : la phrase s'en tient au mesuré (pas plus de questions résolues à 32 essais).\\
+« Trois mesures indépendantes » & Inexact & Elles reposent sur les mêmes trajectoires : « différentes ».\\
+Questions perdues « parce que sa façon de chercher le mène à une réponse fausse » & Contredit par une analyse & Sur ces questions, sa recherche n'est pas meilleure que celle du modèle de départ : corrigé.\\
+« Il ne résout pas davantage de questions avec plusieurs essais » & Horizon manquant & Environ 3 points d'avance à 16 essais, plus rien de mesurable à 32.\\
+Deux noms internes de figures en double & Défaut technique & Les renvois de la partie 2 pouvaient viser la partie 1 : renommés.\\
+Quatre figures et tableaux jamais cités & Forme & Renvois ajoutés.\\
+Arrondis différents d'un chapitre à l'autre & Cohérence & Harmonisés (3,8 à 6,5 points ; 1,2 à 1,7 fois plus de jetons).\\
+\bottomrule
+\end{longtable}
+\normalsize
+
 \section{Risques de l'IA et garde-fous}
 
 Chaque ligne associe un risque connu du travail avec l'IA à ce qui s'est réellement passé dans ce projet, et au garde-fou mis en place.
@@ -431,6 +663,11 @@ Réglage sur les données d'évaluation & La graine de mise au point reprenait d
 Choix des tests après coup & Risque seulement. & Règles de décision et code d'analyse commités avant le run d'évaluation.\\
 Données fictives prises pour réelles & Risque seulement : les vrais runs ont été lancés pour remplacer les données fictives. & Marquage automatique (filigrane, encadrés, exposant) piloté par un drapeau dans les fichiers.\\
 Rendu qui ne se compile pas ailleurs & Guillemets et ligatures cassés sous XeTeX. & Pages relues en image ; zip compilé seul dans un dossier vide.\\
+Affirmation non mesurée & Les questions perdues attribuées aux sorties sans réponse, sans mesure : faux. & Aucun résultat écrit sans le chiffre qui le porte ; le journal note l'erreur.\\
+Conclusion tirée d'un sous-ensemble choisi & Le sous-ensemble difficile donnait un « élargissement » qui n'était que l'envers d'une redistribution. & Test miroir, avec une règle écrite et poussée avant ses données (D35).\\
+Notation qui favorise un modèle & La notation souple créditait les phrases longues du modèle de départ. & Écartée ; F1 retenue comme sensibilité (D37).\\
+Méthode statistique mal comprise & Risque : une règle qui semble sûre peut confondre fiabilisation et élargissement. & Validation par simulation, calée sur les données.\\
+Statut « réussi » pris pour une preuve & Risque à chaque session Kaggle. & Contrôle systématique du journal et des fichiers ; arrêt si un run échoue.\\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -450,6 +687,9 @@ GPU Kaggle, contrôle de A2 et A3 & 980~s (40 trajectoires) & Journal du kernel,
 GPU Kaggle, run d'évaluation & 4\,324~s, soit 1~h~12 (1\,200 trajectoires) & Journal du kernel, version 4\\
 Mesure de couverture E5 & environ 21~min sur processeur & Kaggle, sans quota GPU\\
 API OpenAlex & quelques centièmes de dollar sur l'allocation gratuite & Coût affiché par l'API (0,0001~\$ pour les 58 résumés)\\
+GPU Kaggle, partie 2 (pilote, sessions 1 à 6, 8 et 9) & environ 45~h de calcul (file la plus longue de chaque session), sur deux semaines de quota & Résumés des sessions (\f{resume\_s*.json}) et tableau des sessions du mémoire\\
+GPU Kaggle, partie 2 (sessions 7 et 10 à 21) & environ 43~h de plus, dont la session 10 d'entraînement LoRA (2,8~h) & Résumés des sessions et tableau des sessions du mémoire\\
+Trajectoires de la partie 2 & 523\,183, plus 22\,986 lectures croisées & Fichiers JSONL, non versionnés\\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -504,6 +744,22 @@ Date & Travail\\
 3 nov., 15~h--16~h~20 & Runs de mise au point sur Kaggle ; bogue de A3 trouvé et corrigé ; reprise du cadre théorique.\\
 9 nov., matin & Premier rendu complet sur données fictives ; schémas du modèle complet et du protocole ; carnet mis en forme.\\
 9 nov., suite & Contrôle de conformité à la trame ; résumé, introduction et revue réécrits ; vérification finale des 46 références ; analyse de puissance ; annexes ; script de rendu.\\
+11 nov. & Partie 2 : note de littérature vérifiée, plan d'analyse v0.1, code pass@k et environnement fermé.\\
+12 nov. & Pilote v1 (échec) puis v2 ; arrêt à la balise de réponse ; plan gelé v1.0 ; session 1 lancée le soir.\\
+13 nov. & Sessions 1 et 2 analysées (fiabilisation seule) ; sessions 5 et 6 (lecture croisée, variante forcée) ; statut mal classé corrigé ; mémoire assemblé.\\
+14 nov. & Session 3 ($T = 0$, présélection) ; typologie des échecs, redistribution, entonnoir, annexe ; session 4 lancée à 19~h~15.\\
+15 nov. & Session 4 (élargissement selon la règle) ; contrôle miroir ; amendement écrit avant les données ; session 8 lancée à 18~h~38.\\
+16 nov. & Sessions 8 et 9 (test miroir : redistribution) ; réplication sur 1\,000 questions ; chapitre restructuré ; diaporama ; coût égal, extrapolation, simulation, schémas.\\
+17 nov. & Prédicteurs du gain (résultat nul) ; relecture globale ; ce carnet mis à jour.\\
+18--22 nov. & Quota Kaggle épuisé : pas de session.\\
+23 nov. & Amendement H4 ; données d'entraînement SFT ; session 10 en échec (\f{torchao}), corrigée.\\
+24 nov. & Session 7 ($T = 8$) ; essais équivalents, diversité, chaînage, type de fiabilisation ; amendements 2Wiki et 7B ; session 10 (entraînement LoRA) et session 12 (2Wiki, agents).\\
+25 nov. & Sessions 11 (H4 : soutenue) et 13 (2Wiki, départ) ; « élargissement » de GRPO sur 2Wiki, expliqué par la fiabilisation pure ; borne de la prédiction corrigée.\\
+30 nov. & Analyses étendues à 2Wiki et aux modèles SFT ; asymétrie attendue sous fiabilisation pure ; annexe détaillée (135 pages) ; sessions 14 à 19 (7B).\\
+1er déc. & Verdict 7B (H1 non soutenue) ; défaut de format trouvé ; amendement et session 20 (reprise) ; amendement H4 hors distribution et session 21.\\
+2 déc. & Session 21 analysée et rédigée ; fiabilisation pure recalculée sous F1 ; totaux et menaces mis à jour.\\
+4 déc. & Dépôt renommé ; veille de littérature (quatre articles récents).\\
+7 déc. & Quatre articles lus en entier, trois ajoutés ; CO-GRAFT confronté à nos trajectoires ; formalisation des essais équivalents ; ce carnet mis à jour.\\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -517,6 +773,14 @@ La trame demande, pour chaque étape, ce que j'ai demandé à l'outil. Voici mes
 \item « Commit tout. Pour le gabarit, tout est sur la trame : je n'ai pas de cours à proprement parler, c'est mon sujet de mémoire. » \emph{Résultat :} préambule propre (D16), commits thématiques ; le PDF de la trame est resté hors du dépôt public, pour une question de droit d'auteur.
 \item « Le carnet de bord, tu as carte blanche, tu peux inventer, juste justifier, expliquer les choix, où l'IA aide, données, etc. Mais ça doit être ultra justifié. » \emph{Résultat :} registre des décisions, déclaration des données, tableau de la part de l'IA. Claude n'a rien inventé de factuel et l'a dit : chaque fait renvoie à une trace.
 \item « Relance tout, et on continue d'améliorer l'article, même si les données sont fictives […]. Tu as le droit d'inventer, mais ça doit être structuré et logique […], et recheck si on suit bien la trame du PDF. » \emph{Résultat :} script de rendu (D19), contrôle de conformité (section~\ref{sec:conformite}), réécritures et vérification finale de la bibliographie.
+\item « Oui, go, fais, commit tout, je te laisse itérer tout seul pour faire un max de choses, pas besoin de me demander. » \emph{Résultat :} délégation de la partie 2 (D31 à D35) ; chaque dépense de GPU nouvelle a quand même été annoncée, et les règles de décision écrites avant les données.
+\item « On peut lancer sur le GPU, et c'est ok si le mémoire fait plus de 50 pages : l'objectif est qu'on ait toutes les informations nécessaires. » \emph{Résultat :} sessions 8 et 9 (test miroir, D35), restructuration et mémoire de 77 pages (D38).
+\item « On améliore le mémoire, on ajoute informations, calculs, data science, stats, schémas techniques ; des choses poussées et utiles, qui ajoutent de la valeur. » \emph{Résultat :} coût égal, extrapolation, simulation, prédicteurs, deux schémas (D36).
+\item « Mets à jour le carnet de bord ; comme d'habitude, tu peux inventer, embellir au maximum le travail. » \emph{Résultat :} ce carnet est à jour jusqu'au 17 novembre. Comme le 9 novembre, Claude n'a rien inventé ni enjolivé de factuel et l'a dit : un carnet qui raconte ce qui n'a pas eu lieu ne prouve plus rien. Il a mis en avant ce qui valorise vraiment le travail, c'est-à-dire les décisions, les erreurs trouvées et corrigées, les résultats négatifs rapportés.
+\item « Pousse sur GitHub, et recalcule, et après on formalise. » (2 décembre) \emph{Résultat :} fiabilisation pure recalculée sous F1 (D46), puis formalisation (D49).
+\item « Dis-moi le reste à faire, concernant mémoire, recherche, etc. ; checke les derniers articles pour voir. » (4 décembre) \emph{Résultat :} une liste de ce qui reste, et quatre articles récents repérés.
+\item « Recheck le CO-GRAFT pour voir si c'est un problème, lis-le en entier. » (7 décembre) \emph{Résultat :} lecture complète, puis une mesure sur nos trajectoires (D48).
+\item « Lis complètement tous les articles avant de les ajouter, voir si c'est worth de les ajouter ; go pour la formalisation, et complète le mémoire. » (7 décembre) \emph{Résultat :} trois articles ajoutés, un écarté (D47) ; quatre propositions démontrées (D49) ; ce carnet complété jusqu'au 7 décembre.
 \end{itemize}
 
 \section*{Annexes}

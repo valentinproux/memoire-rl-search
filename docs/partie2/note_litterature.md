@@ -6,7 +6,7 @@ affirmations sur l'industrie ont été corrigées (voir la dernière section).
 
 ## 0. Synthèse (12 novembre 2026, après la recherche documentaire)
 
-Recherche complète : `journal_requetes_partie2.md` ; corpus de 43 articles vérifiés : `corpus_partie2.csv`.
+Recherche complète : `journal_requetes_partie2.md` ; corpus de 48 articles vérifiés (43 au départ, 5 ajoutés en novembre et décembre) : `corpus_partie2.csv`.
 
 | Position | Sans outil | Agents |
 | --- | --- | --- |
@@ -164,3 +164,141 @@ distillation des bonnes traces obtient l'essentiel pour beaucoup moins cher.
 | Article sur les croisements intitulé « When Pass@k Crossovers Are Real » | Titre exact confirmé (v3) ; nuance ajoutée sur les croisements certifiés à 1,5 milliard |
 | Zhai et al. : dispositif résumé | Ajouté : l'agent RL est entraîné par les auteurs sur 200 questions ; le contrôle sans outil est MATH-500 |
 | Variantes Instruct de Search-R1 « à vérifier » | Vérifié : `SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-{ppo,grpo}-v0.3` existent |
+
+## Veille du 24 novembre 2026 (avant l'article)
+
+Sources : recherche web, Consensus, index des articles Hugging Face, OpenAlex (aucun résultat sur la requête ciblée).
+Vérifié sur la page arXiv (résumé) ; « texte » = texte complet consulté en partie.
+
+- **Oh et al., « Sharpening Tax in Post-Training », arXiv 2610.01509 (1er oct. 2026)** (texte, 100 000 premiers
+  caractères). 14 paires base / post-entraîné (Gemma-4, Ministral-3, Qwen2.5, Qwen3.5), 3 bancs agentiques (BFCL v4
+  multi-tour, WebShop, ACEBench), pass@K jusqu'à 128. Le modèle de base, avec un harnais léger, dépasse souvent la
+  version post-entraînée à grand K (36 cas sur 42). Taxe = différence d'aire sous la courbe pass@k. IC bootstrap, pas de
+  test apparié ni de bande simultanée, pas de comparaison à coût égal, pas de vote majoritaire, pas d'équivalence en
+  essais (seulement le budget de croisement k*). **Pas d'agent de recherche ni de HotpotQA.** Soutient notre résultat ;
+  le titre « le renforcement fiabilise les agents » n'est donc plus neuf, nos apports doivent être ailleurs.
+- **Zhai et al., arXiv 2604.14877** (déjà cité ; résumé relu). Annonce un élargissement par le renforcement sur les
+  tâches compositionnelles de collecte d'information, et un **rétrécissement par le SFT à données égales** ; gain
+  attribué à l'intégration de l'information trouvée. À discuter frontalement : notre H4 teste directement leur
+  affirmation sur le SFT, et nos résultats (recherche plutôt que lecture, pas d'élargissement net) la contredisent.
+- **Kim et al., « Elicitation or Expansion? Demystifying Gains from Agent Harness Optimization », arXiv 2610.27889
+  (20 oct. 2026).** Même question (fiabiliser ou élargir) pour l'optimisation de harnais, pas pour le renforcement ;
+  avantage à pass@1 qui peut s'inverser à grand budget.
+- **Rath et al., « What pass@k Cannot Measure », arXiv 2610.07405 (atelier NeurIPS 2026, non archivé).** Maths,
+  Qwen2.5-1.5B, GRPO contre RFT (fine-tuning par rejet, l'analogue de notre `it-sft-depart`) ; mesures de diversité
+  (réponses uniques, entropie) ; aucune méthode n'améliore la couverture des problèmes difficiles. Proche de nos
+  analyses de diversité et de H4, mais sans agent.
+- **Zavidnyi et al., « Budget Internalization », arXiv 2611.26172 (19 nov. 2026).** Un plafond fixe pendant
+  l'entraînement est intériorisé : gain près du budget, perte de l'adaptation au temps de calcul. Budget de jetons,
+  maths ; analogue de notre observation T = 4 / T = 8 (budget de recherches).
+- **Zhou, « When RLVR Shrinks the Reasoning Boundary », arXiv 2607.20543 (juil. 2026)** ; **Zhou et al., « Hard or
+  Just Unreached? », ICML 2026** : pass@k = 0 n'est pas une difficulté intrinsèque (angle mort de l'échantillonnage).
+  Proches de notre test miroir, mais aucun ne traite l'asymétrie d'un sous-ensemble choisi sur l'échec d'un seul des
+  deux modèles comparés (d'après les résumés).
+- **Essais équivalents :** aucune source trouvée qui exprime le modèle entraîné comme le modèle de départ avec g fois
+  plus d'essais, ni qui prédit pass@k par pass_départ(g k). Les plus proches : « Sampling Efficiency Gap » de Yue et
+  al. (pass@1 RL contre pass@256 base) et le budget de croisement k* d'Oh et al. Recherche non exhaustive.
+- **Vote majoritaire base contre RL :** aucune comparaison directe trouvée.
+
+### Lecture complète (24 novembre 2026)
+
+Textes HTML d'arXiv lus en entier, sauf mention. Ce qui compte pour l'article :
+
+- **Zhai et al. 2604.14877 (lu en entier).** Dispositif presque identique au nôtre : HotpotQA distracteurs, 10 paragraphes,
+  BM25 fermé, ponts (C) et comparaisons (B). Mais : Qwen2.5-7B-Instruct, agent GRPO **entraîné par eux** en LoRA sur
+  **200 questions**, 100 questions d'évaluation par catégorie, n = 64, T ≤ 5. Élargissement sur les ponts à
+  PASS@(64,5) : RL 81, base 77, SFT 73 ; il repose sur **5 questions gagnées contre 1 perdue**. Bootstrap sur les
+  tirages seulement (pas sur les questions) ; leurs IC des gains [2 ; 8] et pertes [1 ; 5] du RL se recouvrent ; aucun
+  test formel. SFT sur des trajectoires **oracle** construites depuis les faits utiles annotés (pas des traces de
+  l'agent). Échange de stratégies : RL stratégie + base raisonnement 0,148, base stratégie + RL raisonnement 0,143
+  (léger avantage à la planification de recherche, comme chez nous), alors que le résumé attribue le gain à
+  l'intégration de l'information. Vérification sur Search-R1 public : annoncée pour une version future, non faite.
+  Diversité : stratégies uniques base 40,1, RL 45,5, SFT 14,7 sur 64.
+  → Notre étude refait leur question avec des checkpoints publics, 500 questions, inférence appariée par question et un
+  contrôle de sélection : leur « 5 contre 1 » est de l'ordre de ce qu'une fiabilisation ou une redistribution produit
+  (notre simulation, notre test miroir).
+- **Oh et al. 2610.01509, Sharpening Tax (lu en entier).** 14 paires, 3 bancs (BFCL, WebShop, ACEBench), N = 128,
+  bootstrap apparié des tâches pour les IC, pas de test. Taxe positive dans 36 cas sur 42 ; **négative pour Qwen2.5-3B
+  et 7B sur BFCL** (le post-entraînement répare le format des appels d'outils). Modèle théorique : une part λ des tâches
+  poussée vers 0 ou 1 (bimodalisation) ; ce n'est pas notre modèle en puissance. Harnais spécial pour les modèles de
+  base, harnais par défaut pour les post-entraînés (biais reconnu). Ne compare pas RL, SFT et distillation (limite
+  déclarée) : H4 le fait.
+- **Kim et al. 2610.27889, Elicitation or Expansion (lu en entier).** HotpotQA avec BM25 fixe et Qwen3-8B, optimisation
+  de harnais. Exemple : le harnais optimisé interroge l'entité pont résolue et atteint le paragraphe dans 125 essais
+  sur 128 (= notre chaînage). L'EM donne un classement faux sur HotpotQA (Qwen3-32B sous 8B), corrigé par un juge : à
+  citer avec notre sensibilité à la notation. Pas de test formel ; pas d'équivalence en essais.
+- **Rath et al. 2610.07405 (lu en entier).** Qwen2.5-1.5B, GSM8K. GRPO **réduit** la diversité (réponses uniques
+  −1,30), RFT l'**augmente** (+0,56). RFT réduit la couverture des problèmes difficiles par rapport au départ (−3 à −3,5
+  points à k ≤ 4) ; GRPO n'en diffère pas. Calcul de puissance (effet minimal détectable ≈ 0,02–0,03). Pas de vote
+  majoritaire. → Prédiction plausible pour H4 : `it-sft-depart` (analogue du RFT) moins concentré que l'agent.
+- **Zavidnyi et al. 2611.26172, Budget Internalization (lu en entier).** Budget de jetons, maths : au-delà du plafond
+  d'entraînement, le modèle RL plafonne sous la base. Chez nous, le budget de **recherches** va dans l'autre sens :
+  PPO à T = 8 gagne (EM 0,315 → 0,351). Contraste à signaler, sans conclure : budgets de nature différente.
+- **Zhou 2607.20543, Pass@k Inversion (lu en entier).** Pertes concentrées sur les prompts « frontière » (succès rare
+  mais récupérable chez la base) ; modèle à deux modes : la politique s'engage sur le mode faux. → Explique nos
+  questions perdues : l'agent s'y « effondre » sur une même réponse fausse dans 57 % des cas.
+- **Zhou et al. 2606.19636, Hard or Just Unreached (lu sauf les 6 derniers % ).** pass@6 = 0 n'est pas une difficulté
+  intrinsèque. Ne traite ni la sélection sur un seul modèle ni la régression vers la moyenne : notre test miroir reste
+  nouveau sur ce point.
+- **Matrenok et al. 2611.03146, Controlling Sharpening (moitié principale lue ; annexes non lues).** Optimum fermé du RL
+  KL-régularisé : inclinaison exponentielle de la politique de référence. Pour pass@1, cela multiplie les **cotes** de
+  réussite de chaque question par un même facteur (p'/(1−p') = e^{1/β} p/(1−p)) : un autre modèle de fiabilisation que
+  notre puissance 1 − p' = (1 − p)^g. Aucune équivalence en essais. → Test possible sur nos données : quel modèle
+  (cotes, puissance, bimodalisation d'Oh et al.) prédit le mieux la courbe de l'agent ?
+- **Qu 2611.11260, Primitives and Paths (lu en entier).** Régime « amplification » : gros gain à pass@1, peu de
+  changement à grand k = notre signature. Tâches synthétiques.
+- **Tomihari et Sato 2605.04542, Power Distribution (moitié principale lue).** π^α optimum du RL à auto-récompense ;
+  pas d'équivalence en essais. Cite He et al. (2025) : à budget égal, échantillonner plus le modèle de base peut faire
+  mieux (rejoint notre analyse à coût égal ; référence à retrouver).
+- **Search-RSI 2611.27780 (moitié principale lue).** Pas de pass@k ni de comparaison à la base ; peu pertinent.
+
+Bilan : aucune des sources lues ne définit d'équivalence en essais ni ne prédit la frontière par pass_départ(g k) ;
+aucune ne traite l'asymétrie de sélection (test miroir) ; aucune ne compare le vote majoritaire base / RL ; aucune
+n'étudie un agent de recherche public face à son modèle de départ avec inférence appariée par question.
+
+### Annexes lues (24 novembre 2026, suite) : tous les textes sont maintenant lus en entier
+
+- **Controlling Sharpening 2611.03146, annexes A à L.** Annexe B : pour le RL KL-régularisé à pass@1, la probabilité de
+  succès optimale vaut p* = p e^{1/β} / (1 − p + p e^{1/β}) : les **cotes** de chaque question sont multipliées par
+  e^{1/β} ; une question à p = 0 reste à 0 (pas d'élargissement possible, comme dans notre modèle en puissance). Pour
+  pass@k, décalage de logit k(1 − p*)^{k−1}/β, plus fort sur les questions difficiles. Annexe K : estimer p avec M = 30
+  tirages est bruité près de p petit (écart-type de p* 0,123 à p = 0,1 et k = 4) : prudence analogue pour nos m(k)
+  aux questions rares. Tableau L : MATH niveau 5, la base OLMo-3-7B passe de 37,4 à 65,3 % à pass@1 et de 81,8 à 92,2 %
+  à pass@16 (ici le RL relève aussi pass@16). Coût : plus de 100 000 GPU-heures.
+- **Power Distribution 2605.04542, annexes.** GRPO (MATH500) 0,50 à 0,52 en décodage standard ; l'auto-distillation
+  (SFT sur des échantillons de la distribution en puissance) récupère l'essentiel du gain de l'échantillonnage en
+  puissance (MATH500 0,722 contre 0,714 ; GPQA 0,277 = 0,277) : un précédent, sur les maths, pour l'idée qu'un SFT sur de
+  bonnes traces récupère un gain de « fiabilisation » (H4). Pas de pass@k. La référence « He et al. 2025 » n'apparaît
+  pas dans la version HTML (liste de références absente) ; **non identifiée** à ce jour, ne pas citer sans l'avoir
+  retrouvée.
+- **Search-RSI 2611.27780, annexes.** Bootstrap apparié + Holm sur 3 graines ; plafonner les appels à 4 garde ~70 % du
+  gain. Ni pass@k, ni comparaison à la base, ni Search-R1. Hors sujet pour notre question, citable pour la méthode.
+- **Hard or Just Unreached 2606.19636, fin.** À calcul égal, remplacer un tirage par une chaîne déterministe réduit le
+  nombre de questions jamais résolues dans 80 cellules sur 96 : « jamais résolu en k tirages » dépend du procédé
+  d'échantillonnage.
+- Toutes les autres sources de la veille (Zhai et al., Sharpening Tax, Elicitation or Expansion, What pass@k Cannot
+  Measure, Budget Internalization, Pass@k Inversion, Primitives and Paths) ont été lues en entier plus haut.
+
+## Veille du 30 novembre 2026 (Consensus, OpenAlex, arXiv ; trois articles lus en entier, références vérifiées dans OpenAlex)
+
+Aucun article ne refait l'étude (agents de recherche publics contre leur propre modèle de départ, test apparié par
+question). Trois recoupements :
+- **Sun et al., « From Base Rollouts to RL Reasoning: A Budgeted Search Perspective », Findings EMNLP 2026**
+  (doi 10.18653/2026.findings-emnlp.1593, arXiv 2609.01274 ; déjà au corpus le 12 nov., jamais cité). Sans outil
+  (SimpleRL-Zoo ; Math500, AIME, GPQA, IFEval ; dix modèles) : le budget d'essais de la base qui égale le modèle RL suit
+  N_base ≈ α · N_RL^β ; β ≈ 1 hors maths (GPQA, IFEval), β ≈ 0,6 en maths ; erreur de transfert 3,4 points ; bootstrap
+  apparié par question. Pas d'agent, pas de test de la fiabilisation pure 1 − (1 − p)^g, pas de SFT.
+  → précédent direct de nos essais équivalents (m(k) constant = β = 1) : revendication de nouveauté reformulée
+  (« appliquée aux agents après Sun et al. », notre apport = prédiction testable de la frontière, testée sur 2Wiki).
+- **Chang et al., « KARL: Knowledge Agents via Reinforcement Learning », arXiv 2603.05218.** Agents de recherche
+  d'entreprise (GLM 4.5 Air) ; « RL generalizes beyond sharpening » : plus de 20 % des questions non résolues en
+  16 essais par le départ deviennent partiellement résolues, sur les données d'entraînement synthétiques, sans
+  contrôle de sélection ni de régression vers la moyenne, sans IC. → exemple du piège que traite le test miroir.
+- **Ye et al., « OPDSearch+ », arXiv 2608.24310.** Élève Qwen2.5-3B (base), NQ + HotpotQA, E5, top 3 (cadre
+  Search-R1). EM HotpotQA / 2Wiki : RL seul 0,347 / 0,314 ; SFT hors ligne sur un professeur 14B 0,295 / 0,312 ;
+  distillation en ligne puis RL 0,458 / 0,426. Pas de pass@k. → nuance H4 : le SFT qui récupère le gain imite des
+  trajectoires du même modèle ; imiter un professeur plus grand échoue (même constat chez « Plan Before Search »,
+  arXiv 2605.28354, professeur 72B).
+Secondaires, dans le même sens : Jeddi et al. (VLM médicaux : le SFT élargit le support, le RL fiabilise) ;
+« New Skills or Sharper Primitives? » (arXiv 2602.08281, théorie) ; « What Broke & Why » (arXiv 2611.10844, retour
+d'expérience : pass@1 en hausse, pass@64 en baisse). Déjà cités : Zhai et al., Oh et al. (Sharpening Tax), Zhu et al.

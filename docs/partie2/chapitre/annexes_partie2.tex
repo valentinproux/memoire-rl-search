@@ -1,0 +1,246 @@
+% Annexes de la partie 2 (incluses par docs/article/memoire.tex ; \genere pointe vers docs/partie2/genere).
+\section{Plan d'analyse gelé : règles de décision}\label{ann:plan}
+Le plan complet, avec ses précisions opératoires datées et l'amendement «~réponse forcée~», est dans le dépôt (\texttt{docs/partie2/plan\_analyse.md}, version 1.0, gelée le 12 novembre 2026 avant les runs de l'étude principale). Tests principaux : H2 sur les ponts à $T = 4$, pour les deux paires Instruct, sur 500 questions ; correction de Holm sur ces deux tests. Tout le reste est secondaire.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{7.2cm}}
+\toprule
+Hypothèse & Énoncé & Règle de décision \\
+\midrule
+H1 (contrôle) & Au premier essai, l'agent bat son modèle de départ. & Borne basse de l'IC ponctuel à 95~\% de $D(1)$ positive. \\
+H2 (principale) & Sur les ponts, l'écart reste positif quand $k$ augmente. & « Élargissement » : test de dominance rejeté \emph{et} borne basse de la bande simultanée à $k = 32$ positive, après Holm. « Fiabilisation seule » : H1 soutenue, bande à $k = 32$ contenant 0. « Rétrécissement » : bande entièrement sous 0 pour au moins un $k$. Sinon « indéterminé ». \\
+H2' (secondaire) & Sur les comparaisons et à $T = 0$, l'écart se referme ou s'inverse. & Mêmes règles, sans correction. \\
+H3 (secondaire) & À passages identiques, l'avantage vient de la lecture. & Lecture croisée en plan $2 \times 2$ (lecteur $\times$ chercheur), raisonnement du chercheur retiré. \\
+H4 (option) & Un apprentissage supervisé sur les bonnes traces récupère la frontière. & Non testée. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Prompt}\label{ann:prompt}
+Le même prompt, copié du dépôt officiel de Search-R1 (licence Apache 2.0), est donné aux agents et au modèle de départ, dans le gabarit de conversation de Qwen2.5-Instruct. Les passages ramenés sont insérés entre \texttt{<information>} et \texttt{</information>} sous la forme \texttt{Doc i(Title: ...) texte}.
+\begin{Verbatim}[breaklines=true, fontsize=\footnotesize, frame=single]
+Answer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as your want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: {question}
+\end{Verbatim}
+
+\section{Analyses complémentaires}\label{ann:complements-p2}
+Ces analyses ont été menées en cours de route. Elles éclairent un point du chapitre sans répondre directement à sa question ; elles sont regroupées ici pour ne pas interrompre le fil principal.
+
+\subsection{Session pilote}\label{ann:pilote}
+\emph{Rôle : vérifier la chaîne de mesure et fixer le protocole avant le plan gelé ; aucun résultat du pilote n'entre dans les tests.}
+
+
+Le pilote (50 questions de ponts tirées à part, $n = 32$, $T = 4$ ; tableau~\ref{tab:pilote}) ne teste rien : il sert à fixer la taille de l'étude et à trouver les défauts. Il en a trouvé trois. Une première version a échoué (contexte de 4~096 jetons trop court pour quatre recherches de trois paragraphes ; lecture des fichiers coupée par un caractère Unicode de fin de paragraphe). Dans la seconde, l'agent \texttt{it-em-ppo} continuait à écrire après sa réponse et répétait \texttt{<answer>…</answer>} jusqu'à la limite de jetons dans 42~\% des trajectoires ; la génération s'arrête désormais à \texttt{</answer>}, comme dans le code officiel.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Modèle & EM par tirage & Bon format & Tronquées & Débit (T4)\\\midrule
+Qwen2.5-3B-Instruct & 0,358 & 99,5~\% & 0,1~\% & 1,34 traj./s\\
+\quad it-em-grpo & 0,371 & 95,1~\% & 15,1~\% & 0,48 traj./s\\
+\quad it-em-ppo & 0,431 & 97,2~\% & 42,0~\% & 0,24 traj./s\\
+Qwen2.5-3B (gabarit de chat / brut) & 0,139 / 0,200 & 62 / 77~\% & 10 / 4~\% & 1,1 / 1,0 traj./s\\
+\quad em-ppo & 0,611 & 99,9~\% & 0,0~\% & 1,82 traj./s\\\bottomrule
+\end{tabular}
+\caption{Session pilote v2, 1~600 trajectoires par modèle. Troncature et débit des agents Instruct mesurés avant l'arrêt à \texttt{</answer>}.}
+\label{tab:pilote}\end{table}
+
+Les courbes du pilote, indicatives, ont l'allure d'une fiabilisation : pour les paires Instruct, l'agent gagne 3 à 7 points au premier essai, puis passe environ 4 points sous son modèle de départ à 32 essais (40 questions résolues au moins une fois contre 42). Rien n'est significatif à 50 questions. Le modèle Instruct ne résout jamais 16~\% des questions en 32 essais : pass@32 ne sature pas, un élargissement reste mesurable. L'écart-type par question de $d_i(k)$ varie de 0,19 à 0,30 ; avec $N = 500$, l'écart minimal détectable (puissance 80~\%) est d'environ 4 points à $k = 32$ et de 2 à 3 points au premier essai. Doubler $N$ ne le ramènerait qu'à 3 points pour deux fois le coût : $N = 500$, $n = 32$ ont été retenus.
+
+\subsection{Quelle forme prend la fiabilisation ?}\label{ann:forme-fiab}
+\emph{Rôle : préciser, au-delà du verdict « fiabilisation », la forme du déplacement des probabilités de réussite par question ; la réponse à la question du mémoire n'en dépend pas.}
+
+\paragraph{Puissance, cotes ou bimodalisation.} La loi en puissance n'est pas la seule forme possible. La théorie du renforcement régularisé par une divergence de Kullback-Leibler en prédit une autre : à l'optimum, les \emph{cotes} de réussite de chaque question sont multipliées par un même facteur, $p'/(1-p') = e^{1/\beta}\,p/(1-p)$ \citep[annexe B]{matrenok2026controlling}. Une troisième, issue de l'étude des agents d'appel d'outils, pousse une part des questions vers une réussite certaine ou nulle \citep[théorème 2]{oh2026sharpening}. Aucune ne rend résoluble une question que le modèle de départ ne résout jamais, sauf la dernière. On les compare par maximum de vraisemblance (\texttt{analysis/modeles\_fiabilisation\_partie2.py}) : la loi de la réussite $p_i$ du modèle de départ est estimée sur ses 64 essais (bêta-binomiale avec une part de questions hors de portée), et chaque modèle de transformation $p \mapsto f(p)$ donne la vraisemblance des 32 essais de l'agent sachant ceux du départ, question par question. Deux résultats (tableau~\ref{tab:modeles}, figure~\ref{fig:modeles}). D'abord, parmi les transformations à un paramètre, les cotes multipliées l'emportent nettement sur la puissance (écart de log-vraisemblance de 51 en faveur des cotes pour PPO, IC de 27 à 77 par bootstrap des questions ; 36 pour GRPO ; 76 pour PPO à $T = 8$) et prédisent la courbe pass@$k$ de l'agent à 1,4 point près au plus, contre 2,1 pour la puissance ; la bimodalisation, elle, s'ajuste mal (erreur jusqu'à 9 points). La fiabilisation observée a donc la forme que prédit la théorie du renforcement régularisé : les cotes de réussite sont multipliées par 1,65 (PPO), 1,36 (GRPO) et 2,17 (PPO à $T = 8$). Ensuite, aucune transformation déterministe ne décrit les questions une à une : en ajoutant une dispersion propre à chaque question (le logit de $f(p)$ tiré autour de sa valeur moyenne avec un écart-type $\sigma$), la vraisemblance gagne plus de 2~000 unités d'AIC pour PPO, avec $\sigma \approx 1{,}8$ (1,1 pour GRPO). Le contrôle est net : appliqué au modèle de départ contre lui-même (son run à $T = 8$ face à son run à $T = 4$), le même ajustement trouve un facteur de cotes de 0,99 et $\sigma \approx 0$, sans gain de vraisemblance. La redistribution de la frontière (section~\ref{sec:frontiere-p2}) a donc une mesure : en moyenne, l'agent multiplie les cotes d'une question par 1,5, mais, question par question, cet effet varie d'un facteur de l'ordre de $e^{1{,}8} \approx 6$ dans un sens ou dans l'autre. Ce modèle complet sous-estime la frontière de 2 à 3 points : il interdit à une question hors de portée du modèle de départ de devenir résoluble, et laisse donc la place à quelques questions nouvellement atteintes, que le test miroir compense par autant de questions perdues.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccc}\toprule
+Modèle de transformation $p \mapsto f(p)$ & Paramètres & PPO, $T = 4$ & GRPO, $T = 4$ & PPO, $T = 8$\\\midrule
+Identité (aucun effet) & 0 & 2~704 & 932 & 3~135\\
+Puissance, $1-f = (1-p)^g$ & 1 & 2~459 ($g$ = 1,35) & 876 (1,16) & 2~454 (1,64)\\
+Cotes, $\frac{f}{1-f} = \lambda \frac{p}{1-p}$ & 1 & 2~356 ($\lambda$ = 1,65) & 805 (1,36) & 2~301 (2,17)\\
+Bimodalisation (vers 0 ou 1) & 2 & 2~463 & 913 & 3~077\\
+Puissance + dispersion & 2 & 16 & 12 & 29\\
+Cotes + dispersion & 2 & 0 ($\lambda$ = 1,54, $\sigma$ = 1,78) & 0 (1,27 ; 1,11) & 0 (2,03 ; 1,72)\\
+\midrule
+Contrôle : départ contre départ & & \multicolumn{3}{c}{$\lambda$ = 0,99, $\sigma \approx 0$, aucun gain de vraisemblance}\\\bottomrule
+\end{tabular}
+\caption{Exploratoire. Quel type de fiabilisation ? $\Delta$AIC par rapport au meilleur modèle (plus petit = meilleur), paramètres estimés entre parenthèses. Vraisemblance des 32 essais de l'agent sachant les 64 essais du modèle de départ, question par question.}\label{tab:modeles}
+\end{table}
+
+\IfFileExists{\genere/modeles_fiabilisation_ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/modeles_fiabilisation_ponts.pdf}
+\caption{Exploratoire. Écart entre la courbe pass@$k$ de l'agent prédite par chaque modèle de transformation et la courbe observée. Les cotes multipliées (optimum du renforcement régularisé) suivent la courbe de l'agent à environ 1 point près ; ne rien changer ou pousser les questions vers 0 ou 1 la décrit mal.}\label{fig:modeles}
+\end{figure}}{}
+
+\subsection{Typologie des échecs}\label{ann:echecs}
+\emph{Rôle : décrire pourquoi chaque trajectoire échoue ; complète la section~\ref{sec:apprend-p2} (l'agent apprend surtout à chercher).}
+
+\paragraph{Où échouent-ils ?} Chaque trajectoire fausse reçoit une seule cause, par des règles mécaniques appliquées dans l'ordre (\texttt{analysis/echecs\_partie2.py}) : pas de réponse (budget épuisé, ou format perdu) ; réponse sans aucune recherche ; recherche ratée (les deux paragraphes utiles n'ont pas été ramenés) ; lecture ratée (ils l'ont été, et la réponse est fausse). Les profils diffèrent nettement (ponts, $T = 4$, en part des échecs). Le modèle de départ échoue d'abord en cherchant mal (46~\%) ou en répondant sans chercher (28~\%). L'agent GRPO échoue en cherchant mal (34~\%) et en perdant le format (28~\%). L'agent PPO a les échecs les plus étalés : sans réponse au bout de quatre recherches (20~\%), réponse sans recherche (23~\%), recherche ratée (19~\%) et lecture ratée (30~\%). Deux traits sont communs aux trois modèles. Quand la recherche rate, un des deux paragraphes utiles a presque toujours été trouvé (87 à 91~\%) : c'est le second saut qui manque, celui dont l'entité n'est pas dans la question. Et une partie des lectures « ratées » sont presque justes (F1 d'au moins 0,5, par exemple « 8 » pour « 8 miles », « Mineola » pour « Mineola, New York ») : c'est le cas de 10~\% des trajectoires de l'agent PPO, contre 6~\% pour le modèle de départ. La notation stricte du plan pénalise donc un peu plus l'agent PPO, qui répond court ; ce constat est rapporté, pas corrigé, car le plan fixe l'EM (figure~\ref{fig:echecs}).
+
+\IfFileExists{\genere/echecs_ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/echecs_ponts.pdf}
+\caption{Exploratoire. Cause de l'échec de chaque trajectoire fausse (ponts, $T = 4$), en part de toutes les trajectoires ; une seule cause par trajectoire, attribuée dans l'ordre de la légende.}\label{fig:echecs}
+\end{figure}}{}
+
+\subsection{Ce qui distingue les questions gagnées des questions perdues}\label{ann:predicteurs}
+\emph{Rôle : chercher si la redistribution de la frontière (section~\ref{sec:frontiere-p2}) se prédit à partir de la forme des questions ; elle ne se prédit pas.}
+
+\paragraph{Caractéristiques des questions.} Une hypothèse naturelle : l'agent gagne les questions où la question seule ne suffit pas comme requête (il faut reformuler pour atteindre le second paragraphe) et perd les autres. Elle ne tient pas : la question, utilisée telle quelle comme requête, ramène les deux paragraphes utiles pour 43~\% des questions gagnées par l'agent PPO comme des perdues, et 45~\% des autres (GRPO : 49, 35 et 45~\% ; \texttt{analysis/mecanisme\_partie2.py}). Ce qui les distingue est ce que l'agent fait de la recherche : sur les questions gagnées, il ramène les deux paragraphes dans 29 points de trajectoires de plus que le modèle de départ ; sur les questions perdues, 3 points seulement (GRPO : 24 et 17 points ; sur le sous-ensemble difficile, PPO : 24 et 10). Là où l'agent perd, sa recherche n'est pas meilleure que celle du modèle de départ, et ce dernier atteignait la réponse autrement : par sa lecture, ou parce que sa réponse correspondait mieux à la référence. Plus largement, l'avantage de l'agent ne se prédit pas à partir de la forme de la question. Six caractéristiques mesurables sans modèle (longueur et caractère numérique de la réponse, longueur de la question, question suffisante comme requête, rang du paragraphe utile le plus mal classé, titres utiles nommés dans la question) n'expliquent que 2,8~\% (PPO) et 1,5~\% (GRPO) de la variance de l'écart de réussite par question (régression linéaire, erreurs-types robustes). Deux effets isolés atteignent $p < 0{,}05$ (le rang du paragraphe le plus enfoui pour PPO, la longueur de la réponse pour GRPO), mais aucun ne se confirme dans un modèle logistique au niveau des trajectoires (erreurs-types groupées par question), et aucun ne survit à une correction pour les 12 comparaisons (\texttt{analysis/predicteurs\_partie2.py}). Ce qui sépare les questions où l'agent gagne de celles où il perd tient donc à sa façon de chercher, pas à des traits visibles de la question.
+
+\subsection{Au-delà de 32 essais}\label{ann:extrapolation}
+\emph{Rôle : prolonger les courbes au-delà des essais mesurés à l'aide d'un modèle de la difficulté ; c'est une extrapolation, qui ne remplace pas la mesure (section~\ref{sec:equivalents-p2}).}
+
+\paragraph{Un croisement probable, mais dépendant du modèle.} Les estimateurs sans biais s'arrêtent à $k = 32$. Pour aller au-delà, il faut un modèle de la difficulté. On ajuste, pour chaque modèle séparément, la répartition des probabilités de réussite par question : une loi bêta-binomiale, et la même avec une part $\pi_0$ de questions hors de portée (« à inflation de zéros », ZIBB), pour laquelle pass@$\infty = 1 - \pi_0$ (\texttt{analysis/extrapolation\_partie2.py}). Le second modèle décrit beaucoup mieux les données : erreur maximale sur pass@k à $k \leq 32$ de 0,013 contre 0,044 à 0,090, et test du rapport de vraisemblance qui rejette nettement l'absence de questions hors de portée ($p < 10^{-4}$ pour les six ajustements). Il attribue à l'agent \emph{plus} de questions hors de portée que son modèle de départ : 24,5~\% (PPO) et 27,4~\% (GRPO) contre 20,8~\%. Les courbes se croisent alors un peu après $k = 32$ : l'écart extrapolé vaut $-0{,}030$ (PPO) et $-0{,}055$ (GRPO) à $k = 1~024$, et $-0{,}038$ (IC à 95~\% : $-0{,}134$ à $+0{,}045$) et $-0{,}067$ ($-0{,}157$ à $-0{,}007$) à la limite (figure~\ref{fig:extrapolation}). C'est le schéma décrit par \citet{yue2025does} sans outil. Mais 32 tirages ne permettent pas de distinguer une question vraiment hors de portée d'une question à probabilité très faible : la bêta-binomiale simple, moins bien ajustée, extrapole un écart qui tend vers 0 sans s'inverser. Le sens de l'écart au-delà de 32 essais dépend donc du modèle choisi ; seul le modèle le mieux ajusté prédit un croisement, et l'intervalle ne l'établit que pour GRPO.
+
+\IfFileExists{\genere/extrapolation_ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/extrapolation_ponts.pdf}
+\caption{Exploratoire. Ponts, $T = 4$ : écart $D(k)$ estimé sans modèle jusqu'à $k = 32$ (points) et extrapolé par deux modèles de la difficulté des questions, avec IC à 95~\% par bootstrap apparié des questions. La ligne pointillée verticale marque la limite des données ($k = n = 32$).}\label{fig:extrapolation}
+\end{figure}}{}
+
+\FloatBarrier
+
+\section{Figures complémentaires}\label{ann:figures}
+\IfFileExists{\genere/passk_it-em-ppo_comparison_T4_chat_q42.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/passk_it-em-ppo_comparison_T4_chat_q42.pdf}\\
+\includegraphics[width=\linewidth]{\genere/passk_it-em-grpo_comparison_T4_chat_q42.pdf}
+\caption{Questions de comparaison ($T = 4$, 500 questions) : pass@k des deux modèles et écart apparié $D(k)$, avec IC ponctuel et bande simultanée à 95~\%.}\label{fig:ann-comparaisons}
+\end{figure}}{}
+\IfFileExists{\genere/dispersion_it-em-ppo_bridge_T4_chat_q42.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=0.49\linewidth]{\genere/dispersion_it-em-ppo_bridge_T4_chat_q42.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{\genere/dispersion_it-em-grpo_bridge_T4_chat_q42.pdf}
+\caption{Ponts, $T = 4$ : nombre de réussites sur 32 de l'agent (ordonnée) contre celui du modèle de départ (abscisse), question par question ; à gauche PPO, à droite GRPO.}\label{fig:ann-dispersion}
+\end{figure}}{}
+\FloatBarrier
+
+\section{Résultats détaillés}\label{ann:details-p2}
+Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyses exploratoires du chapitre, pour HotpotQA (ponts, $T = 4$ et $T = 8$, modèles SFT), pour 2WikiMultiHopQA et pour la paire 7B (agent GRPO dans la boucle gelée et après reprise des actions invalides, lignes « 7B »). Les tableaux sont produits par \texttt{analysis/details\_partie2.py} à partir des fichiers JSON des analyses, sans recalcul ni saisie à la main. Les intervalles sont des IC à 95~\% par bootstrap des questions, sauf mention contraire.
+
+\paragraph{Essais équivalents.} Pour chaque modèle comparé à son modèle de départ (64 essais réunis), $m(k)$ est le nombre d'essais du départ qui donne la même réussite que $k$ essais du modèle, divisé par $k$. Avec 64 essais du départ, $m(32)$ ne peut dépasser 2 : sa borne haute est tronquée. La prédiction « fiabilisation pure » est pass@$(32\,g)$ du départ, avec $g = m(1)$ ; quand $32\,g > 64$, elle est remplacée par pass@64, borne basse (signe $\geq$), et l'écart observé moins prédit devient une borne haute (signe $\leq$).
+
+\paragraph{Puissance.} $s$ : écart-type par question de la différence de frontière à 32 essais ; $q$ : quantile de la bande simultanée. Puissance de la règle à $N = 500$ pour un élargissement vrai $\delta$, et nombre de questions nécessaire pour 80~\%.
+
+\paragraph{Diversité.} Par modèle : nombre moyen de réponses distinctes sur 32 essais, entropie de leur distribution, part de la réponse la plus fréquente, part des questions où cette réponse est juste, réussite du vote majoritaire maj@$k$, part des trajectoires qui chaînent (une requête de rang au moins 2 nomme l'entité pont après avoir ramené l'autre paragraphe utile), part avec au moins deux requêtes, et EM selon le chaînage. Le second tableau donne les écarts au modèle de départ, puis les questions perdues à la frontière (et la part où le modèle s'effondre sur une réponse fausse répétée dans au moins la moitié des essais), les questions gagnées (et la part où le départ s'effondre), l'effondrement sur toutes les questions, et la corrélation, par question, entre baisse de diversité et gain au premier essai.
+
+\paragraph{Type de fiabilisation.} Vraisemblance des 32 essais du modèle sachant les 64 du départ (loi de difficulté du départ : bêta-binomiale à excès de zéros), pour sept transformations $p \mapsto f(p)$ : identité, puissance $1 - f = (1-p)^g$, cotes $\frac{f}{1-f} = \lambda \frac{p}{1-p}$, logit-linéaire, bimodalisation (une part des questions poussée vers 0 ou 1), et puissance ou cotes avec une dispersion gaussienne par question sur l'échelle logit ($\sigma$). $\Delta$AIC : écart au meilleur modèle ; erreurs : pass@$k$ prédit moins observé. Contrôle : le départ contre lui-même (deux runs de 32 essais).
+
+\begin{landscape}
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_equivalents.tex}}
+\caption{Essais équivalents, détail par $k$ (HotpotQA : ponts, départ à $T = 4$ et $T = 8$ réunis ; 2Wiki : départ à deux graines de génération).}\label{tab:ann-equivalents}
+\end{table}
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_equivalents_f1.tex}}
+\caption{Essais équivalents et prédiction de la fiabilisation pure avec la notation F1 $\geq 0{,}5$ (même notation pour le modèle et pour le départ ; analyse ajoutée le 2 décembre 2026).}\label{tab:ann-equivalents-f1}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_puissance.tex}}
+\caption{Puissance de la règle de décision à 32 essais, par agent.}\label{tab:ann-puissance}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_diversite.tex}}
+\caption{Diversité des réponses, vote majoritaire et chaînage, par modèle.}\label{tab:ann-diversite}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_diversite_ecarts.tex}}
+\caption{Écarts de diversité au modèle de départ (IC à 95~\%), questions perdues et gagnées à la frontière, effondrement.}\label{tab:ann-diversite-ecarts}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_sft.tex}}
+\caption{H4, détail par $k$ : pass@$k$ des quatre modèles, écart au départ $D(k)$ avec bande simultanée, écart à l'agent PPO $E(k)$ avec IC à 95~\%, puis verdicts, frontière et statuts des trajectoires.}\label{tab:ann-sft}
+\end{table}
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_sft_2wiki.tex}}
+\caption{H4 hors distribution (2WikiMultiHopQA, session 21), détail par $k$ : mêmes colonnes que le tableau~\ref{tab:ann-sft}.}\label{tab:ann-sft-2wiki}
+\end{table}
+\clearpage
+{\scriptsize
+\input{\genere/detail_fiabilisation.tex}}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_notation_modeles.tex}}
+\caption{Réussite moyenne de chaque modèle selon la notation (part des trajectoires), part des trajectoires sans réponse et, parmi elles, part où la réponse de référence apparaît dans le texte.}\label{tab:ann-notation-modeles}
+\end{table}
+\clearpage
+{\scriptsize
+\input{\genere/detail_notation_paires.tex}}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_recherche.tex}}
+\caption{Qualité de la recherche par modèle et par jeu (paragraphes utiles de HotpotQA et de 2WikiMultiHopQA, recalculés pour chaque requête) et décomposition « trouver / lire » de l'écart d'EM au départ.}\label{tab:ann-recherche}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_echecs.tex}}
+\caption{Typologie des échecs (part des trajectoires, et entre parenthèses part des échecs), ponts de HotpotQA et 2WikiMultiHopQA ; à droite, détail des recherches ratées.}\label{tab:ann-echecs}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_cout.tex}}
+\caption{Comparaison à coût égal : coût moyen d'un essai, rapport, écart de réussite au plus petit et au plus grand budget avec bande simultanée, gain ou perte certifiés sur l'ensemble des budgets.}\label{tab:ann-cout}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_extrapolation.tex}}
+\caption{Extrapolation au-delà de 32 essais (modèle de difficulté bêta-binomial à excès de zéros) : part des questions hors de portée $\pi_0$, rapport de vraisemblance de l'excès de zéros, erreur d'ajustement et écart prédit à grand $k$ avec IC à 95~\%.}\label{tab:ann-extrapolation}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_redistribution.tex}}
+\caption{Redistribution de la frontière (questions qui changent de statut entre moitiés de tirages, contre la référence départ / départ), composition des questions gagnées et perdues, contrôle de sélection et asymétrie attendue sous fiabilisation pure (simulation, 200 répétitions).}\label{tab:ann-redistribution}
+\end{table}
+\clearpage
+\begin{table}[h]\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{\genere/detail_predicteurs.tex}}
+\caption{Caractéristiques des questions et gain par question (régression linéaire, erreurs-types robustes) : coefficient standardisé et $p$ de chaque caractéristique.}\label{tab:ann-predicteurs}
+\end{table}
+\clearpage
+{\scriptsize
+\input{\genere/tableau_difficulte_complet.tex}}
+\end{landscape}
+\FloatBarrier
+
+\IfFileExists{\genere/annexe_courbes.tex}{\input{\genere/annexe_courbes.tex}}{}
+\FloatBarrier
+
+\section{Exemples de trajectoires}\label{ann:exemples}
+\IfFileExists{\genere/exemples_trajectoires.tex}{\input{\genere/exemples_trajectoires.tex}}{}
+
+\section{Reproduire les résultats}\label{ann:reproduire}
+Tout le code est dans le dépôt public \texttt{valentinproux/memoire-rl-search} (branche \texttt{partie2-passk}). Les trajectoires (fichiers JSONL, une ligne par trajectoire : question, texte complet, requêtes, réponse, EM, F1, jetons) sont produites par \texttt{scripts/run\_passk.py} dans les notebooks Kaggle générés par \texttt{scripts/genere\_notebooks\_partie2.py} ; elles ne sont pas versionnées, mais chaque session se retélécharge et se contrôle par \texttt{scripts/apres\_session.sh}~\textit{N}. Chaque résultat se recalcule ensuite sans GPU, en quelques minutes au plus, par la commande \texttt{python analysis/<script>.py --indir results/partie2}.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{5.2cm}l}
+\toprule
+Résultat & Script (\texttt{analysis/}) & Statut\\
+\midrule
+Estimateurs, bootstrap, bandes, dominance, McNemar & \texttt{passk.py} & bibliothèque\\
+Verdicts H1, H2, H2', tableaux, figures pass@k & \texttt{confirmatoire\_partie2.py} & confirmatoire\\
+Gain par difficulté (tirages séparés) & \texttt{exploratoire\_partie2.py} & exploratoire\\
+Paragraphes utiles, trouver contre lire & \texttt{recherche\_partie2.py} & exploratoire\\
+Sensibilité à la notation (réparée, souple, F1) & \texttt{sensibilite\_format\_partie2.py} & exploratoire\\
+Effet exclu, redistribution, entonnoir & \texttt{complements\_partie2.py} & exploratoire\\
+Typologie des échecs & \texttt{echecs\_partie2.py} & exploratoire\\
+Questions gagnées et perdues & \texttt{mecanisme\_partie2.py} & exploratoire\\
+Caractéristiques des questions et gain & \texttt{predicteurs\_partie2.py} & exploratoire\\
+Réplication sur le vivier (16 essais) & \texttt{replication\_partie2.py} & exploratoire\\
+Test miroir & \texttt{miroir\_partie2.py} & amendement\\
+À coût égal & \texttt{cout\_partie2.py} & exploratoire\\
+Budget de 8 recherches (T = 8) & \texttt{budget\_partie2.py} & exploratoire\\
+Essais équivalents, puissance & \texttt{equivalents\_partie2.py} & exploratoire\\
+Type de fiabilisation (modèles de transformation) & \texttt{modeles\_fiabilisation\_partie2.py} & exploratoire\\
+Diversité, vote majoritaire, chaînage & \texttt{diversite\_partie2.py} & exploratoire\\
+Au-delà de 32 essais & \texttt{extrapolation\_partie2.py} & exploratoire\\
+Validation par simulation & \texttt{simulation\_partie2.py} & méthode\\
+Figure de synthèse & \texttt{synthese\_partie2.py} & figure\\
+Exemples de trajectoires & \texttt{exemples\_partie2.py} & annexe\\
+\bottomrule
+\end{tabular}
+\end{center}
+Les tests (\texttt{python -m pytest tests/}) couvrent les estimateurs, la règle de décision, le piège de la sélection sur les mêmes tirages, le contrôle miroir et les modèles de difficulté sur données simulées.

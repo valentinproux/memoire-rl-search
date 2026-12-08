@@ -1,0 +1,730 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifXeTeX\usepackage{fontspec}\else\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\fi
+\usepackage[french]{babel}
+\ifXeTeX\usepackage{microtype}\else\usepackage{lmodern,microtype}\fi
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs,array,graphicx,xcolor,amsmath,amssymb}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}\onehalfspacing
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\aremplir}[1]{\textbf{\textcolor{red}{[À remplir : #1]}}}
+% Résultats : écrits par analysis/confirmatoire_partie2.py dans ../genere/ (absents tant que les runs ne sont pas faits).
+\newcommand{\genere}{../genere}
+
+\title{Partie 2 -- Le renforcement élargit-il ce qu'un agent de recherche sait faire ?\\[4pt]
+\large Méthode (plan gelé v1.0) et résultats de la session pilote}
+\author{Valentin Proux}
+\date{Brouillon du 13 novembre 2026 -- sessions 1 et 2 analysées}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Ce chapitre décrit la seconde partie du mémoire. À modèle de départ identique, on compare chaque agent de recherche Search-R1 entraîné par renforcement à \emph{son propre} modèle de départ, sur plusieurs tirages par question, pour savoir si l'entraînement élargit l'ensemble des questions résolues (pass@k à grand k) ou augmente seulement la réussite au premier essai. Le plan d'analyse a été gelé et commité avant le premier run principal. Sur 500 questions de pont, les deux agents Search-R1 issus de Qwen2.5-3B-Instruct sont plus fiables au premier essai que leur modèle de départ (+6,5 et +3,8 points), mais l'écart se referme à 32 essais et la frontière ne bouge pas : verdict « fiabilisation seule » pour les deux paires principales. Sur les questions de comparaison, aucun gain. Des analyses exploratoires montrent que l'agent gagne là où son modèle de départ hésite et perd là où il est sûr, surtout par des sorties sans réponse.
+\end{abstract}
+
+\section{Question et lien avec la partie 1}
+
+La partie 1 a montré qu'à corpus et questions identiques, les agents Search-R1 battent les harnais fixes au premier essai, et que l'avantage se joue à l'usage de l'information trouvée. Sa limite principale tenait au modèle de départ : les agents venaient de Qwen2.5-3B (base), les harnais de Qwen2.5-3B-Instruct. Les auteurs de Search-R1 publient aussi des agents entraînés à partir de la version Instruct, ce qui permet une comparaison exacte : un agent face au modèle dont il est issu, même prompt, mêmes questions, même moteur.
+
+La question devient alors celle du débat ouvert sans outil par \citet{yue2025does} : le renforcement rend-il possible ce qui ne l'était pas, ou rend-il seulement plus fiable ce qui l'était déjà ? Pour les agents, une seule étude annonce un élargissement \citep{zhai2026does}, sur des agents entraînés par ses auteurs et sans test apparié ; \citet{zhu2026what} montrent que l'avantage dépend du nombre de tours permis ; et \citet{yang2026crossovers} montrent que la plupart des croisements de courbes publiés sans outil ne résistent pas à une inférence appariée. L'enjeu pratique est direct : si le renforcement ne fait que fiabiliser, un ajustement supervisé sur les bonnes traces en obtient l'essentiel pour bien moins cher.
+
+\paragraph{Fil directeur.} Le chapitre répond en trois temps, chacun ouvert par une question. \emph{Le renforcement élargit-il la frontière ?} Le test prévu par le plan gelé répond « non, il fiabilise » (section~\ref{sec:tests-p2}) ; mesurer l'agent en essais de son modèle de départ montre qu'une fiabilisation pure suffit à prédire sa frontière (section~\ref{sec:equivalents-p2}) ; et les « élargissements » observés sur des questions choisies sont l'envers d'une redistribution (section~\ref{sec:frontiere-p2}). \emph{Si le renforcement fiabilise, un fine-tuning supervisé suffit-il ?} Oui, et il fait même mieux au premier essai (H4, section~\ref{sec:h4-p2}). \emph{La conclusion tient-elle hors des données d'entraînement ?} Sur 2WikiMultiHopQA, la règle déclare un élargissement que la fiabilisation pure explique et que la notation fait disparaître (section~\ref{sec:2wiki-p2}) ; les modèles SFT y gardent leur gain (section~\ref{sec:sft2wiki-p2}). \emph{Et à 7 milliards de paramètres ?} L'agent n'y bat même plus son modèle de départ (section~\ref{sec:7b-p2}). Viennent ensuite le mécanisme (l'agent apprend surtout à chercher, section~\ref{sec:apprend-p2}) et les contrôles de solidité (section~\ref{sec:solidite-p2}). Les analyses qui éclairent un détail sans répondre à la question sont regroupées en annexe~\ref{ann:complements-p2}, et toutes les valeurs détaillées en annexe~\ref{ann:details-p2}.
+
+\section{État de l'art : un débat qui a changé de question}
+
+\paragraph{Sans outil, le débat ne porte plus sur « si » le renforcement élargit, mais sur « quand ».} \citet{yue2025does} ont lancé la question en mesurant pass@k sur des modèles de raisonnement mathématique : le modèle entraîné gagne au premier essai, mais son modèle de départ le rattrape puis le dépasse quand $k$ grandit. Un résultat théorique récent fait de ce croisement un prix inévitable de chaque gain au premier essai \citep{liu2026nofreelunch}, et un autre travail s'attache à diagnostiquer ces inversions \citep{zhou2026shrinks}. La position inverse existe, mais toujours sous condition : un entraînement prolongé avec réinitialisations \citep{liu2025prorl}, une mesure qui vérifie le raisonnement et pas seulement la réponse \citep{wen2025implicitly}, ou des compétences élémentaires déjà présentes que le renforcement apprend à composer \citep{cheng2025atomic}. Une revue du débat conclut que le renforcement rétrécit d'abord, puis peut élargir avec plus d'entraînement \citep{yao2025debate}. Les positions sont donc compatibles ; ce qui les sépare, c'est le type de tâche, la durée d'entraînement et la définition de la réussite. Un travail récent localise ce que le renforcement change : sur des problèmes de mathématiques (Qwen3-4B, AIME), emprunter au modèle entraîné son choix de jeton aux seuls endroits où il diffère du modèle de départ, soit environ 4~\% des positions, récupère 90~\% du gain au premier essai, et le départ égale le modèle entraîné à 256 essais (61,6 contre 61,4~\%) \citep{zhang2026whatrl} : quelques décisions, pas une capacité nouvelle.
+
+\paragraph{Une bonne part des croisements publiés ne résiste pas à une inférence correcte.} Une courbe pass@k se compare souvent à l'œil, question par question rarement. \citet{yang2026crossovers} reprend neuf points de contrôle publics avec une inférence appariée (bootstrap à multiplicateurs par question, bandes simultanées, test de dominance) : un seul croisement passe le test, et seulement avant correction pour comparaisons multiples. Il montre aussi qu'une limite de jetons appliquée inégalement peut créer ou effacer un croisement, et qu'ajouter des questions rapporte plus de puissance qu'ajouter des tirages. Notre dispositif reprend ces trois leçons : la même inférence, la même limite pour les deux modèles d'une paire, et 500 questions plutôt que plus de tirages.
+
+\paragraph{Sur les agents, la question reste presque ouverte.} Deux études seulement mesurent la frontière d'un agent entraîné par renforcement. \citet{zhai2026does}, dans un environnement HotpotQA fermé proche du nôtre, trouvent qu'un agent Qwen2.5-7B entraîné par leurs soins sur 200 questions résout un peu plus de questions de pont que son modèle de départ (81 contre 77 sur 100), sans test formel de cet écart dans le texte principal (une annexe de bootstrap existe, que nous n'avons pas pu lire), et alors qu'il fait moins bien au premier essai ; ils attribuent le gain à l'usage de l'information trouvée. \citet{zhu2026what} montrent, sur du code, des appels de fonctions et des jeux, que l'avantage d'un agent dépend du nombre de tours permis et peut s'inverser quand ce nombre est petit. Les deux portent sur des agents entraînés par leurs auteurs ; aucune n'étudie des points de contrôle publics, aucune ne recourt à une inférence appariée. Deux résultats voisins invitent à la prudence : en environnement peu familier, le renforcement d'agents fait monter pass@1 et chuter pass@k \citep{chen2026explore}, et les gains au premier essai d'un harnais optimisé peuvent aussi s'inverser à grand nombre d'essais \citep{kim2026elicitation}.
+
+\paragraph{Ce que la littérature prédisait pour Search-R1.} Presque toutes les études qui observent un élargissement proposent une \emph{modification} du renforcement standard ; Search-R1 \citep{jin2025search} est précisément un renforcement standard (récompense de résultat, pénalité de divergence vers le modèle de référence). La littérature prédisait donc un élargissement faible ou nul sur l'échantillon complet, avec une exception possible sur les questions de pont, de nature compositionnelle. C'est la prédiction que nous avons écrite avant les runs (plan d'analyse, v1.0). Enfin, un élargissement ne se voit que sur les questions que le modèle de départ ne résout jamais : c'est l'idée d'un banc d'essai fait de problèmes hors de sa portée \citep{mayilvahanan2025mathbeyond}, que notre sous-ensemble difficile transpose aux agents.
+
+\section{Dispositif}
+
+\subsection{Paires de modèles}
+
+Le tableau~\ref{tab:paires} liste les paires ; l'étude principale porte sur les deux paires Instruct ; parmi les paires issues du modèle de base, seule la paire PPO a été évaluée, au pilote seulement, faute de budget.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{llll}\toprule
+Paire & Modèle de départ & Agent (Search-R1, v0.3) & Rôle\\\midrule
+Instruct, PPO & Qwen2.5-3B-Instruct & \texttt{qwen2.5-3b-it-em-ppo} & principale\\
+Instruct, GRPO & Qwen2.5-3B-Instruct & \texttt{qwen2.5-3b-it-em-grpo} & principale\\
+Base, PPO & Qwen2.5-3B & \texttt{qwen2.5-3b-em-ppo} & secondaire\\
+Base, GRPO & Qwen2.5-3B & \texttt{qwen2.5-3b-em-grpo} & secondaire\\\bottomrule
+\end{tabular}
+\caption{Paires comparées. Aucun modèle n'est entraîné par nous. Les paires Instruct sont principales : le modèle de base suit mal le format de Search-R1, et ses échecs de format gonfleraient l'écart.}
+\label{tab:paires}\end{table}
+
+\subsection{Environnement fermé}
+
+Les questions viennent de HotpotQA \citep{yang2018hotpotqa}, cadre « distracteurs », partie validation : chaque question arrive avec 10 paragraphes, dont 2 utiles. Le moteur de recherche est un BM25 Okapi construit \emph{pour chaque question} sur ses 10 paragraphes ($k_1 = 1{,}5$, $b = 0{,}75$, 3 paragraphes par recherche), comme chez \citet{zhai2026does}. La réponse est donc toujours atteignable ; un échec tient à la recherche ou à la lecture, jamais à un corpus incomplet. Avec la question telle quelle comme requête, BM25 ramène les deux paragraphes utiles dans 45~\% des cas seulement (ponts) : une seconde recherche bien choisie est nécessaire plus d'une fois sur deux. Les réponses « oui / non » sont exclues, car un modèle les trouve au hasard en 32 essais. La figure~\ref{fig:boucle-p2} montre le déroulement d'une trajectoire.
+
+\begin{figure}[h]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\small,
+  boite/.style={draw, rounded corners=3pt, align=center, minimum height=1.1cm, inner sep=5pt},
+  fl/.style={-{Stealth[length=2.5mm]}, thick}]
+\node[boite, fill=gray!10, text width=2.6cm] (q) at (0,0) {prompt de Search-R1\\+ question};
+\node[boite, fill=blue!8, text width=4.4cm] (m) at (5.0,0) {modèle : \texttt{<think>}~…\\génère jusqu'à \texttt{</search>}\\ou \texttt{</answer>}};
+\node[boite, fill=orange!12, text width=4.4cm] (r) at (5.0,-3.4) {BM25 fermé sur les 10 paragraphes\\de \emph{cette} question (2 utiles,\\8 distracteurs) $\to$ 3 meilleurs};
+\node[boite, fill=gray!5, text width=3.6cm] (i) at (0,-3.4) {\texttt{<information>}\\Doc 1, Doc 2, Doc 3\\ajoutés au contexte};
+\node[boite, fill=green!10, text width=3.2cm] (a) at (10.6,0) {réponse extraite\\$\to$ EM avec les\\réponses de référence};
+\node[boite, draw=red!60, fill=red!5, text width=3.2cm] (x) at (10.6,-3.4) {aucune réponse\\(budget, format,\\troncature) $\to$ faux};
+\draw[fl] (q) -- (m);
+\draw[fl] (m) -- node[left, font=\footnotesize, align=right] {\texttt{<search>} requête\\(au plus $T$ fois)} (r);
+\draw[fl] (r) -- (i);
+\draw[fl] (i.north) -- node[left, font=\footnotesize, align=right, pos=0.5] {tour\\suivant} (q.south);
+\draw[fl] (m) -- node[above, font=\footnotesize] {\texttt{<answer>}} (a);
+\draw[fl] (m.east) ++(0,-0.35) -- node[below left, font=\footnotesize] {sinon} (x.north west);
+\end{tikzpicture}}
+\caption{Une trajectoire. Le modèle alterne raisonnement et recherches ; les passages ramenés s'ajoutent au contexte, que le modèle reprend au tour suivant ; chaque recherche interroge un BM25 construit sur les seuls 10 paragraphes de la question et renvoie les 3 meilleurs. Après $T$ recherches, une dernière génération sans recherche est permise : une nouvelle demande de recherche compte comme « budget épuisé ». À $T = 0$, toute tentative de recherche compte sans réponse.}\label{fig:boucle-p2}
+\end{figure}
+
+
+\subsection{Mesure}
+
+La figure~\ref{fig:chaine} résume la chaîne de mesure. Pour chaque question, chaque modèle produit $n = 32$ trajectoires indépendantes (température 0,7, au plus $T$ recherches, 1~024 jetons par tour). La génération s'arrête à \texttt{</search>} ou \texttt{</answer>}, comme dans le code de Search-R1. Une trajectoire est juste si sa réponse correspond exactement à l'une des réponses de référence (normalisation de Search-R1).
+
+\begin{figure}[h]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\small, boite/.style={draw, rounded corners=3pt, align=center, minimum height=1cm, inner sep=4pt}, fl/.style={-{Stealth[length=2.5mm]}, thick}]
+\node[boite, fill=gray!10] (q) {500 questions\\de ponts};
+\node[boite, fill=gray!10, above right=0.2cm and 1cm of q] (b) {modèle de départ\\32 tirages};
+\node[boite, fill=blue!8, below right=0.2cm and 1cm of q] (a) {agent RL\\32 tirages};
+\node[boite, right=1cm of b] (cb) {$c_i^{\text{dép}}$ justes\\sur 32};
+\node[boite, right=1cm of a] (ca) {$c_i^{\text{RL}}$ justes\\sur 32};
+\node[boite, fill=yellow!10, below right=0.2cm and 1cm of cb] (d) {$d_i(k) = \text{pass@}k_i^{\text{RL}} - \text{pass@}k_i^{\text{dép}}$\\$D(k) = \frac{1}{N}\sum_i d_i(k)$};
+\node[boite, right=0.8cm of d] (v) {bandes\\simultanées\\$\Rightarrow$ verdict};
+\draw[fl] (q) -- (b); \draw[fl] (q) -- (a); \draw[fl] (b) -- (cb); \draw[fl] (a) -- (ca);
+\draw[fl] (cb) -- (d); \draw[fl] (ca) -- (d); \draw[fl] (d) -- (v);
+\end{tikzpicture}}
+\caption{Chaîne de mesure. Les deux modèles voient les mêmes questions : la différence est calculée question par question, ce qui retire la variabilité entre questions.}
+\label{fig:chaine}\end{figure}
+
+\subsection{Plan d'expérience}
+
+La figure~\ref{fig:plan} et le tableau~\ref{tab:sessions} résument l'ensemble des échantillons et des sessions. Trois ensembles de questions de pont sont disjoints : le pilote (50 questions, graine 7), l'échantillon principal (500, graine 42) et le vivier (1~000, graine 43), qui sert aux présélections et, après la session~8, à une réplication. Toutes les présélections utilisent une graine de génération (1) différente de celle des évaluations (0) : les tirages d'évaluation sont toujours nouveaux.
+
+\begin{figure}[h]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\small,
+  boite/.style={draw, rounded corners=3pt, align=center, minimum height=1cm, inner sep=4pt},
+  ses/.style={draw, rounded corners=8pt, align=center, fill=blue!6, inner sep=4pt},
+  fl/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[boite, fill=gray!10, text width=2.4cm] (h) at (0,0) {HotpotQA\\validation,\\distracteurs ;\\oui/non exclues};
+\node[boite, text width=3.0cm] (p) at (3.9,2.6) {échantillon principal\\500 ponts, 500 comp.\\(graine 42)};
+\node[boite, text width=2.0cm, fill=gray!5] (pi) at (3.9,0.5) {pilote\\50 ponts};
+\node[boite, text width=3.0cm] (v) at (3.9,-1.6) {vivier, 1~000 ponts\\(graine 43) ;\\réplication : S3 + S8,\\3 modèles $\times$ 16 tirages};
+\draw[fl] (h) -- (p); \draw[fl] (h) -- (v); \draw[fl] (h) -- (pi);
+\node[ses, text width=3.3cm] (s12) at (8.0,3.4) {S1, S2 : $T = 4$, 3 modèles,\\32 tirages (H1, H2, H2')};
+\node[ses, text width=3.3cm] (s3a) at (8.0,2.0) {S3 : $T = 0$ (H2')};
+\node[ses, text width=3.0cm] (s56) at (12.0,3.4) {S5, S6 : lecture\\croisée (H3), sur\\les trajectoires de S1};
+\draw[fl] (p) -- (s12); \draw[fl] (p) -- (s3a); \draw[fl] (s12) -- (s56);
+\node[ses, text width=3.3cm] (s3b) at (8.0,-0.6) {S3 : départ, 16 tirages\\(présélection)};
+\node[ses, text width=3.3cm] (s8) at (8.0,-2.8) {S8 : agents, 16 tirages\\(présélection miroir)};
+\draw[fl] (v) -- (s3b); \draw[fl] (v) -- (s8);
+\node[boite, text width=2.3cm, fill=orange!12] (sd) at (11.6,-0.6) {$S_D$ : 344\\ratées par\\le départ};
+\node[boite, text width=2.3cm, fill=violet!10] (sa) at (11.6,-2.8) {$S_A$ : 307 et 309\\ratées par\\l'agent};
+\draw[fl] (s3b) -- (sd); \draw[fl] (s8) -- (sa);
+\node[ses, text width=2.4cm] (s4) at (14.8,-0.6) {S4 : 32 tirages\\nouveaux,\\3 modèles};
+\node[ses, text width=2.4cm] (s9) at (14.8,-2.8) {S9 : 32 tirages\\nouveaux, paire};
+\draw[fl] (sd) -- (s4); \draw[fl] (sa) -- (s9);
+\draw[thick, gray] (16.3,0.0) -- (16.5,0.0) -- (16.5,-3.4) -- (16.3,-3.4);
+\node[align=center, anchor=west] at (16.6,-1.7) {test\\miroir\\$\Delta(k)$};
+\end{tikzpicture}}
+\caption{Plan d'expérience. En bleu, les sessions Kaggle (S1 à S9 ; ne sont pas représentées S7, sensibilité à $T = 8$ pour la paire PPO, ni S10 à S21 : fine-tuning supervisé, réplication sur 2WikiMultiHopQA et paire 7B, sections~\ref{sec:h4-p2} à~\ref{sec:7b-p2}). Le sous-ensemble difficile $S_D$ et son miroir $S_A$ sont choisis sur des tirages de présélection, puis évalués sur des tirages nouveaux.}\label{fig:plan}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{6.6cm}rr}\toprule
+Session & Contenu & Trajectoires & Durée (h)\\\midrule
+S1 & ponts, $T = 4$, 500 q., départ et deux agents & 48~000 & 8,2\\
+S2 & comparaisons, $T = 4$, 500 q. & 48~000 & 9,4\\
+S3 & $T = 0$ (ponts et comparaisons) ; présélection du départ sur le vivier & 112~000 & 3,5\\
+S4 & sous-ensemble difficile $S_D$ (344 q.), trois modèles & 33~024 & 6,6\\
+S5 & lecture croisée (H3) & 22~986 lectures & 3,1\\
+S6 & lecture croisée, réponse forcée & complétions de S5 & 1,2\\
+S7 & ponts, $T = 8$, départ et agent PPO & 32~000 & 4,5\\
+S8 & présélection des agents sur le vivier & 32~000 & 6,7\\
+S9 & sous-ensembles miroirs $S_A$ (307 et 309 q.) & 39~424 & 6,4\\
+S10 & H4 : entraînement de deux adaptateurs LoRA & -- & 2,8\\
+S11 & H4 : évaluation des deux modèles entraînés (ponts, 500 q.) & 32~000 & 8,6\\
+S12 & 2WikiMultiHopQA, 500 q., agents PPO et GRPO & 32~000 & 9,5\\
+S13 & 2WikiMultiHopQA, modèle de départ, deux graines de génération & 32~000 & 3,0\\
+S14, S15 & 7B, ponts, $T = 4$, 500 q., agent GRPO & 16~000 & 2,1\\
+S16--S19 & 7B, modèle de départ, deux graines de génération & 32~000 & 5,5\\
+S20 & 7B, reprise des actions invalides de l'agent & 2~735 reprises & 0,6\\
+S21 & H4 hors distribution : modèles SFT sur 2WikiMultiHopQA & 32~000 & 6,8\\\midrule
+Total & & 523~183 + lectures & 88,5\\\bottomrule
+\end{tabular}
+\caption{Sessions de calcul (Kaggle, 2 GPU T4 par session). Durée : file de calcul la plus longue des deux GPU, hors installation. Toutes les sessions sont complètes (aucun run en échec, aucune question incomplète).}\label{tab:sessions}
+\end{table}
+
+\section{Statistique}\label{sec:stat-p2}
+
+\paragraph{pass@k.} Pour une question où $c$ tirages sur $n$ sont justes, la probabilité qu'au moins un de $k$ tirages pris sans remise soit juste est estimée sans biais par \citep{chen2021evaluating}
+\begin{equation}
+\widehat{\text{pass@}k} = 1 - \binom{n-c}{k}\Big/\binom{n}{k}, \qquad 1 \le k \le n.
+\end{equation}
+À $k = 1$, c'est la réussite moyenne au premier essai ; à $k = n$, c'est 1 si la question est résolue au moins une fois, 0 sinon (la « frontière »).
+
+\paragraph{Courbe appariée et incertitude.} On note $d_i(k)$ l'écart entre l'agent et son modèle de départ sur la question $i$, et $D(k)$ sa moyenne, pour $k \in \{1, 2, 4, 8, 16, 32\}$. L'incertitude est estimée par un bootstrap à multiplicateurs gaussiens par question \citep{chernozhukov2013gaussian}, méthode reprise par \citet{yang2026crossovers} : on tire $\xi_i \sim \mathcal{N}(0,1)$ et l'on calcule $D^*(k) - D(k) = \frac{1}{N}\sum_i \xi_i \,(d_i(k) - D(k))$, 2~000 fois. La bande simultanée à 95~\% est $D(k) \pm q\,\hat\sigma(k)$, où $q$ est le quantile à 95~\% de $\max_k |D^*(k) - D(k)|/\hat\sigma(k)$ : elle couvre la courbe entière à la fois, et non chaque point séparément.
+
+\paragraph{Règles de décision (H2, fixées avant les runs).}
+\begin{itemize}
+\item \textbf{Élargissement :} $D(k) > 0$ pour tout $k$ (test d'intersection-union, chaque $t(k)$ au-dessus du quantile unilatéral à 95~\%, valide sans correction \citep{berger1982multiparameter}) \emph{et} borne basse de la bande simultanée à $k = 32$ positive.
+\item \textbf{Rétrécissement :} bande simultanée entièrement sous 0 en au moins un $k$.
+\item \textbf{Fiabilisation seule :} gain au premier essai (H1), sans élargissement ni rétrécissement.
+\end{itemize}
+Les deux tests principaux (paires Instruct, ponts, $T = 4$) sont corrigés par la méthode de Holm \citep{holm1979simple}. La frontière est aussi comparée directement : questions gagnées ou perdues à $k = n$, test exact de McNemar \citep{mcnemar1947note}.
+
+\paragraph{Ce que mesure $D(k)$ : trois signatures.} Notons $p_{A,i}$ et $p_{B,i}$ les probabilités de réussite de l'agent et du modèle de départ sur la question $i$. Par indépendance des essais,
+\begin{equation}
+\text{pass}_M(k) = \mathbb{E}_i\big[1 - (1 - p_{M,i})^k\big], \qquad D(k) = \mathbb{E}_i\big[(1 - p_{B,i})^k - (1 - p_{A,i})^k\big] \xrightarrow[k \to \infty]{} \Pr(p_A > 0) - \Pr(p_B > 0).
+\end{equation}
+La limite ne dépend que de la part des questions hors de portée de chaque modèle : c'est elle que vise la question « élargir ou fiabiliser ». Trois scénarios types la distinguent (figure~\ref{fig:scenarios}). Une \emph{fiabilisation pure} rend chaque question plus probable sans en ouvrir de nouvelle ; si elle prend la forme $1 - p_A = (1 - p_B)^g$ avec un même $g > 1$, alors
+\begin{equation}
+\text{pass}_A(k) = \text{pass}_B(g\,k) \quad \text{pour tout } k :
+\end{equation}
+l'agent vaut exactement le modèle de départ autorisé à $g$ fois plus d'essais. $D(k)$ est alors positif à tout $k$ fini et ne tend vers 0 que lentement : à 32 essais, une fiabilisation peut encore laisser un écart, ce que la simulation confirme. Un \emph{élargissement} rend résolubles des questions qui ne l'étaient pas : la limite est positive. Une \emph{redistribution} gagne des questions et en perd d'autres : la limite peut être nulle alors que les questions changent. D'où une mesure complémentaire, le nombre d'essais équivalents : pour chaque $k$, $k'(k)$ est le nombre d'essais du modèle de départ qui donne la même réussite que $k$ essais de l'agent, $\text{pass}_B(k') = \text{pass}_A(k)$, et $m(k) = k'/k$. Une fiabilisation pure donne $m(k) = g$ constant ; un élargissement, un $m(k)$ qui croît sans borne ; une perte de questions, un $m(k)$ qui décroît (section~\ref{sec:equivalents-p2}).
+\paragraph{Fondement formel des essais équivalents.} Les énoncés précédents se démontrent en quelques lignes. On note $p$ la probabilité de réussite d'un modèle sur une question tirée au hasard dans l'échantillon (une variable aléatoire à valeurs dans $[0, 1]$), et l'on prolonge pass@$k$ aux $k$ réels positifs par
+\begin{equation}
+\varphi_M(x) = \mathbb{E}\big[1 - (1 - p_M)^x\big], \qquad x \geq 0 .
+\end{equation}
+Si $\Pr(0 < p_B < 1) > 0$, $\varphi_B$ est continue et strictement croissante de $0$ à $\varphi_B(\infty) = \Pr(p_B > 0)$ ; le nombre d'essais équivalents $k'(k) = \varphi_B^{-1}(\varphi_A(k))$ est donc bien défini tant que $\varphi_A(k) < \Pr(p_B > 0)$, et $m(k) = k'(k)/k$.
+
+\emph{Proposition 1 (fiabilisation pure).} Si $1 - p_A = (1 - p_B)^g$ question par question, avec $g > 0$ fixé, alors $\varphi_A(x) = \varphi_B(g x)$ pour tout $x$, donc $m(k) = g$ pour tout $k$, et $g = k'(1)$. \emph{Démonstration.} $(1 - p_A)^x = (1 - p_B)^{g x}$ pour chaque question ; on prend l'espérance. $\square$ Il en découle la prédiction utilisée à la section~\ref{sec:equivalents-p2} : $g$ se lit au premier essai, $\text{pass}_B(g) = \text{pass}_A(1)$, et $\text{pass}_A(32) = \varphi_B(32 g)$, que les 64 essais du départ permettent d'estimer sans modèle tant que $32 g \leq 64$ (au-delà, $\varphi_B(64)$ n'en donne qu'une borne basse, d'où les bornes rapportées). Avec un nombre fini d'essais, $\varphi_B$ n'est connue qu'aux entiers ; on l'interpole linéairement en $\log x$, une approximation sans effet visible ici (les courbes sont lisses en $\log k$).
+
+\emph{Proposition 2 (unicité).} Soit $f$ une transformation $p_A = f(p_B)$ appliquée à toutes les questions. Si $m(k) = g$ pour tout $k$ \emph{quelle que soit} la loi de difficulté du départ, alors $1 - f(p) = (1 - p)^g$ pour tout $p$. \emph{Démonstration.} Pour la loi qui place toute la masse en un point $p$, l'égalité $\varphi_A(1) = \varphi_B(g)$ s'écrit $1 - f(p) = (1 - p)^g$. $\square$ La forme des cotes, $\frac{p_A}{1 - p_A} = \lambda \frac{p_B}{1 - p_B}$, qui s'ajuste un peu mieux à nos données (section~\ref{sec:equivalents-p2}), ne donne donc pas un $m(k)$ exactement constant. Calculé sur les lois de difficulté ajustées au départ (annexe, tableau~\ref{tab:ann-fiabilisation}) avec les facteurs $\lambda$ estimés, $m(k)$ y croît lentement de $k = 1$ à $k = 32$ et s'approche de $\lambda$ : de 1,44 à 1,63 pour l'agent PPO ($\lambda = 1{,}65$), de 1,25 à 1,35 pour GRPO, de 1,77 à 2,14 pour PPO à $T = 8$ ; sur 2WikiMultiHopQA, de 2,16 à 2,59 (PPO) et de 1,83 à 2,11 (GRPO). Cette hausse de 13 à 21~\% est bien plus petite que l'incertitude sur $m(32)$ (intervalles larges d'environ 1). Surtout, elle se produit sans aucun élargissement, puisque la forme des cotes laisse hors de portée les questions que le départ ne résout jamais : une légère croissance de $m(k)$ ne suffit donc pas à conclure à un élargissement.
+
+\emph{Proposition 3 (réciproque, au niveau de l'échantillon seulement).} Si $\varphi_A(k) = \varphi_B(g k)$ pour tous les entiers $k \geq 1$, alors $1 - p_A$ et $(1 - p_B)^g$ ont la même loi. \emph{Démonstration.} $\mathbb{E}[(1 - p_A)^k] = \mathbb{E}[((1 - p_B)^g)^k]$ pour tout $k \geq 0$ : les deux variables, à valeurs dans $[0, 1]$, ont les mêmes moments, et une loi sur un intervalle borné est déterminée par ses moments (problème des moments de Hausdorff). $\square$ La réciproque ne vaut que pour la \emph{loi} : elle n'implique pas $1 - p_{A,i} = (1 - p_{B,i})^g$ question par question. Un agent qui gagne certaines questions et en perd d'autres peut avoir exactement la courbe d'une fiabilisation pure. Les courbes pass@$k$ de chaque modèle, même parfaites, ne peuvent donc pas exclure une redistribution ; seules des mesures appariées par question le peuvent (frontière, transitions, test miroir, dispersion par question, sections~\ref{sec:frontiere-p2} et~\ref{sec:solidite-p2}).
+
+\emph{Proposition 4 (élargissement et perte).} Si $\Pr(p_A > 0) > \Pr(p_B > 0)$ (élargissement net), il existe $k_0$ tel que, pour $k \geq k_0$, $\varphi_A(k) > \Pr(p_B > 0)$ : aucun nombre d'essais du départ n'égale alors l'agent, $m(k) = +\infty$. Si $\Pr(p_A > 0) < \Pr(p_B > 0)$ (perte nette), $k'(k)$ reste borné et $m(k) \to 0$. \emph{Démonstration.} $\varphi_A(k)$ croît vers $\Pr(p_A > 0)$ quand $k \to \infty$ (convergence monotone), et $\varphi_B$ ne dépasse jamais $\Pr(p_B > 0)$, d'où le premier cas. Dans le second, $\varphi_A(k) \leq \Pr(p_A > 0) = \varphi_B(K)$ pour un $K$ fini, donc $k'(k) \leq K$ et $m(k) \leq K/k \to 0$. $\square$ Ces deux limites justifient la lecture de $m(k)$ : constant pour une fiabilisation pure, croissant vers l'infini pour un élargissement, décroissant vers 0 pour une perte. À 32 essais et avec 64 essais du départ, seule la tendance de $m(k)$ est observable, pas sa limite.
+
+\begin{figure}[h]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\small, x=0.42cm, y=1.7cm]
+\newcommand{\barresScen}[2]{%
+\foreach \i/\b/\a in {#2} {
+ \fill[gray!45] (#1+2*\i-1.9, 0) rectangle ++(0.8,\b);
+ \fill[blue!60] (#1+2*\i-1.0, 0) rectangle ++(0.8,\a);
+}
+\draw (#1,0) -- (#1+12.2,0);
+\foreach \i in {1,...,6} {\node[font=\scriptsize, gray] at (#1+2*\i-1.1,-0.12) {$q_{\i}$};}}
+\barresScen{0}{1/0.6/0.84, 2/0.3/0.51, 3/0.1/0.19, 4/0/0, 5/0/0, 6/0.8/0.96}
+\barresScen{15}{1/0.6/0.84, 2/0.3/0.51, 3/0.1/0.19, 4/0/0.25, 5/0/0.15, 6/0.8/0.96}
+\barresScen{30}{1/0.6/0.85, 2/0.3/0.5, 3/0.1/0, 4/0/0.2, 5/0/0, 6/0.8/0.95}
+\node[font=\bfseries] at (6.1,1.25) {Fiabiliser};
+\node[font=\bfseries] at (21.1,1.25) {Élargir};
+\node[font=\bfseries] at (36.1,1.25) {Redistribuer};
+\node[align=center, text width=5.2cm, anchor=north] at (6.1,-0.3) {$1-p_A = (1-p_B)^g$ ; mêmes questions hors de portée\\[2pt] $D(k) \to 0$, \;$m(k) = g$ constant};
+\node[align=center, text width=5.2cm, anchor=north] at (21.1,-0.3) {des questions hors de portée deviennent résolubles\\[2pt] $D(\infty) > 0$, \;$m(k)$ croît};
+\node[align=center, text width=5.2cm, anchor=north] at (36.1,-0.3) {$q_4$ gagnée, $q_3$ perdue : même nombre de questions résolubles\\[2pt] $D(\infty) = 0$, \;$m(k)$ décroît ici};
+\fill[gray!45] (13.2,1.55) rectangle ++(0.6,0.12); \node[anchor=west, font=\scriptsize] at (13.9,1.61) {$p_B$ (départ)};
+\fill[blue!60] (20.2,1.55) rectangle ++(0.6,0.12); \node[anchor=west, font=\scriptsize] at (20.9,1.61) {$p_A$ (agent)};
+\end{tikzpicture}}
+\caption{Trois manières pour l'agent de différer de son modèle de départ, sur six questions illustratives : probabilité de réussite par question avant (gris) et après (bleu) entraînement, et signature sur $D(k)$ et sur le nombre d'essais équivalents $m(k)$. Une redistribution peut aussi laisser $m(k)$ constant (proposition~3) : seules des mesures appariées par question la révèlent.}\label{fig:scenarios}
+\end{figure}
+
+\paragraph{Un piège noté avant les données.} Un agent qui ne fait que fiabiliser peut « gagner » des questions où le modèle de départ a une probabilité de succès faible mais non nulle et les rate par hasard en 32 essais. Un gain à $k = n$ ne prouve donc pas à lui seul un élargissement. D'où un sous-ensemble difficile, construit sur des tirages \emph{indépendants} : le modèle de départ tire 16 générations sur un vivier de 1~000 questions distinct de l'échantillon principal ; les questions sans aucune réussite sont ensuite évaluées avec 32 tirages nouveaux pour les deux modèles. Réutiliser les tirages de présélection donnerait au modèle de départ un pass@k nul par construction, et donc un élargissement fabriqué ; un test unitaire le montre sur simulation.
+
+
+\paragraph{Ce que la règle détecte : validation par simulation.} Après les données, on a vérifié par simulation ce que la règle de décision sait reconnaître (\texttt{analysis/simulation\_partie2.py}). Les probabilités de réussite par question sont tirées de la loi ajustée au modèle de départ sur les ponts (section~\ref{sec:solidite-p2}), et chaque réplication reproduit l'étude : 500 questions, 32 tirages par modèle, même bootstrap, même règle ; 400 réplications par scénario (tableau~\ref{tab:simulation}). Trois enseignements. La règle contrôle les fausses alarmes : avec deux modèles identiques, elle ne conclut jamais à un élargissement, et à un verdict erroné quelconque dans 5~\% des cas. Mais elle peut prendre une fiabilisation pure pour un élargissement : si l'agent rend plus probables des réponses déjà possibles sans en rendre aucune nouvelle, des questions rarement résolues franchissent le seuil de 32 essais, et la règle conclut à l'élargissement dans 30 à 78~\% des cas. À l'inverse, elle détecte mal un vrai élargissement qui ne s'accompagne pas d'un gain au premier essai (6 à 29~\% de détection quand 4 à 8~\% des questions hors de portée deviennent résolubles), parce qu'elle exige un écart positif à \emph{tous} les $k$. Enfin, sous une pure redistribution (même loi, profils différents), le sous-ensemble difficile donne « élargissement » dans 100~\% des réplications, et son miroir « rétrécissement » dans 100~\% : c'est exactement ce que donnent les sessions 4 et 9. Un « élargissement » au sens de la règle, à nombre d'essais fini, n'établit donc pas que des questions hors de portée sont devenues résolubles ; le verdict « fiabilisation seule » de l'échantillon principal, lui, n'est pas un artefact de la règle.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.4cm}rrrr}\toprule
+Monde simulé (ce que fait le renforcement) & élarg. & fiab. & rétréc. & indét.\\\midrule
+rien (modèles identiques) & 0~\% & 3~\% & 2~\% & 95~\%\\
+fiabilisation, $p' = 1 - (1-p)^{1{,}5}$ & 30~\% & 70~\% & 0~\% & 0~\%\\
+fiabilisation, $p' = 1 - (1-p)^{2}$ & 78~\% & 22~\% & 0~\% & 0~\%\\
+élargissement : 2~\% des questions deviennent résolubles & 1~\% & 4~\% & 1~\% & 94~\%\\
+élargissement : 4~\% & 6~\% & 3~\% & 0~\% & 91~\%\\
+élargissement : 6~\% & 16~\% & 1~\% & 0~\% & 83~\%\\
+élargissement : 8~\% & 29~\% & 0~\% & 0~\% & 71~\%\\
+redistribution (échantillon complet) & 0~\% & 4~\% & 2~\% & 93~\%\\
+redistribution, sous-ensemble difficile & 100~\% & 0~\% & 0~\% & 0~\%\\
+redistribution, sous-ensemble miroir & 0~\% & 0~\% & 100~\% & 0~\%\\\bottomrule
+\end{tabular}
+\caption{Validation par simulation (400 réplications par ligne) : fréquence de chaque verdict de la règle H2. Dans les scénarios d'élargissement, les questions devenues résolubles ont une probabilité de réussite de 0,05 ; dans la redistribution, les profils de l'agent et du départ sont corrélés à 0,7, avec la même loi.}\label{tab:simulation}
+\end{table}
+
+\section{Tests prévus par le plan (sessions 1 à 4, du 13 au 15 novembre 2026)}\label{sec:tests-p2}
+
+Les sessions 1 et 2 ont produit 96~000 trajectoires (500 questions par type, 32 tirages, trois modèles), les sessions 3 et 4 environ 145~000 de plus, toutes sans erreur ni question incomplète. Les verdicts appliquent les règles du plan gelé, sans modification (tableau~\ref{tab:verdicts}).
+
+\paragraph{H1 est soutenue sur les ponts : l'agent est plus fiable au premier essai.} Sur les questions de pont, l'agent PPO gagne 6,5 points à $k = 1$ (de 0,250 à 0,315) et l'agent GRPO 3,8 points ; la borne basse de l'intervalle à 95~\% est positive dans les deux cas.
+
+\paragraph{H2 : « fiabilisation seule » pour les deux paires principales.} L'écart $D(k)$ se referme quand $k$ augmente : de $+0{,}065$ à $+0{,}010$ pour PPO, de $+0{,}038$ à $+0{,}008$ pour GRPO à $k = 32$ (figure~\ref{fig:principal}). La bande simultanée contient 0 dès $k = 16$ ; aucun élargissement n'est retenu (p de Holm égal à 1 pour les deux paires), aucun rétrécissement n'est certifié. À la frontière, les deux modèles résolvent presque les mêmes questions au moins une fois en 32 essais : 351 contre 346 pour PPO, 350 contre 346 pour GRPO. L'agent en gagne 42 et en perd 37 (PPO), 35 et 31 (GRPO) ; ces échanges se compensent (McNemar, p = 0,65 et 0,71) et portent, pour plus de la moitié, sur des questions réussies une ou deux fois sur 32 par l'un des deux modèles : une partie de ces échanges est le bruit d'échantillonnage que le plan avait anticipé ; l'analyse exploratoire montre qu'une autre partie ne l'est pas (section~\ref{sec:frontiere-p2}).
+
+\IfFileExists{\genere/tableau_verdicts.tex}{%
+\begin{table}[h]\centering\small\resizebox{\linewidth}{!}{\input{\genere/tableau_verdicts.tex}}
+\caption{Verdicts par paire et condition (règles du plan gelé). $p$ (Holm) : tests principaux seulement.}\label{tab:verdicts}\end{table}
+\begin{table}[h]\centering\small\resizebox{\linewidth}{!}{\input{\genere/tableau_runs.tex}}
+\caption{Description des runs : EM par tirage, part des trajectoires sans réponse, tronquées, recherches et jetons générés par trajectoire.}\label{tab:runs}\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/passk_it-em-ppo_bridge_T4_chat_q42.pdf}\\
+\includegraphics[width=\linewidth]{\genere/passk_it-em-grpo_bridge_T4_chat_q42.pdf}
+\caption{Tests principaux (ponts, $T = 4$, 500 questions) : pass@k des deux modèles (gauche) et écart apparié $D(k)$ avec IC ponctuel et bande simultanée à 95~\% (droite).}\label{fig:principal}
+\end{figure}}{}
+\paragraph{H2' (comparaisons, secondaire) : pas même de fiabilisation.} Sur les questions de comparaison, aucun agent ne gagne au premier essai (GRPO $+0{,}015$, intervalle touchant 0 ; PPO $-0{,}020$), et la frontière ne bouge pas (367 et 374 contre 366). Le gain du renforcement est donc propre aux questions de pont, celles qui obligent à enchaîner les recherches.
+
+\paragraph{H2' sans recherche ($T = 0$, session 3) : rétrécissement net, qui mesure d'abord l'attachement à l'outil.} Sans recherche permise, les règles du plan donnent un « rétrécissement » pour les quatre paires : l'écart est négatif dès $k = 1$ et se creuse avec $k$ ($D(32) = -0{,}126$ pour PPO et $-0{,}140$ pour GRPO sur les ponts, bande simultanée entièrement sous 0 ; $-0{,}252$ et $-0{,}360$ sur les comparaisons). À 32 essais, le modèle de départ résout 100 questions de pont, l'agent PPO 37, l'agent GRPO 30 ; sur les comparaisons, 279 contre 153 et 99. La prédiction écrite (« pas d'élargissement à $T = 0$ ») est vérifiée, et au-delà. La lecture de ce résultat demande pourtant une précaution, que le plan n'avait pas anticipée. Le prompt de Search-R1 invite à chercher, et le plan compte comme sans réponse une trajectoire qui tente une recherche interdite. Or tous les modèles tentent de chercher : le modèle de départ dans les trois quarts de ses trajectoires, l'agent PPO dans 79 à 85~\%, l'agent GRPO dans 95 à 97~\%. Le rétrécissement mesure donc surtout que l'agent ne sait plus répondre sans son outil, et seulement ensuite ce qu'il sait sans lui. Sur les trajectoires qui répondent, sélectionnées différemment d'un modèle à l'autre et donc sans valeur de test, l'agent PPO répond juste moins souvent que le modèle de départ sur les ponts (EM 0,036 contre 0,114), l'agent GRPO un peu moins (0,071) ; sur les comparaisons, GRPO fait jeu égal (0,403 contre 0,374) et PPO moins bien (0,251). Une variante « réponse forcée » sans recherche, comme pour H3, séparerait les deux effets ; elle n'a pas été faite.
+
+\paragraph{Présélection du sous-ensemble difficile (session 3).} Sur le vivier de 1~000 questions de pont disjoint de l'évaluation, le modèle de départ, avec 16 tirages, ne résout jamais 344 questions (34~\%), deux fois plus que les 150 à 200 attendus d'après le pilote, qui comptait les échecs sur 32 tirages. Ces 344 questions forment le sous-ensemble difficile de la session~4 (32 tirages nouveaux, graine de génération 0).
+
+\paragraph{H2 sur le sous-ensemble difficile (session 4, secondaire) : « élargissement » selon la règle du plan.} Sur ces 344 questions, avec des tirages nouveaux, le modèle de départ en résout quand même 78 au moins une fois en 32 essais (23~\%) : la présélection à 16 tirages laisse passer des questions qu'il réussit rarement, ce que la régression vers la moyenne prévoit. Les agents font mieux : 118 questions pour PPO, 104 pour GRPO. Ils en gagnent 65 et en perdent 25 (PPO, McNemar $p < 10^{-4}$), 53 et 27 (GRPO, $p = 0{,}005$). Contrairement à l'échantillon principal, l'écart $D(k)$ \emph{croît} avec $k$ : de $+0{,}043$ à $k = 1$ jusqu'à $+0{,}125$ à $k = 16$ et $+0{,}116$ à $k = 32$ pour PPO (bande simultanée à $k = 32$ : $+0{,}06$ à $+0{,}18$) ; de $+0{,}020$ à $+0{,}076$ pour GRPO ($+0{,}02$ à $+0{,}13$). Le test de dominance est rejeté ($p = 7 \cdot 10^{-6}$ et $0{,}008$) : la règle du plan donne « élargissement » pour les deux paires (figure~\ref{fig:difficiles}). La prédiction écrite (« élargissement faible possible ») est vérifiée. Ce test est secondaire, sans correction, et son interprétation demande un contrôle que le plan n'avait pas prévu (section~\ref{sec:frontiere-p2}, « Le gain sur les questions difficiles est surtout un effet de sélection ») : sélectionner les questions sur l'échec d'un seul des deux modèles avantage l'autre, même à frontière égale.
+
+\IfFileExists{\genere/passk_it-em-ppo_bridge_T4_chat_qids-difficiles-ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/passk_it-em-ppo_bridge_T4_chat_qids-difficiles-ponts.pdf}\\
+\includegraphics[width=\linewidth]{\genere/passk_it-em-grpo_bridge_T4_chat_qids-difficiles-ponts.pdf}
+\caption{Sous-ensemble difficile (session 4 ; 344 questions de pont jamais résolues par le modèle de départ en 16 tirages de présélection, évaluées sur 32 tirages nouveaux) : pass@k et écart apparié $D(k)$, en haut PPO, en bas GRPO.}\label{fig:difficiles}
+\end{figure}}{}
+
+\section{Un essai de l'agent vaut un essai et demi du départ}\label{sec:equivalents-p2}
+
+La règle de décision tranche entre des verdicts ; cette section mesure directement \emph{combien} vaut l'agent, en essais de son modèle de départ. La session~7 (budget de huit recherches, section~\ref{sec:solidite-p2}) le permet : le modèle de départ se comportant de même à $T = 4$ et $T = 8$, ses deux runs réunis donnent 64 essais par question, donc son pass@$k$ sans biais jusqu'à $k = 64$, sans modèle paramétrique. Toutes ces analyses sont exploratoires (\texttt{analysis/equivalents\_partie2.py}, \texttt{analysis/diversite\_partie2.py}).
+
+\paragraph{Essais équivalents.} L'idée de mesurer un modèle entraîné en essais de son modèle de base a été proposée sans outil par \citet{sun2026budgeted} : sur des problèmes de mathématiques et de raisonnement, le budget d'essais de la base qui égale le modèle entraîné suit $N_\text{base} \approx \alpha\, N_\text{RL}^{\beta}$, avec $\beta \approx 1$ hors des mathématiques et $\beta \approx 0{,}6$ en mathématiques. Nous l'appliquons à des agents de recherche, sans modèle d'ajustement, et nous en tirons une prédiction testable de la frontière. Pour chaque $k$, on cherche le nombre d'essais $k'$ du modèle de départ qui donne la même réussite que $k$ essais de l'agent (pass@$k$ du départ interpolé en $\log k$ entre entiers), puis $m(k) = k'/k$ (figure~\ref{fig:equivalents}, gauche ; tableau~\ref{tab:equivalents}). Au premier essai, un essai de l'agent PPO vaut 1,49 essai du modèle de départ (IC à 95~\% : 1,30 à 1,70), un essai de l'agent GRPO 1,27 (1,15 à 1,39), et un essai de l'agent PPO à $T = 8$ 1,85 (1,60 à 2,12). Ce rapport ne varie pas de façon visible avec $k$ : de 1,36 à 1,54 pour PPO, de 1,27 à 1,56 pour GRPO, de 1,79 à 1,91 pour PPO à $T = 8$. Les intervalles s'élargissent avec $k$ (à $k = 32$, $k'$ dépasse parfois les 64 essais disponibles : la borne haute est alors tronquée), mais aucun ne montre la croissance d'un élargissement ni la chute d'une perte nette.
+
+\paragraph{La fiabilisation pure prédit la frontière observée.} Si l'agent n'était que son modèle de départ fiabilisé, $1 - p_A = (1 - p_B)^g$, on aurait $\text{pass}_A(k) = \text{pass}_B(g\,k)$ (section~\ref{sec:stat-p2}). En calant $g$ sur le premier essai, on prédit donc, sans aucun modèle de la difficulté, la frontière de l'agent : $\text{pass}_A(32) = \text{pass}_B(32 g)$, lu sur les 64 essais du départ. La prédiction tombe juste pour les trois agents : 0,707 prédit contre 0,702 observé pour PPO, 0,697 contre 0,700 pour GRPO, 0,720 contre 0,718 pour PPO à $T = 8$ ; les écarts ($-0{,}005$, $+0{,}003$, $-0{,}002$) ont des intervalles de $\pm 3$ points environ. À l'échelle de l'échantillon, tout se passe comme si l'agent était son modèle de départ autorisé à 1,3 à 1,9 fois plus d'essais. Cela éclaire deux résultats. D'abord, l'écart de 3 à 4 points à 32 essais avec huit recherches (tableau~\ref{tab:budget}) est exactement ce qu'une fiabilisation de facteur 1,85 laisse à $k = 32$ : il ne signale pas une capacité nouvelle. Ensuite, la règle du plan peut lire une fiabilisation forte comme un « élargissement », comme la simulation l'avait montré (tableau~\ref{tab:simulation}). Ce modèle résume l'échantillon ; il ne décrit pas chaque question, et ce n'est pas la seule forme de fiabilisation possible (paragraphe suivant).
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccccc}\toprule
+ & $g = m(1)$ & $m(32)$ & \multicolumn{2}{c}{pass@32 : observé / prédit} & $g/c_{\text{jetons}}$ & $g/c_{\text{recherches}}$\\\midrule
+PPO, $T = 4$ & 1,49 [1,30 ; 1,70] & 1,36 [0,82 ; 1,92] & 0,702 & 0,707 & 1,20 & 0,61\\
+GRPO, $T = 4$ & 1,27 [1,15 ; 1,39] & 1,32 [0,88 ; 1,92] & 0,700 & 0,697 & 0,77 & 0,86\\
+PPO, $T = 8$ & 1,85 [1,60 ; 2,12] & 1,79 [1,05 ; 2,00] & 0,718 & 0,720 & 1,40 & 0,68\\\bottomrule
+\end{tabular}
+\caption{Essais équivalents : un essai de l'agent vaut $m(k)$ essais du modèle de départ (64 tirages réunis), IC à 95~\% par bootstrap des questions. Prédit : pass@32 d'une fiabilisation pure de facteur $g$, $\text{pass}_B(32 g)$. $g/c$ : valeur d'un essai de l'agent rapportée à son coût relatif ; au-dessus de 1, l'agent est plus efficace que son modèle de départ à budget égal.}\label{tab:equivalents}
+\end{table}
+
+\paragraph{Un bilan unifié du coût.} Un essai de l'agent vaut $g$ essais du modèle de départ et en coûte $c$, en jetons ou en recherches. À budget égal, l'agent l'emporte si $g/c > 1$ (tableau~\ref{tab:equivalents}). En jetons, c'est le cas pour PPO ($1{,}49/1{,}24 = 1{,}20$) et surtout pour PPO à $T = 8$ ($1{,}40$), pas pour GRPO ($0{,}77$) ; en recherches, jamais ($0{,}61$ à $0{,}86$). Ce rapport retrouve d'un seul nombre les résultats de l'analyse à coût égal : petit avantage de PPO à budget de jetons égal, désavantage de GRPO, perte à budget de recherches égal.
+
+\IfFileExists{\genere/equivalents_ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/equivalents_ponts.pdf}
+\caption{Exploratoire. Gauche : essais équivalents $m(k)$ (combien d'essais du modèle de départ vaut un essai de l'agent quand l'agent en fait $k$), IC à 95~\% ; une fiabilisation pure donne une droite horizontale. Droite : écart $D(k)$ de l'agent PPO avec quatre et huit recherches, face aux 64 essais réunis du modèle de départ, IC ponctuels à 95~\%.}\label{fig:equivalents}
+\end{figure}}{}
+
+\paragraph{L'agent concentre ses réponses.} Une fiabilisation concentre la probabilité sur les réponses qui réussissaient déjà ; elle doit donc réduire la diversité des réponses. Sur les 32 essais d'une question, le modèle de départ déclare en moyenne 13,8 réponses distinctes, l'agent PPO 5,4 et l'agent GRPO 7,0 (écart apparié $-8{,}5$, IC de $-9{,}0$ à $-8{,}0$, et $-6{,}9$) ; l'entropie des réponses est divisée par deux (tableau~\ref{tab:diversite}, figure~\ref{fig:diversite}). Question par question, plus l'agent perd en diversité, plus il gagne au premier essai (corrélation de $+0{,}37$ pour PPO, $+0{,}47$ pour GRPO). La concentration a un revers : l'agent s'« effondre » plus souvent sur une réponse fausse, déclarée dans au moins la moitié de ses essais (20,8 et 18,8~\% des questions, contre 12,6~\%).
+
+\paragraph{Le vote majoritaire garde l'avantage que pass@$k$ efface.} pass@$k$ récompense la diversité : il suffit qu'un essai sur $k$ réussisse. Le vote majoritaire (maj@$k$ : la réponse la plus fréquente parmi $k$ essais est jugée) récompense la concentration. Les deux mesures se séparent nettement : l'avantage de l'agent en maj@$k$ ne se referme pas, $+0{,}067$ à $k = 32$ pour les deux agents (IC de $+0{,}030$ à $+0{,}106$ pour PPO, de $+0{,}039$ à $+0{,}097$ pour GRPO), alors que son avantage en pass@32 n'est plus que de 1 point. Une conséquence pratique : le vote sur 32 essais du modèle de départ (0,434) fait mieux que le premier essai de l'agent (0,315 ; écart $+0{,}119$, IC de $+0{,}086$ à $+0{,}151$), et le vote de l'agent fait mieux encore (0,501).
+
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}\toprule
+Ponts, $T = 4$, 500 questions & Départ & PPO & GRPO & PPO $-$ départ & GRPO $-$ départ\\\midrule
+Réponses distinctes (sur 32) & 13,8 & 5,4 & 7,0 & $-8{,}5$ [$-9{,}0$ ; $-8{,}0$] & $-6{,}9$ [$-7{,}3$ ; $-6{,}4$]\\
+Entropie des réponses (nats) & 1,94 & 0,91 & 1,15 & $-1{,}03$ [$-1{,}10$ ; $-0{,}97$] & $-0{,}79$ [$-0{,}84$ ; $-0{,}73$]\\
+Part de la réponse modale & 0,42 & 0,52 & 0,47 & $+0{,}10$ [$+0{,}08$ ; $+0{,}12$] & $+0{,}06$ [$+0{,}04$ ; $+0{,}07$]\\
+Vote majoritaire (maj@32) & 0,434 & 0,501 & 0,501 & $+0{,}067$ [$+0{,}030$ ; $+0{,}106$] & $+0{,}067$ [$+0{,}039$ ; $+0{,}097$]\\
+Effondrement sur une réponse fausse & 12,6~\% & 20,8~\% & 18,8~\% & & \\
+Trajectoires qui chaînent & 2,8~\% & 19,0~\% & 9,6~\% & $+16{,}2$ pts [14,1 ; 18,3] & $+6{,}8$ pts [5,6 ; 7,9]\\
+EM si chaînage / sinon & 0,58 / 0,24 & 0,53 / 0,27 & 0,44 / 0,27 & & \\\bottomrule
+\end{tabular}}
+\caption{Exploratoire. Diversité des réponses, vote majoritaire et chaînage des requêtes. Effondrement : la réponse modale est fausse et déclarée dans au moins la moitié des 32 essais. IC à 95~\% par bootstrap apparié des questions.}\label{tab:diversite}
+\end{table}
+
+\IfFileExists{\genere/diversite_ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/diversite_ponts.pdf}
+\caption{Exploratoire. Gauche : répartition du nombre de réponses distinctes parmi les 32 essais d'une question (fonction de répartition). Droite : vote majoritaire maj@$k$ ; contrairement à pass@$k$, l'écart entre agent et départ ne se referme pas.}\label{fig:diversite}
+\end{figure}}{}
+
+\section{La frontière se déplace plus qu'elle ne s'étend}\label{sec:frontiere-p2}
+
+Le nombre de questions que l'agent finit par résoudre ne change pas, ou à peine. Cette section montre que \emph{lesquelles} changent, et ce que cela implique pour la lecture du sous-ensemble difficile : un « élargissement » mesuré sur des questions choisies peut n'être que l'envers d'une redistribution. Elle est exploratoire, sauf le test miroir (amendement du 15 novembre). Le piège n'est pas théorique : pour des agents de recherche d'entreprise, \citet{chang2026karl} concluent que le renforcement va « au-delà de la fiabilisation » parce que plus de 20~\% des questions que le modèle de départ ne résolvait pas en 16 essais deviennent partiellement résolues, sur les questions d'entraînement, sans contrôle de la sélection ni de la régression vers la moyenne.
+
+\paragraph{Où l'agent gagne : là où son modèle de départ hésite.} Pour savoir où l'agent gagne, on classe les questions par la réussite du modèle de départ sur ses tirages 0 à 15, et l'on mesure les deux modèles sur les tirages 16 à 31 seulement ; classer et mesurer sur les mêmes tirages créerait une régression vers la moyenne. Le gain dessine un U inversé (figure~\ref{fig:difficulte} et tableau~\ref{tab:difficulte}) : l'agent gagne 10 à 20 points sur les questions que son modèle de départ réussit parfois (1 à 8 fois sur 16), et perd 8 à 30 points sur celles qu'il réussit presque toujours. Sur ces questions faciles, quand l'agent répond, il répond juste aussi souvent que le modèle de départ, voire plus ; ses pertes viennent des sorties sans réponse.
+
+\IfFileExists{\genere/difficulte_tirages_separes.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/difficulte_tirages_separes.pdf}
+\caption{Exploratoire. Écart de réussite (agent $-$ départ, tirages 16 à 31) selon la réussite du modèle de départ sur ses tirages 0 à 15 ; IC à 95~\% par bootstrap par question.}\label{fig:difficulte}
+\end{figure}
+\begin{table}[h]\centering\small\resizebox{\linewidth}{!}{\input{\genere/tableau_difficulte.tex}}
+\caption{Exploratoire. Détail de la figure~\ref{fig:difficulte}.}\label{tab:difficulte}\end{table}}{}
+
+\paragraph{Un indice d'élargissement sur les questions difficiles.} La classe « 0/16 » réunit les questions que le modèle de départ n'a jamais résolues sur ses 16 premiers tirages ; sur les 16 suivants, indépendants, il en laisse 85~\% sans solution (ponts), l'agent PPO 70~\% et l'agent GRPO 76~\%. C'est une version interne du sous-ensemble difficile du plan, avec moins de tirages et sans vivier séparé : un indice, pas un test. La session~4, sur un vivier distinct, l'a confirmé (section~\ref{sec:tests-p2}) ; le paragraphe « Le gain sur les questions difficiles est surtout un effet de sélection » en limite la portée.
+
+\paragraph{Le renforcement redistribue la frontière.} Les questions que l'agent gagne et perd à la frontière se compensent ; sont-elles plus nombreuses que celles que le hasard ferait changer ? Le modèle de départ fournit la référence : entre ses tirages 0 à 15 et ses tirages 16 à 31, 58 questions de pont changent de statut (résolue au moins une fois, ou jamais). Entre l'agent sur une moitié de ses tirages et le modèle de départ sur l'autre, à nombre de tirages égal, il en change 91 pour PPO et 75 pour GRPO. Si l'agent avait, question par question, la même probabilité de réussite que son modèle de départ, ces nombres auraient la même espérance que la référence. L'excès est de 33 questions pour PPO (IC à 95~\% par bootstrap des questions : 18 à 48) et de 17 pour GRPO (4 à 31) ; sur les comparaisons, de 21 pour PPO (11 à 32) et nul pour GRPO. L'agent gagne environ 50 questions et en perd 40 (PPO, ponts) : le renforcement ne s'est pas contenté de rendre plus sûres les mêmes réponses, il a changé \emph{lesquelles} le modèle sait atteindre, sans en augmenter le nombre. Les gains reposent sur la recherche : 93~\% des réussites de l'agent PPO sur les questions gagnées ont ramené les deux paragraphes utiles, contre 83~\% de ses réussites en général (GRPO : 83 et 73~\%). Les pertes ne viennent pas des sorties sans réponse, dont la part y est à peine plus élevée qu'ailleurs (22 contre 19~\% des trajectoires pour PPO, 21 contre 20~\% pour GRPO) : sur ces questions, l'agent répond, mais faux, et n'a ramené les deux paragraphes que dans 30~\% des cas (GRPO : 45~\%). Sur certaines questions, sa façon de chercher l'éloigne d'une réponse que le modèle de départ atteignait. Cette lecture, faite après les données, nuance le verdict « fiabilisation seule » sans le contredire : la taille de la frontière ne change pas, sa composition si (\texttt{analysis/complements\_partie2.py}).
+
+\paragraph{Les questions perdues : un effondrement sur une mauvaise réponse.} Sur l'échantillon principal, l'agent PPO perd 37 questions que son modèle de départ résout au moins une fois en 32 essais ; l'agent GRPO en perd 31. Sur ces questions, l'agent ne déclare en moyenne que 5,0 réponses distinctes (6,9 pour GRPO), contre 13,9 (13,0) pour son modèle de départ, et dans 57~\% des cas (48~\% pour GRPO) il répète une même réponse fausse dans au moins la moitié de ses essais. Le modèle de départ, sur les questions qu'il perd face à l'agent, ne s'effondre ainsi que dans 21~\% (14~\%) des cas. Les pertes de l'agent ont donc une signature : la concentration qui le rend fiable sur la plupart des questions le fige, sur quelques-unes, sur une erreur.
+
+\paragraph{Le gain sur les questions difficiles est surtout un effet de sélection.} Si le renforcement change \emph{quelles} questions l'agent atteint, alors choisir les questions que le modèle de départ rate avantage l'agent, même sans élargissement : on retient précisément celles où leurs profils diffèrent en faveur de l'agent. Le contrôle naturel est le miroir : choisir les questions que l'\emph{agent} rate, et regarder si le modèle de départ y gagne autant. On le fait sur l'échantillon principal, par moitiés de tirages (sélection sur 16 tirages, mesure de la frontière sur les 16 autres, dans les deux sens, moyenne des deux). Sélection sur l'échec du départ (environ 183 questions) : l'agent résout $11{,}7$ points de questions de plus que le départ (PPO) et $7{,}7$ (GRPO), ce qui reproduit la session~4 ($D(16) = +0{,}125$ et $+0{,}080$). Sélection miroir, sur l'échec de l'agent (environ 173 questions) : le modèle de départ résout $9{,}5$ et $5{,}8$ points de plus que l'agent. L'asymétrie, seule trace d'un élargissement net, n'est que de $+0{,}022$ (IC à 95~\% par bootstrap des questions : $-0{,}069$ à $+0{,}113$) pour PPO et $+0{,}018$ ($-0{,}069$ à $+0{,}103$) pour GRPO. Le gain de la session~4 est donc réel, au sens où l'agent résout bien des questions que son modèle de départ ne résout pas ; mais son symétrique existe, et l'ensemble est ce qu'on attend d'une redistribution de la frontière plus que d'un élargissement. La simulation de la section~\ref{sec:stat-p2} montre le même phénomène sous une redistribution pure. Ce contrôle a été conçu après avoir vu la session~4 ; il est exploratoire, et son intervalle large n'exclut pas un élargissement net de quelques points, ce que l'échantillon principal n'excluait pas non plus.
+
+\IfFileExists{\genere/miroir.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/miroir.pdf}
+\caption{Exploratoire (amendement du 15 novembre). Sous-ensemble difficile et son miroir, sur le même vivier : avantage de l'agent sur les questions que le modèle de départ ne résolvait pas en présélection (session 4), avantage du modèle de départ sur celles que l'agent ne résolvait pas (session 9), et leur différence $\Delta(k)$ avec son IC à 95~\% (bootstrap des questions du vivier).}\label{fig:miroir}
+\end{figure}}{}
+
+\paragraph{Le test miroir (sessions 8 et 9, amendement du 15 novembre).} Le contrôle précédent a été conçu après avoir vu la session~4 ; il a donc été refait comme un test, avec une règle écrite et publiée avant les données (plan, amendement du 15 novembre). Chaque agent a tiré 16 générations sur le même vivier que la présélection du modèle de départ ; il n'en résout jamais 307 (PPO) et 309 (GRPO), dont 241 et 259 que le modèle de départ ne résolvait pas non plus. Sur ces questions, 32 tirages nouveaux donnent l'avantage au modèle de départ : il en résout 86 contre 49 pour l'agent PPO, 76 contre 58 pour l'agent GRPO. L'écart de pass@32 en sa faveur, $+0{,}121$ (bande simultanée de $+0{,}055$ à $+0{,}186$) et $+0{,}058$ ($-0{,}002$ à $+0{,}119$), est presque égal à l'avantage de l'agent sur les questions que le départ ratait ($+0{,}116$ et $+0{,}076$). L'asymétrie $\Delta(32)$ vaut $-0{,}004$ (IC à 95~\% par bootstrap des questions du vivier : $-0{,}091$ à $+0{,}079$) pour PPO et $+0{,}017$ ($-0{,}061$ à $+0{,}096$) pour GRPO (figure~\ref{fig:miroir}). Selon la règle, le verdict est « redistribution » pour PPO ; pour GRPO, l'avantage du départ sur le miroir n'est pas certifié à $k = 32$ (borne basse à $-0{,}002$), et le verdict est « indéterminé ». Aucun des deux ne donne d'élargissement net. La prédiction écrite (« redistribution pour les deux paires ») est vérifiée pour PPO, et à la limite pour GRPO. L'« élargissement » du sous-ensemble difficile est donc, pour l'essentiel, l'envers d'une redistribution : sur les questions qu'il rate, l'agent est dépassé par son modèle de départ presque autant qu'il le dépasse sur celles que ce dernier rate (\texttt{analysis/miroir\_partie2.py}).
+
+\paragraph{« Difficile » veut souvent dire « difficile à noter ».} Les questions du sous-ensemble difficile ont été retenues sur l'échec à la correspondance exacte. Leurs références sont plus longues (3,5 mots en moyenne, contre 2,5 dans l'échantillon principal), et les réponses « presque justes » (F1 d'au moins 0,5, EM nulle) y sont bien plus fréquentes que les réponses justes : 18~\% des réponses du modèle de départ, contre une EM de 1,6~\%. Trouver ne suffit plus : le modèle de départ ramène les deux paragraphes utiles dans 27~\% de ses trajectoires, les agents dans 50 à 53~\%, mais même avec les deux paragraphes en main et une réponse donnée, l'EM n'est que de 0,03 (départ), 0,06 (GRPO) et 0,12 (PPO), contre 0,46 à 0,56 dans l'échantillon principal. Avec une notation qui accepte les réponses presque justes (F1 d'au moins 0,5, section~\ref{sec:solidite-p2}), le modèle de départ résout de façon approchée 230 de ces 344 questions au moins une fois en 32 essais. Le sous-ensemble mêle donc des questions vraiment hors de portée et des questions dont la réponse est trouvée mais mal formulée au regard de la référence. Sous cette notation, l'élargissement tient pour GRPO ($D(32) = +0{,}070$, bande simultanée de $+0{,}020$ à $+0{,}120$) mais pas pour PPO ($+0{,}052$, de $-0{,}008$ à $+0{,}113$ : « fiabilisation seule »). Le plan fixe l'EM, et le verdict de la session~4 reste celui de l'EM ; cette sensibilité dit seulement qu'il dépend, pour PPO, de la notation.
+
+\section{Un fine-tuning supervisé suffit (H4, sessions 10 et 11)}\label{sec:h4-p2}
+
+Si le renforcement ne fait que fiabiliser, un fine-tuning supervisé sur des trajectoires réussies devrait en récupérer l'essentiel, pour beaucoup moins cher. H4, prévue en option dès la première version du plan, a été précisée par un amendement du 23 novembre, écrit avant toute évaluation des modèles entraînés : données, entraînement, règles et prédictions. Elle est exploratoire (ajoutée après les résultats principaux), mais ses règles sont fixées.
+
+\paragraph{Deux modèles entraînés.} Les deux partent de Qwen2.5-3B-Instruct, comme les agents. \emph{SFT-PPO} imite les trajectoires réussies de l'agent PPO : le renforcement est-il nécessaire, ou ses traces suffisent-elles ? \emph{SFT-départ} imite les trajectoires réussies du modèle de départ lui-même (auto-amélioration par rejet, sans professeur ni renforcement). Les traces viennent du vivier (1~000 ponts, disjoint de l'évaluation, 16 tirages par question) : EM de 1, sans troncature, au plus 4 par question, 2~112 exemples par source. Entraînement LoRA (rang 16, 2 époques, perte sur les seuls jetons générés, passages ramenés masqués comme dans Search-R1) : 2 h 47 pour SFT-PPO, 1 h 35 pour SFT-départ, sur un GPU T4 (session 10). L'évaluation reprend exactement le protocole de la session~1 (session 11).
+
+\paragraph{Règle.} Contre le modèle de départ : H1 et H2 comme ailleurs. Contre l'agent PPO : écart $E(k) = \text{pass@}k(\text{SFT}) - \text{pass@}k(\text{PPO})$. H4 est \emph{soutenue} si le gain au premier essai sur le départ est certifié et si les bornes basses de $E(1)$ et $E(32)$ sont au-dessus de $-0{,}03$ (non-infériorité à 3 points) ; \emph{partiellement} si seul le premier point tient. On rapporte aussi la part récupérée du gain de PPO au premier essai, $\rho$.
+
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
+Modèle (ponts, $T = 4$) & pass@1 & pass@32 & H2 contre départ & $E(1)$ contre PPO & $E(32)$ contre PPO & $\rho$\\\midrule
+Départ & 0,250 & 0,692 & & & & \\
+Agent PPO & 0,315 & 0,702 & fiabilisation seule & & & 1\\
+SFT-PPO & 0,404 & 0,706 & fiabilisation seule & $+0{,}089$ [$+0{,}074$ ; $+0{,}105$] & $+0{,}004$ [$-0{,}022$ ; $+0{,}030$] & 2,38 [1,93 ; 3,24]\\
+SFT-départ & 0,317 & 0,682 & fiabilisation seule & $+0{,}002$ [$-0{,}021$ ; $+0{,}024$] & $-0{,}020$ [$-0{,}052$ ; $+0{,}012$] & 1,03 [0,75 ; 1,55]\\\bottomrule
+\end{tabular}}
+\caption{H4 (amendement du 23 novembre) : fine-tuning supervisé sur des trajectoires réussies, 500 ponts, 32 tirages, IC à 95~\% par bootstrap des questions. $\rho$ : part du gain de PPO au premier essai récupérée. Verdict H4 : soutenue (SFT-PPO), partiellement (SFT-départ).}\label{tab:h4-p2}
+\end{table}
+
+\IfFileExists{\genere/sft_passk.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/sft_passk.pdf}
+\caption{H4 : pass@$k$ du modèle de départ, de l'agent PPO et des deux modèles entraînés par fine-tuning supervisé (gauche) ; écart $E(k)$ à l'agent PPO avec IC à 95~\% et seuil de non-infériorité à $-0{,}03$ (droite). Détail par $k$ : tableau~\ref{tab:ann-sft}.}\label{fig:sft-passk}
+\end{figure}}{}
+
+\paragraph{Résultat : le fine-tuning récupère tout le gain, et plus.} H4 est soutenue pour SFT-PPO : il bat l'agent PPO de 9 points au premier essai et l'égale à 32 essais (tableau~\ref{tab:h4-p2}). SFT-départ récupère tout le gain de PPO au premier essai ($\rho = 1{,}03$) ; il n'est que « partiellement » conforme parce que la borne basse de $E(32)$, $-0{,}052$, passe sous le seuil de non-infériorité. Aucun des deux n'élargit la frontière (353 et 341 questions contre 346 pour le départ ; McNemar $p = 0{,}48$ et $0{,}59$). Les prédictions écrites se trompent dans le même sens : SFT-PPO devait récupérer une part nette mais incomplète du gain ($0{,}3 \le \rho \le 0{,}8$), il en récupère plus du double ; SFT-départ devait en récupérer moins de la moitié, il le récupère en entier. La troisième prédiction, aucun élargissement, est juste.
+
+\paragraph{Pourquoi le fine-tuning fait mieux que l'agent au premier essai.} Une partie de l'écart est mécanique : toutes les traces d'entraînement se terminent par une réponse, et SFT-PPO laisse 12,3~\% de trajectoires sans réponse, contre 19,2~\% pour l'agent PPO (budget épuisé : 10,4 contre 13,7~\%). Il cherche autant que l'agent (2,56 recherches par trajectoire, contre 2,17 ; départ 0,89) et chaîne ses requêtes plus souvent (23,9~\% des trajectoires). Mesuré en essais, un essai de SFT-PPO vaut 2,55 essais du modèle de départ [2,23 ; 2,91], davantage qu'aucun agent entraîné par renforcement ici ; SFT-départ en vaut 1,51 [1,43 ; 1,58], autant que PPO. Comme les agents, les deux modèles entraînés se concentrent (4,4 et 10,3 réponses distinctes sur 32, contre 13,8 pour le départ) et restent en deçà d'une fiabilisation pure à 32 essais : l'écart observé moins prédit vaut au plus $-0{,}018$ [$-0{,}052$ ; $+0{,}010$] pour SFT-PPO (borne, la prédiction demandant plus de 64 essais du départ) et $-0{,}026$ [$-0{,}050$ ; $-0{,}003$] pour SFT-départ. Ce dernier perd donc, comme l'agent sur 2WikiMultiHopQA (section~\ref{sec:2wiki-p2}), un peu de couverture en gagnant de la fiabilité, ce qui rejoint le constat de \citet{rath2026passk} sur le fine-tuning par rejet en mathématiques. Les figures~\ref{fig:sft-equivalents} à~\ref{fig:sft-fiabilisation} détaillent ces mesures. Le rapport d'échange de SFT-PPO est le plus élevé au premier essai et décroît ensuite (2,55 à $k = 1$, 1,46 à $k = 32$), celui de SFT-départ aussi (1,51 puis 1,00) : comme l'agent PPO sur 2WikiMultiHopQA, et contrairement aux agents sur HotpotQA, l'avantage des modèles entraînés par imitation s'use avec le nombre d'essais. Le vote majoritaire garde leur avantage à 32 essais (maj@32 0,532 pour SFT-PPO et 0,474 pour SFT-départ, contre 0,434 pour le départ et 0,501 pour l'agent PPO). Pour SFT-PPO, les cotes multipliées (facteur 3,37) s'ajustent mieux que la puissance (écart de log-vraisemblance 90 [37 ; 142]) ; pour SFT-départ, les deux formes ne se distinguent pas (facteur 1,78 ; écart $-3$ [$-15$ ; 4]). La frontière de SFT-PPO se redistribue comme celle de l'agent : entre ses tirages et ceux du départ, à nombre égal, 83 questions changent de statut, contre 58 par le seul hasard (excès de 25, IC de 10,5 à 40,5 ; 51 gagnées, 32 perdues). Celle de SFT-départ ne bouge pas plus que le hasard (58 contre 58). Le contrôle de sélection donne une asymétrie de $+0{,}029$ [$-0{,}059$ ; $+0{,}117$] pour SFT-PPO et $-0{,}028$ [$-0{,}106$ ; $+0{,}051$] pour SFT-départ : aucun élargissement net. Une fiabilisation pure de même facteur produirait pourtant une asymétrie positive, $+0{,}144$ et $+0{,}067$ en moyenne par simulation (section~\ref{sec:2wiki-p2}) ; les deux modèles imités sont nettement en dessous (aucune des 200 simulations n'est aussi basse) : comme l'agent PPO, ils perdent sur les questions qu'ils ratent davantage qu'une fiabilisation uniforme ne le voudrait, ce qui rejoint leur écart négatif à la fiabilisation pure à 32 essais. Les verdicts tiennent avec F1 d'au moins 0,5 (« fiabilisation seule » pour les deux ; tableau~\ref{tab:ann-notation}), et sous cette notation les deux modèles restent en deçà de la fiabilisation pure ($-0{,}024$ et $-0{,}026$ ; section~\ref{sec:solidite-p2}).
+
+\IfFileExists{\genere/equivalents_sft.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=0.72\linewidth]{\genere/equivalents_sft.pdf}
+\caption{H4 : essais équivalents $m(k)$ (combien d'essais du modèle de départ vaut un essai du modèle comparé), agent PPO et deux modèles SFT, IC à 95~\% ; pointillé : plafond $64/32 = 2$ à $k = 32$.}\label{fig:sft-equivalents}
+\end{figure}}{}
+\IfFileExists{\genere/diversite_sft.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/diversite_sft.pdf}
+\caption{H4 : diversité des réponses (distribution cumulée du nombre de réponses distinctes sur 32 essais) et vote majoritaire, modèle de départ, agent PPO et modèles SFT.}\label{fig:sft-diversite}
+\end{figure}}{}
+\IfFileExists{\genere/modeles_fiabilisation_sft.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/modeles_fiabilisation_sft.pdf}
+\caption{H4 : écart entre la courbe pass@$k$ prédite par chaque transformation de la réussite du départ et la courbe observée, pour les deux modèles SFT. Paramètres et $\Delta$AIC : tableau~\ref{tab:ann-fiabilisation}.}\label{fig:sft-fiabilisation}
+\end{figure}}{}
+\FloatBarrier
+
+\paragraph{Comment les modèles imités gagnent : chercher, puis lire.} La décomposition « trouver / lire » de la section~\ref{sec:apprend-p2}, appliquée aux modèles SFT, sépare deux mécanismes. SFT-PPO ramène les deux paragraphes utiles dans 66,7~\% de ses trajectoires, plus que l'agent qu'il imite (54,2~\%) et deux fois plus que le départ (32,1~\%) ; son gain d'EM au premier essai, $+0{,}153$, se partage entre « trouver » ($+0{,}100$, IC de $0{,}085$ à $0{,}117$) et « lire » ($+0{,}054$, de $0{,}028$ à $0{,}075$), là où celui de l'agent PPO venait tout entier de « trouver ». Il imite jusqu'aux habitudes de l'agent : sa première requête recopie la question dans 37~\% des cas (agent 36~\%, départ 1~\%), et 10,8~\% de ses requêtes répètent une requête précédente (agent 12,0~\%). SFT-départ, lui, cherche à peine mieux que le départ (38,6~\% de trajectoires avec les deux paragraphes) : son gain, $+0{,}067$, vient surtout de « lire » ($+0{,}048$, de $0{,}039$ à $0{,}058$ ; « trouver » $+0{,}019$). Il répond dans 99~\% des cas où il a l'information, et juste dans 50,6~\% de ces cas, contre 45,5~\% pour le départ. Imiter ses propres réussites apprend donc surtout à conclure à partir de ce qu'on a trouvé ; imiter l'agent apprend à chercher \emph{et} à conclure. Les échecs le confirment : la recherche ratée reste la première cause d'échec de SFT-départ (36,1~\% des trajectoires), alors que celles de SFT-PPO se partagent entre recherche ratée (17,2~\%), lecture ratée (14,4~\%, plus 13,2~\% de réponses presque justes) et budget épuisé (10,4~\%).
+
+\paragraph{Où et à quel prix.} Classées par la réussite du départ sur des tirages séparés, les questions montrent deux profils. SFT-départ ne gagne rien sur celles que le départ ne résout jamais (classe 0/16 : $+0{,}000$) et gagne 12 à 14 points sur celles qu'il résout parfois ou souvent : c'est une fiabilisation au sens strict, sur ce qui était déjà à portée. SFT-PPO gagne aussi sur la classe 0/16 ($+0{,}065$, IC de $0{,}038$ à $0{,}091$) et surtout sur les questions rarement résolues ($+0{,}279$ sur la classe 1--3/16), comme l'agent, mais plus fort. À coût égal, SFT-départ est, sur HotpotQA, le seul modèle de ce chapitre qui l'emporte sur son départ en jetons \emph{et} en recherches (sur 2WikiMultiHopQA, l'agent GRPO et les deux modèles SFT y parviennent aussi, sections~\ref{sec:2wiki-p2} et~\ref{sec:sft2wiki-p2}) : il génère moins de jetons par essai (205 contre 217) et à peine plus de recherches (1,06 contre 0,89), et son gain est certifié aux petits budgets dans les deux cas ($+0{,}076$ et $+0{,}037$). SFT-PPO l'emporte à budget de jetons égal aux petits budgets ($+0{,}095$) et perd à budget de recherches égal (perte certifiée, $-0{,}039$ au plus grand budget), comme l'agent PPO. Au-delà de 32 essais, le modèle de difficulté à excès de zéros prédit, comme pour les agents, que le départ finirait par rattraper puis dépasser les modèles SFT ($D(\infty) = -0{,}057$ et $-0{,}054$, IC contenant 0) ; cette extrapolation dépend du modèle. Enfin, les caractéristiques visibles des questions n'expliquent que 4,2 et 1,7~\% de la variance de leur gain (\texttt{analysis/predicteurs\_partie2.py}). Tous les détails sont en annexe~\ref{ann:details-p2}.
+
+\paragraph{Ce que cela dit du renforcement.} C'est la conséquence pratique d'une fiabilisation : ce que le renforcement ajoute au modèle de départ dans ce cadre, l'imitation de trajectoires réussies l'ajoute aussi, en quelques heures de GPU, sans modèle de récompense ni génération pendant l'entraînement. Trois réserves en limitent la portée. D'abord, SFT-PPO distille des traces que le renforcement a produites : il ne remplace pas le renforcement, il montre que ses traces suffisent ; SFT-départ, lui, s'en passe entièrement. Ensuite, un seul entraînement (une graine, une taille de données), évalué ici sur des questions de la distribution des traces ; la section~\ref{sec:sft2wiki-p2} le teste hors de cette distribution. Enfin, les traces imitées viennent du même modèle (l'agent ou le départ). \citet{ye2026opdsearch}, avec un élève Qwen2.5-3B de base entraîné sur les mêmes données que Search-R1, trouvent au contraire qu'un fine-tuning supervisé sur les trajectoires d'un professeur plus grand (14B) fait moins bien que le renforcement seul (EM sur HotpotQA de 0,295 contre 0,347), le style d'un modèle plus grand étant difficile à reproduire ; et pour \citet{zhai2026does}, un fine-tuning supervisé rétrécit la frontière, mais le leur apprend des trajectoires « oracle » construites à partir des faits annotés, et non des trajectoires du modèle. C'est l'imitation de trajectoires que le modèle sait déjà produire qui récupère le gain, ce qui est précisément la lecture « fiabilisation » (\texttt{analysis/sft\_partie2.py}).
+
+\section{Hors des données d'entraînement : 2WikiMultiHopQA (sessions 12 et 13)}\label{sec:2wiki-p2}
+
+La loi des essais équivalents (section~\ref{sec:equivalents-p2}) a été constatée après avoir vu les données de HotpotQA. Pour la mettre à l'épreuve, elle a été écrite comme une prédiction (amendement du 24 novembre, avant toute donnée) et testée sur 2WikiMultiHopQA \citep{ho2020constructing}, absent de l'entraînement de Search-R1 (NQ et HotpotQA). Cadre identique : 500 questions « compositionnelles » (deux étapes, deux paragraphes utiles parmi dix, réponses oui/non exclues, graine 42), BM25 fermé par question, top 3, $T = 4$, 32 tirages, mêmes prompts. La question seule ramène les deux paragraphes utiles pour 29~\% des questions (45~\% pour les ponts de HotpotQA). Le modèle de départ tire deux fois 32 essais avec deux graines de génération : 64 essais, donc une courbe sans biais jusqu'à $k = 64$ sans modèle paramétrique.
+
+\paragraph{Prédictions écrites avant les données.} (1) H1 soutenue et H2 « fiabilisation seule » pour les deux agents ; (2) la fiabilisation pure, calée au premier essai, prédit pass@32 à 3 points près, l'IC de l'écart contenant 0 ; (3) $m(k)$ sans tendance ($m(32)$ dans l'IC de $m(1)$) ; (4) moins de réponses distinctes, plus de chaînage, et un écart de maj@32 plus grand que celui de pass@32.
+
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}\toprule
+Agent & pass@1 & $D(1)$ & $D(32)$ [bande simult.] & Frontière & Verdict H2 & $g = m(1)$ ; $m(32)$ & pass@32 obs. $-$ prédit\\\midrule
+PPO & 0,290 & $+0{,}122$ & $+0{,}016$ [$-0{,}029$ ; $+0{,}061$] & 353 contre 345 & fiabilisation seule & 2,19 ; 1,03 & $\leq -0{,}068$ [$-0{,}104$ ; $-0{,}032$]\\
+GRPO & 0,263 & $+0{,}096$ & $+0{,}080$ [$+0{,}038$ ; $+0{,}122$] & 385 contre 345 & élargissement & 1,86 ; 1,91 & $+0{,}003$ [$-0{,}027$ ; $+0{,}032$]\\\bottomrule
+\end{tabular}}
+\caption{2WikiMultiHopQA (amendement du 24 novembre), 500 questions, 32 tirages ; départ : pass@1 0,168, pass@32 0,690 (graine 0) ; sur 64 essais, pass@32 0,702 et pass@64 0,774. Pour PPO, la prédiction demande plus de 64 essais du départ : on n'en a qu'une borne basse (pass@64), d'où une borne haute de l'écart.}\label{tab:2wiki-p2}
+\end{table}
+
+\IfFileExists{\genere/passk_it-em-grpo_compositional_T4_chat_q42.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/passk_it-em-grpo_compositional_T4_chat_q42.pdf}
+\caption{2WikiMultiHopQA, agent GRPO contre son modèle de départ : pass@$k$ (gauche) et écart apparié $D(k)$ avec IC ponctuels et bande simultanée (droite). Seul verdict « élargissement » d'un agent à 32 essais et $T = 4$ sur des questions tirées au hasard (la réplication sur le vivier en donne un à 16 essais, section~\ref{sec:solidite-p2}) ; les modèles SFT en reçoivent un aussi (section~\ref{sec:sft2wiki-p2}).}\label{fig:2wiki-grpo}
+\end{figure}}{}
+
+\paragraph{Un « élargissement » que la fiabilisation explique.} Pour GRPO, la règle du plan conclut à l'élargissement : $D(k)$ reste positif à tout $k$, la bande à 32 essais est au-dessus de 0, et l'agent résout 58 questions que son modèle de départ ne résout jamais en 32 essais, pour 18 perdues (McNemar $p = 5 \cdot 10^{-6}$ ; tableau~\ref{tab:2wiki-p2}, figure~\ref{fig:2wiki-grpo}). C'est le seul verdict de ce type pour un agent à 32 essais et $T = 4$ sur des questions tirées au hasard (la réplication sur le vivier, à 16 essais, en donne aussi un, section~\ref{sec:solidite-p2}), et la prédiction (1) est donc fausse pour GRPO. Mais la prédiction (2) est vérifiée pour lui : calée sur le seul premier essai, la fiabilisation pure prédit pass@32 à 0,767, et l'on observe 0,770. Le rapport d'échange ne varie pas avec $k$ au sens de la règle écrite (1,86 à $k = 1$, 1,91 à $k = 32$ ; prédiction (3) vérifiée). Deux nuances sont toutefois visibles sur la figure~\ref{fig:2wiki-equivalents} : $m(k)$ monte jusqu'à 2,29 à $k = 8$ (IC de 1,96 à 2,68) avant de redescendre, et, avec 64 essais du départ, $m(32)$ ne peut pas dépasser 2. Une croissance de $m(k)$ aux grands $k$, signature d'un élargissement, ne pourrait donc pas se voir au-delà de ce plafond ; la prédiction (2), elle, ne dépend pas de ce plafond, puisque $32\,g = 60 < 64$. L'élargissement déclaré est donc ce qu'une fiabilisation d'un facteur 1,9 produit sur un jeu où la courbe du modèle de départ monte encore fortement à 32 essais (pass@32 0,702, pass@64 0,774) : la part de questions que le départ ne résout jamais, estimée par le modèle de difficulté, n'est que de 7~\%, contre 20~\% sur HotpotQA, et beaucoup de questions ont une réussite rare que l'agent fait franchir le seuil des 32 essais. C'est le défaut de la règle que la simulation de la section~\ref{sec:stat-p2} avait mis en évidence : une fiabilisation pure y est déclarée « élargissement » dans 30 à 78~\% des répétitions.
+
+\IfFileExists{\genere/equivalents_2wiki.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=0.72\linewidth]{\genere/equivalents_2wiki.pdf}
+\caption{2WikiMultiHopQA : essais équivalents $m(k)$ des deux agents (64 essais du départ), IC à 95~\% ; pointillé : plafond $64/32 = 2$ à $k = 32$. PPO décroît (redistribution), GRPO reste vers 2.}\label{fig:2wiki-equivalents}
+\end{figure}}{}
+
+\paragraph{Un verdict qui dépend aussi de la notation.} Le plan fixe la correspondance exacte (EM). Avec la sensibilité équitable retenue partout dans ce chapitre, F1 d'au moins 0,5 (section~\ref{sec:solidite-p2}), l'« élargissement » de GRPO disparaît : $D(32) = +0{,}020$, bande simultanée de $-0{,}016$ à $+0{,}056$, frontière 435 contre 425 (« fiabilisation seule »). Il disparaît aussi avec la correspondance souple ($-0{,}016$), et ne tient qu'avec l'EM stricte, les balises réparées ($+0{,}090$) et la simple mention de la réponse dans le texte ($+0{,}152$), cette dernière favorisant l'agent qui écrit plus. Les références de 2WikiMultiHopQA sont souvent des noms propres et des dates, dont la forme peut varier : une part des questions que le départ « ne résout jamais » à l'EM sont résolues à une formulation près (frontière du départ : 345 à l'EM, 425 avec F1 d'au moins 0,5). Le verdict d'élargissement est donc doublement fragile : il dépend de la notation, et, à notation fixée, la fiabilisation pure l'explique (sous F1 aussi : 0,870 observé contre 0,885 prédit) (tableau~\ref{tab:ann-notation}).
+
+\paragraph{PPO : une redistribution hors distribution.} PPO s'écarte dans l'autre sens. Son avantage au premier essai est le plus fort ($+0{,}122$, un essai valant 2,19 essais du départ), mais il fond avec $k$ : $m(32) = 1{,}03$, et pass@32 est inférieur d'au moins 6,8 points à ce que prédirait une fiabilisation pure (IC de la borne entièrement négatif). Les prédictions (2) et (3) sont fausses pour PPO. Sur ces questions nouvelles, il gagne en fiabilité sur certaines et perd de la couverture sur d'autres : 50 questions gagnées, 42 perdues, frontière inchangée. C'est la redistribution observée sur HotpotQA (section~\ref{sec:frontiere-p2}), plus marquée.
+
+\paragraph{Concentration et chaînage.} La prédiction (4) tient pour les deux agents : 5,6 et 8,3 réponses distinctes sur 32, contre 15,5 pour le départ ; maj@32 $+0{,}107$ et $+0{,}136$ au-dessus du départ, bien plus que l'écart de pass@32. Ces questions demandent davantage d'enchaîner les recherches : les agents chaînent leurs requêtes dans 49 (PPO) et 42~\% (GRPO) des trajectoires, contre 15~\% pour le départ, et contre 19 et 10~\% pour les mêmes agents sur HotpotQA. Les cotes multipliées s'ajustent de nouveau mieux que la puissance pour GRPO (écart de log-vraisemblance 51 [37 ; 66], facteur 2,13) ; pour PPO, les deux formes ne se distinguent pas ($-4$ [$-27$ ; 17], facteur 2,62), et aucune transformation déterministe ne suit sa courbe : celles à un paramètre (puissance, cotes) se trompent de 7 à 8 points (figure~\ref{fig:2wiki-fiabilisation}). La dispersion par question est encore là, $\sigma \approx 1{,}7$ (PPO) et $0{,}9$ (GRPO), et de nouveau nulle au contrôle départ contre départ ($\sigma = 0{,}2$, facteur 1,02). Sur les questions que PPO perd à la frontière, il s'effondre sur une réponse fausse répétée dans 40~\% des cas (GRPO : 50~\%), contre 8~\% pour le départ sur l'ensemble des questions. Le chaînage paie : quand le départ chaîne, son EM passe de 0,11 à 0,48 ; pour PPO, de 0,11 à 0,48 aussi. Tableaux complets en annexe~\ref{ann:details-p2}.
+
+\IfFileExists{\genere/diversite_2wiki.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/diversite_2wiki.pdf}
+\caption{2WikiMultiHopQA : diversité des réponses et vote majoritaire, modèle de départ et agents.}\label{fig:2wiki-diversite}
+\end{figure}}{}
+\IfFileExists{\genere/modeles_fiabilisation_2wiki.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/modeles_fiabilisation_2wiki.pdf}
+\caption{2WikiMultiHopQA : écart entre pass@$k$ prédit par chaque transformation et pass@$k$ observé, par agent.}\label{fig:2wiki-fiabilisation}
+\end{figure}}{}
+\FloatBarrier
+
+\paragraph{Trouver compte encore plus.} Sur 2WikiMultiHopQA, la question seule ne suffit comme requête que pour 28~\% des questions (45~\% pour les ponts de HotpotQA), et sans les deux paragraphes utiles presque aucune réponse n'est juste (EM de 0,04 pour le départ, 0,02 pour PPO, 0,05 pour GRPO, contre 0,12 à 0,17 sur les ponts de HotpotQA). Les agents ramènent les deux paragraphes dans 61,5~\% (PPO) et 63,9~\% (GRPO) de leurs trajectoires, contre 37,4~\% pour le départ. La décomposition attribue le gain de GRPO à « trouver » ($+0{,}089$, IC de $0{,}077$ à $0{,}101$ ; « lire » $+0{,}007$, IC contenant 0), comme sur HotpotQA ; celui de PPO à « trouver » ($+0{,}081$) et, pour la première fois, aussi à « lire » ($+0{,}041$, de $0{,}021$ à $0{,}063$). Les échecs ont la même signature que sur HotpotQA : le départ échoue d'abord par recherche ratée (43~\% de ses trajectoires), GRPO par sorties mal formées (19,8~\%), PPO par budget épuisé (20,6~\%), et, quand sa recherche échoue, PPO a répété une requête dans 51~\% des cas.
+
+\paragraph{Redistribution, sélection et fiabilisation forte.} Entre ses tirages et ceux du départ, à nombre égal, PPO fait changer de statut 113 questions contre 86 par le seul hasard (excès de 27, IC de 9 à 45) : sa frontière se redistribue. Celle de GRPO bouge à peine plus que le hasard (95,5 contre 86 ; excès de 9,5, IC de $-7$ à 26) ; il gagne 75 questions et n'en perd que 22. Le contrôle de sélection donne pour GRPO une asymétrie nettement positive, $+0{,}219$ (IC de $0{,}129$ à $0{,}313$), que l'on pourrait lire comme un élargissement net. Ce serait une erreur : un agent purement fiabilisé produit lui aussi une asymétrie positive, d'autant plus grande que son facteur $g$ est grand, puisqu'il reste meilleur sur les questions qu'il rate. Une simulation qui part des 64 essais réels du départ (loi a posteriori par question) et applique une fiabilisation pure de facteur $g = 1{,}86$ donne en moyenne $+0{,}177$ (95~\% des simulations entre $0{,}099$ et $0{,}259$) ; 14~\% des simulations font au moins aussi bien que GRPO. Pour PPO ($g = 2{,}19$), la fiabilisation pure prédirait $+0{,}218$, et l'on observe $+0{,}032$ : très en dessous, signe de redistribution, en accord avec son $m(k)$ décroissant. La même simulation sur HotpotQA prédit $+0{,}065$ (PPO) et $+0{,}039$ (GRPO) ; les asymétries observées, $+0{,}022$ et $+0{,}018$, sont en deçà, ce qui renforce la lecture « redistribution » du test miroir. Leçon de méthode : la référence du contrôle miroir n'est pas 0, mais l'asymétrie qu'une fiabilisation pure du même facteur produirait (\texttt{analysis/asymetrie\_fiabilisation\_partie2.py}).
+
+\paragraph{Où et à quel prix.} Classées par la réussite du départ sur des tirages séparés, les questions montrent un gain des deux agents dans toutes les classes, y compris celles que le départ ne résout jamais en 16 tirages ($+0{,}053$ pour GRPO, $+0{,}071$ pour PPO) ; à la différence de HotpotQA, l'agent PPO ne perd pas sur les questions faciles ($+0{,}121$ sur la classe 9--15/16). À coût égal, GRPO est le seul agent entraîné par renforcement de ce chapitre qui l'emporte sur son départ à budget de recherches égal, et il l'emporte aussi à budget de jetons égal ($+0{,}058$ au plus grand budget, IC de $0{,}019$ à $0{,}096$) : il cherche peu (1,54 recherche par essai contre 1,18 pour le départ) et trouve beaucoup. PPO l'emporte à budget de jetons égal aux petits budgets ($+0{,}082$) et perd à budget de recherches égal ($-0{,}047$ au plus grand). Au-delà de 32 essais, le modèle de difficulté à excès de zéros ne prédit pas d'avantage durable de GRPO ($D(128) = +0{,}034$, IC de $-0{,}015$ à $+0{,}091$ ; $D(\infty) = -0{,}012$, de $-0{,}120$ à $+0{,}069$), ni de PPO ($D(\infty) = -0{,}046$). Les caractéristiques visibles des questions n'expliquent que 3,2 (PPO) et 5,3~\% (GRPO) de la variance du gain par question. Détails en annexe~\ref{ann:details-p2}.
+
+\paragraph{Bilan.} Hors de leurs données d'entraînement, aucun des deux agents ne montre d'élargissement au-delà de ce qu'une fiabilisation explique. Mais la règle de décision du plan, appliquée seule, aurait conclu à un élargissement pour GRPO. Le rapport d'échange, écrit à l'avance, dit pourquoi ce n'en est pas un : c'est l'argument le plus net de ce chapitre en faveur d'une mesure en essais équivalents plutôt qu'à un $k$ fixé (\texttt{analysis/equivalents\_partie2.py --type compositional}).
+
+\section{Les modèles SFT hors de leur distribution : 2WikiMultiHopQA (session 21)}\label{sec:sft2wiki-p2}
+
+H4 (section~\ref{sec:h4-p2}) n'avait été testée que sur les ponts de HotpotQA, la distribution même des traces d'entraînement. L'objection attendue est que l'imitation mémorise tandis que le renforcement généralise : le gain des modèles SFT pourrait disparaître là où les agents gardent le leur. Un amendement du 1er décembre, écrit avant toute donnée, évalue les deux adaptateurs de la session~10, sans nouvel entraînement, sur les 500 questions 2WikiMultiHopQA de la section~\ref{sec:2wiki-p2}, avec les règles de H4.
+
+\paragraph{Prédictions écrites avant les données.} (1) H1 soutenue pour les deux modèles, pas d'« élargissement » ; (2) H4 « soutenue » pour SFT-PPO, avec un $\rho$ plus petit que sur HotpotQA (2,38) ; (3) H4 « partiellement » ou « non soutenue » pour SFT-départ, avec $\rho < 0{,}5$ ; (4) SFT-PPO cherche plus que le départ, à un rythme plus proche de celui de PPO que de celui du départ.
+
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}\toprule
+Modèle (2Wiki, $T = 4$) & pass@1 & pass@32 & H2 contre départ & $D(32)$ [bande simult.] & $E(1)$ contre PPO & $E(32)$ contre PPO & $\rho$\\\midrule
+Départ & 0,168 & 0,690 & & & & & \\
+Agent PPO & 0,290 & 0,706 & fiabilisation seule & $+0{,}016$ [$-0{,}029$ ; $+0{,}061$] & & & 1\\
+Agent GRPO & 0,263 & 0,770 & élargissement & $+0{,}080$ [$+0{,}038$ ; $+0{,}122$] & & & \\
+SFT-PPO & 0,387 & 0,756 & élargissement & $+0{,}066$ [$+0{,}021$ ; $+0{,}111$] & $+0{,}097$ [$+0{,}083$ ; $+0{,}112$] & $+0{,}050$ [$+0{,}024$ ; $+0{,}078$] & 1,79 [1,63 ; 2,02]\\
+SFT-départ & 0,250 & 0,744 & élargissement & $+0{,}054$ [$+0{,}015$ ; $+0{,}093$] & $-0{,}040$ [$-0{,}061$ ; $-0{,}019$] & $+0{,}038$ [$+0{,}000$ ; $+0{,}076$] & 0,67 [0,56 ; 0,82]\\\bottomrule
+\end{tabular}}
+\caption{H4 hors distribution (amendement du 1er décembre) : modèles entraînés sur des traces HotpotQA, évalués sur 500 questions 2WikiMultiHopQA, 32 tirages. Verdict H4 : soutenue (SFT-PPO), partiellement (SFT-départ). Détail par $k$ : tableau~\ref{tab:ann-sft-2wiki}.}\label{tab:sft2wiki-p2}
+\end{table}
+
+\IfFileExists{\genere/sft_2wiki_passk.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/sft_2wiki_passk.pdf}
+\caption{H4 hors distribution, 2WikiMultiHopQA : pass@$k$ du modèle de départ, de l'agent PPO et des deux modèles SFT (gauche) ; écart $E(k)$ à l'agent PPO avec IC à 95~\% et seuil de non-infériorité (droite).}\label{fig:sft2wiki-passk}
+\end{figure}}{}
+\FloatBarrier
+
+\paragraph{Résultat : le gain du SFT se transporte.} L'objection n'est pas confirmée. SFT-PPO dépasse l'agent PPO à tous les budgets d'essais, de 9,7 points au premier et de 5,0 à 32 ; H4 est soutenue, et $\rho$ reste à 1,79. SFT-départ, entraîné sur les seules réussites du modèle de départ, sans renforcement ni professeur, garde son gain sur le départ ($+0{,}082$, deux tiers de celui de PPO) ; il reste sous PPO au premier essai, d'où « partiellement », et le rattrape vers 8 essais ($E(32) = +0{,}038$, dont l'IC touche 0). Cet avantage à 32 essais doit toutefois se lire avec la redistribution de PPO : l'agent PPO perd de la couverture hors distribution (section~\ref{sec:2wiki-p2}), et l'agent GRPO, à 0,770, reste au-dessus des deux modèles SFT à 32 essais.
+
+\paragraph{Ce que valent les prédictions.} Deux sur quatre tiennent. (1) est fausse : H1 tient, mais la règle déclare un « élargissement » pour les deux modèles. (2) est juste ($1{,}79 < 2{,}38$). (3) est fausse sur son seuil : le verdict est bien « partiellement », mais $\rho = 0{,}67$, IC de 0,56 à 0,82, est au-dessus de 0,5. (4) est juste : 2,68 recherches par essai, contre 2,54 pour PPO et 1,18 pour le départ.
+
+\paragraph{Un « élargissement » que la fiabilisation explique, quelle que soit la notation.} Les deux verdicts ont la même cause que celui de GRPO : la courbe du départ monte encore à 32 essais. Pour SFT-départ, la fiabilisation pure calée au premier essai ($g = 1{,}70$ [1,62 ; 1,80]) prédit pass@32 à 0,759, et l'on observe 0,744 (écart $-0{,}015$ [$-0{,}042$ ; $+0{,}011$]). L'asymétrie de sélection, $+0{,}146$ [$+0{,}063$ ; $+0{,}237$], est celle qu'une fiabilisation de même facteur produit en moyenne ($+0{,}152$). La puissance, à un seul paramètre, suit toute sa courbe à 1,2 point près. Sa frontière ne bouge pas plus que le hasard (86,5 questions contre 86). Pour SFT-PPO ($g = 3{,}77$ [3,31 ; 4,34], le plus fort rapport d'échange du chapitre), la prédiction demande plus de 64 essais du départ : l'écart est d'au plus $-0{,}018$ [$-0{,}054$ ; $+0{,}020$], et l'asymétrie, $+0{,}158$, est très en deçà des $+0{,}346$ attendus. Sa frontière se redistribue (110 questions changent de statut contre 86 ; excès de 24, IC de 6,5 à 42), et $m(k)$ décroît de 3,77 à 1,65, comme pour l'agent PPO. Aucun des deux n'est donc au-dessus d'une fiabilisation. Avec F1 d'au moins 0,5, l'« élargissement » de SFT-PPO disparaît ($D(32) = +0{,}018$ [$-0{,}021$ ; $+0{,}057$]), mais celui de SFT-départ subsiste ($+0{,}040$ [$+0{,}004$ ; $+0{,}076$], 445 questions contre 425), de justesse ; il disparaît avec la correspondance souple ($-0{,}010$). Pour savoir si ce reste dépasse une fiabilisation, la prédiction a été recalculée avec la même notation pour le modèle et pour le départ (64 essais ; analyse ajoutée le 2 décembre, après ces résultats, \texttt{--notation f1}). Elle l'explique entièrement : avec $g = 1{,}72$ [1,65 ; 1,79], la fiabilisation pure prédit pass@32 à 0,893, et l'on observe 0,890 (écart $-0{,}003$ [$-0{,}027$ ; $+0{,}023$]) ; $m(k)$ reste plat (1,72 à $k = 1$, 1,64 à $k = 32$). SFT-PPO est en deçà (au plus $-0{,}032$ [$-0{,}062$ ; $-0{,}004$]). On retiendra surtout qu'un modèle entraîné sur ses propres réussites reçoit, sur ces questions, le même verdict que l'agent GRPO : ce verdict ne peut donc pas être porté au crédit du renforcement.
+
+\paragraph{Comment et à quel prix.} Le mécanisme se transporte aussi. SFT-PPO ramène les deux paragraphes utiles dans 74,0~\% de ses trajectoires (PPO 61,5~\%, départ 37,4~\%) et chaîne ses recherches dans 62,0~\% ; son gain se partage entre « trouver » ($+0{,}123$ [$+0{,}108$ ; $+0{,}138$]) et « lire » ($+0{,}096$ [$+0{,}073$ ; $+0{,}120$]). SFT-départ gagne encore surtout en « lire » ($+0{,}048$ [$+0{,}038$ ; $+0{,}056$]), mais aussi en « trouver » ($+0{,}034$ [$+0{,}029$ ; $+0{,}040$]), près de deux fois plus que sur HotpotQA. Les réponses se concentrent (4,5 et 10,8 réponses distinctes contre 15,5 pour le départ), et le vote majoritaire garde leur avantage (maj@32 0,517 et 0,405, contre 0,349 pour le départ et 0,456 pour PPO). À coût égal, les deux modèles l'emportent aux petits budgets de jetons et de recherches ; au plus grand budget, SFT-départ garde un avantage certifié dans les deux cas ($+0{,}060$ [$+0{,}022$ ; $+0{,}099$] en jetons, $+0{,}040$ [$+0{,}002$ ; $+0{,}077$] en recherches), pas SFT-PPO ($+0{,}040$ et $+0{,}010$, IC contenant 0). Par difficulté, SFT-PPO gagne sur toutes les classes ($+0{,}109$ sur les questions que le départ ne résout pas en 16 tirages) ; SFT-départ y gagne peu ($+0{,}019$ [$+0{,}009$ ; $+0{,}029$]) et surtout sur celles qu'il résolvait déjà parfois ($+0{,}164$ sur la classe 4--8/16). L'extrapolation au-delà de 32 essais ne montre pas d'avantage durable ($D(\infty) = -0{,}011$ et $+0{,}030$, IC contenant 0).
+
+\paragraph{Bilan.} Sur ces deux jeux, l'imitation de trajectoires réussies ne mémorise pas : elle obtient davantage que l'agent PPO hors de la distribution de ses traces, et les réussites du seul modèle de départ en donnent une bonne part. L'expérience reste limitée à un entraînement par source, et à un jeu de même nature (questions à deux étapes, passages de Wikipédia, même prompt) : c'est un déplacement modéré, non une généralisation à d'autres tâches (\texttt{analysis/sft\_partie2.py --type compositional}).
+
+\section{À 7 milliards de paramètres : pas de gain au premier essai (sessions 14 à 20)}\label{sec:7b-p2}
+
+La seule paire Instruct de la version 0.3 à 7 milliards de paramètres est GRPO : \texttt{Qwen2.5-7B-Instruct} contre \texttt{SearchR1-nq\_hotpotqa\_train-qwen2.5-7b-it-em-grpo-v0.3} (vérifié sur Hugging Face le 24 novembre ; il n'existe pas de PPO Instruct en v0.3 à cette taille). Le protocole est celui de la session 1 (500 ponts, graine 42, 32 tirages, $T = 4$), le modèle étant réparti sur les deux T4. Le modèle de départ tire deux fois 32 essais (sessions 16 à 19), soit 64 essais par question. L'amendement du 24 novembre, écrit avant toute donnée 7B, prévoyait : H1 soutenue ; H2 « fiabilisation seule » ; un facteur de cotes et un $m(1)$ plus grands qu'à 3B, puisque l'article de Search-R1 rapporte un gain plus fort à 7B ; pass@32 à moins de 3 points de la prédiction de la fiabilisation pure.
+
+\begin{table}[h]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccccc}\toprule
+Agent 7B & Sans rép. & pass@1 & $D(1)$ [IC 95~\%] & $D(32)$ [bande simult.] & Frontière & Verdicts H1 ; H2 & $g = m(1)$ & pass@32 obs. $-$ prédit\\\midrule
+Boucle gelée & 17,2~\% & 0,403 & $-0{,}004$ [$-0{,}029$ ; $+0{,}021$] & $-0{,}020$ [$-0{,}057$ ; $+0{,}017$] & 341 contre 351 & non ; indéterminé & $\leq 1$ [$\leq 1$ ; 1,15] & $\geq -0{,}019$ [$-0{,}047$ ; $+0{,}009$]\\
+Boucle officielle (reprise) & 11,5~\% & 0,425 & $+0{,}018$ [$-0{,}005$ ; $+0{,}042$] & $-0{,}016$ [$-0{,}052$ ; $+0{,}020$] & 343 contre 351 & non ; indéterminé & 1,16 [1,00 ; 1,35] & $-0{,}020$ [$-0{,}047$ ; $+0{,}006$]\\\bottomrule
+\end{tabular}}
+\caption{Paire 7B, 500 ponts, 32 tirages, $T = 4$. Départ \texttt{Qwen2.5-7B-Instruct} : 1,6~\% sans réponse, pass@1 0,407, pass@32 0,702 (graine 0) ; sur 64 essais, pass@1 0,405, pass@32 0,701, pass@64 0,724. « Reprise » : les tirages arrêtés sur une action invalide reprennent avec le message de la boucle officielle (amendement du 1er décembre, session 20). Quand l'agent est sous le départ au premier essai, $g$ n'est connu que par une borne ($\leq 1$), et l'écart à la fiabilisation pure aussi.}\label{tab:7b-p2}
+\end{table}
+
+\paragraph{Verdict gelé : l'agent ne bat pas son départ.} L'agent 7B réussit au premier essai aussi souvent que son modèle de départ (0,403 contre 0,407), et un peu moins souvent à 32 essais (0,682 contre 0,702). Il gagne 25 questions à la frontière et en perd 35 (McNemar $p = 0{,}25$). H1 n'est pas soutenue et H2 est « indéterminé » (tableau~\ref{tab:7b-p2}). Trois des quatre prédictions sont fausses : H1, « fiabilisation seule » (qui suppose H1) et le gain plus fort qu'à 3B (facteur de cotes 0,98 contre 1,36). Seule la loi des essais équivalents tient : un agent qui ne gagne rien au premier essai ne gagne rien non plus à 32 essais, et la fiabilisation pure, avec $g \leq 1$, le prédit.
+
+\paragraph{Un défaut de format, trouvé après coup.} L'agent 7B termine sans réponse au format dans 17~\% de ses tirages, contre 1,6~\% pour son départ et 0,6~\% pour l'agent GRPO 3B. Presque tous ces tirages s'arrêtent au premier tour, et dans 2~563 trajectoires sur 16~000, l'agent écrit « \texttt{=search>} » au lieu de « \texttt{<search>} », une faute qui n'apparaît que dans 12 trajectoires de l'agent 3B. La boucle gelée arrête alors la trajectoire. La boucle officielle de Search-R1 (\texttt{generation.py}) répond au contraire par un message (« \emph{My previous action is invalid}… \emph{Let me try again} ») qui consomme un tour, et le modèle continue. Cet écart à la boucle officielle était connu et écrit dans le code ; il était sans effet à 3B. Pour mesurer ce qu'il coûte, un amendement écrit avant la reprise (1er décembre) a fait reprendre chacun des 2~735 tirages concernés à l'endroit de l'action invalide, avec le message officiel, en laissant intacts les autres tirages, qui n'ont jamais rencontré d'action invalide et seraient identiques dans la boucle officielle. Le résultat est donc un tirage de la boucle officielle, obtenu en 37 minutes de GPU au lieu de deux sessions. Le contrôle le confirme : les 13~265 tirages non repris sont identiques aux originaux.
+
+\paragraph{La boucle officielle ne change pas le verdict.} Sur les 2~735 tirages repris, 917 aboutissent à une réponse, et 1~544 enchaînent les quatre actions invalides permises : l'agent écrit encore « \texttt{=search>} », puis « \texttt{.answer>} ». C'est presque toujours le premier caractère de la balise qui est abîmé. Une cause numérique (calcul en fp16 sur T4, quand le modèle a été entraîné en bf16) est plausible mais n'a pas été vérifiée, faute de GPU compatible bf16 dans le budget. Avec la reprise, l'agent passe à 0,425 au premier essai : $D(1) = +0{,}018$, IC de $-0{,}005$ à $+0{,}042$. H1 n'est toujours pas soutenue, et H2 reste « indéterminé » ($D(32) = -0{,}016$). Des trois prédictions de l'amendement, seule « pas d'élargissement » tient ; « H1 soutenue » et « pass@1 entre 0,43 et 0,49 » sont fausses. Même dans la boucle officielle, le renforcement n'apporte à 7B qu'un gain au premier essai d'au plus 4 points, et aucun gain de frontière. La notation ne change rien non plus : avec F1 d'au moins 0,5, le verdict reste « indéterminé » pour les deux versions de l'agent ($D(32) = -0{,}010$ et $-0{,}008$) ; la correspondance souple, qui favorise le départ plus verbeux, va jusqu'au rétrécissement, et seule la simple mention de la réponse dans le texte donne à l'agent repris une « fiabilisation seule » (tableau~\ref{tab:ann-notation} ; les balises réparées n'aident pas, car le motif de réparation ne reconnaît pas « \texttt{.answer>} »).
+
+\IfFileExists{\genere/passk_7b-it-em-grpo-relance_bridge_T4_chat_q42.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/passk_7b-it-em-grpo-relance_bridge_T4_chat_q42.pdf}
+\caption{Paire 7B dans la boucle officielle (reprise des actions invalides) : pass@$k$ (gauche) et écart apparié $D(k)$ avec IC ponctuels et bande simultanée (droite). Les courbes de l'agent et du départ se confondent.}\label{fig:7b-p2}
+\end{figure}}{}
+
+\paragraph{Pourquoi : le départ 7B cherche déjà bien.} La décomposition « trouver / lire » de la section~\ref{sec:apprend-p2} donne la raison la plus simple. Le départ 7B ramène les deux paragraphes utiles dans 47,0~\% de ses trajectoires, contre 32~\% pour le départ 3B et 54~\% pour les agents 3B : il fait déjà presque ce que le renforcement apprend au 3B. L'agent repris les ramène dans 53,5~\% des cas. Ce gain de recherche est certifié mais petit ($+0{,}018$ d'EM, IC de 0,010 à 0,028), et la lecture n'apporte rien ($+0{,}001$, de $-0{,}020$ à $+0{,}022$). La marge du renforcement tient donc à ce que le modèle de départ ne sait pas encore faire. À 3B, le départ cherche mal, et le renforcement lui apprend à chercher ; à 7B, il cherche déjà bien, et le renforcement n'a presque rien à apporter dans cet environnement fermé de dix paragraphes. Cette explication est exploratoire : elle repose sur une seule paire par taille (détails en annexe, tableau~\ref{tab:ann-recherche}).
+
+\paragraph{Concentration sans gain.} L'agent concentre ses réponses comme à 3B : 3,4 réponses distinctes sur 32 (3,0 dans la boucle gelée), contre 7,8 pour le départ ; il chaîne un peu plus ses recherches (11,2~\% des trajectoires contre 6,3~\%). Mais cette concentration ne se traduit pas en vote majoritaire : maj@32 vaut 0,530 contre 0,517 ($+0{,}013$, IC de $-0{,}021$ à $+0{,}046$). Sur les 35 questions que l'agent de la boucle gelée perd à la frontière, il s'effondre sur une réponse fausse répétée dans 71~\% des cas. Le renforcement a resserré la distribution des réponses sans la déplacer vers la bonne.
+
+\paragraph{Bilan.} La question de ce chapitre suppose un gain au premier essai à décomposer. À 7B, il n'y en a presque pas : l'agent GRPO de Search-R1 ne fait pas mieux que \texttt{Qwen2.5-7B-Instruct} dans notre environnement, ni dans notre boucle ni dans la boucle officielle. Ce résultat ne contredit pas la conclusion principale (aucun élargissement), mais il en borne la portée : le gain de fiabilité mesuré à 3B dépend de la taille et de ce que le modèle de départ sait déjà faire. Il rappelle aussi qu'un écart de harnais sans effet à une taille peut en avoir à une autre, et qu'il faut mesurer le taux de sorties mal formées avant de comparer deux modèles.
+
+\section{Ce que le renforcement apprend : surtout à chercher}\label{sec:apprend-p2}
+
+L'agent gagne au premier essai sur les ponts. Cette section cherche d'où vient ce gain : de la recherche (trouver les deux paragraphes utiles) ou de la lecture (en tirer la réponse), et ce qu'il coûte. « Chercher » désigne ici tout le processus qui mène aux passages : décider de lancer ou de relancer une recherche, planifier ce que l'on cherche, et formuler la requête ; pas seulement le texte de la requête.
+
+\paragraph{Dans ses trajectoires naturelles, l'agent trouve mieux ; il ne lit pas mieux.} HotpotQA désigne, pour chaque question, ses deux paragraphes utiles. En recalculant les passages ramenés par les requêtes de chaque trajectoire, on sait si l'agent les a trouvés. Sur les ponts, les agents ramènent les deux paragraphes utiles dans 54~\% de leurs trajectoires, le modèle de départ dans 32~\%. Une décomposition contrefactuelle exacte de l'écart d'EM (même principe que la partie~1, mais avec les vrais paragraphes utiles) attribue tout le gain au fait de trouver : $+0{,}064$ (IC à 95~\% par rééchantillonnage des questions : 0,053 à 0,077) pour PPO comme pour GRPO, contre $+0{,}001$ ($-0{,}022$ à $0{,}020$) et $-0{,}025$ ($-0{,}042$ à $-0{,}009$) pour « lire ». Quand ils ont trouvé \emph{et} répondu, les agents répondent juste un peu plus souvent (0,56 et 0,49 contre 0,46), mais ils ne répondent pas dans 14 à 20~\% des trajectoires où les paragraphes sont là, ce qui annule ce gain. Ce résultat inverse la conclusion de la partie~1 (« l'avantage se joue à la lecture »), qui comparait des agents et des harnais issus de modèles de départ différents, sur d'autres jeux et un autre corpus : à modèle de départ identique, le renforcement apprend d'abord à chercher. La figure~\ref{fig:entonnoir} suit les trajectoires étape par étape.
+
+\IfFileExists{\genere/entonnoir_ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/entonnoir_ponts.pdf}
+\caption{Exploratoire. Entonnoir des trajectoires (ponts, $T = 4$) : part qui cherche, qui ramène les deux paragraphes utiles, qui les ramène et répond, qui les ramène, répond et répond juste ; dernière colonne : EM sur toutes les trajectoires. L'écart naît à la deuxième étape (trouver) ; l'agent perd ensuite une partie de son avance en ne répondant pas.}\label{fig:entonnoir}
+\end{figure}}{} Autres traits de l'agent PPO : sa première requête est la question recopiée dans 36~\% des cas, et 12~\% de ses requêtes répètent une requête précédente (moins de 1~\% pour les autres modèles).
+
+\paragraph{Un « impôt » de sorties sans réponse.} Environ 20~\% des trajectoires des agents se terminent sans réponse, contre 2~\% pour le modèle de départ (tableau~\ref{tab:runs}). Les causes diffèrent : l'agent GRPO produit des sorties mal formées (15 à 19~\%), l'agent PPO voudrait une cinquième recherche et bute sur le budget $T = 4$ (14 à 24~\%) ; avec huit recherches permises, son taux de sorties sans réponse tombe à 8,6~\% (session~7). En corrigeant le classement des statuts, une erreur de notre code est apparue : toute trajectoire contenant une balise de recherche était comptée « budget épuisé », même quand la recherche avait été faite. Le classement a été corrigé le 13 novembre ; l'EM n'en dépend pas.
+
+\paragraph{L'agent chaîne ses recherches.} Une question de pont demande de lire un premier paragraphe pour savoir quoi chercher ensuite : « dans quel pays est né le réalisateur du film X ? » oblige à trouver le réalisateur avant de chercher sa naissance. On dit qu'une trajectoire \emph{chaîne} quand une requête de rang 2 ou plus nomme l'entité pont (le titre d'un paragraphe utile absent de la question) alors qu'une requête antérieure a déjà ramené l'autre paragraphe utile (figure~\ref{fig:chainage}). La mesure, par chaîne de caractères, est minorée (une reformulation de l'entité n'est pas comptée). Le modèle de départ chaîne dans 2,8~\% de ses trajectoires, l'agent PPO dans 19,0~\% et l'agent GRPO dans 9,6~\% (écarts appariés de $+16{,}2$ et $+6{,}8$ points, tableau~\ref{tab:diversite}). Le modèle de départ lance rarement une deuxième requête (12~\% des trajectoires, contre 71~\% pour PPO) ; quand il chaîne, il réussit aussi bien que l'agent (EM 0,58 contre 0,53). Ce n'est pas un effet causal : le chaînage se produit plus souvent sur les questions où le premier paragraphe est trouvé. Mais cela précise ce que le renforcement apprend : moins à mieux chercher une fois lancé qu'à lancer la deuxième recherche, celle qui exploite le premier paragraphe.
+
+\begin{figure}[h]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\small, node distance=0.55cm,
+ b/.style={draw, rounded corners=3pt, align=center, minimum height=1.05cm, inner sep=4pt, fill=white},
+ r/.style={b, fill=blue!8}, p/.style={b, fill=gray!12}, fl/.style={-{Stealth[length=2mm]}, thick}]
+\node[b, text width=2.9cm] (q) {Question\\{\footnotesize nomme l'entité $A$}};
+\node[r, right=of q, text width=2.2cm] (r1) {Requête 1\\{\footnotesize « $A$ … »}};
+\node[p, right=of r1, text width=3.4cm] (pa) {Paragraphe $A$\\{\footnotesize mentionne\\l'entité pont $B$}};
+\node[r, right=of pa, text width=2.2cm, draw=blue!70, very thick] (r2) {Requête 2\\{\footnotesize « $B$ … »}};
+\node[p, right=of r2, text width=2.4cm] (pb) {Paragraphe $B$\\{\footnotesize contient la réponse}};
+\node[b, right=of pb, text width=1.6cm] (rep) {Réponse};
+\draw[fl] (q) -- (r1); \draw[fl] (r1) -- (pa); \draw[fl] (pa) -- (r2); \draw[fl] (r2) -- (pb); \draw[fl] (pb) -- (rep);
+\draw[decoration={brace, amplitude=5pt}, decorate, thick, gray] ([yshift=3pt]pa.north west) -- ([yshift=3pt]r2.north east)
+ node[midway, above=6pt, align=center, font=\footnotesize] {chaînage : la requête 2 nomme $B$, absent de la question,\\après que le paragraphe $A$ a été ramené};
+\node[align=left, anchor=north west, font=\footnotesize] at ([yshift=-0.2cm]q.south west) {départ 2,8~\% \quad PPO 19,0~\% \quad GRPO 9,6~\%\\des trajectoires};
+\end{tikzpicture}}
+\caption{Le chaînage des requêtes sur une question de pont, et sa fréquence chez chaque modèle (ponts, $T = 4$).}\label{fig:chainage}
+\end{figure}
+
+\subsection{H3 : lecture croisée (session 5, secondaire)}
+
+\paragraph{Protocole prévu.} Chaque modèle reçoit les requêtes d'un chercheur et les passages qu'elles ramènent (8 trajectoires par question de la session 1, raisonnement retiré), puis répond sans chercher davantage ; une tentative de recherche compte comme un échec. Les sept cases ont été exécutées sur les 500 questions de pont (environ 23~000 lectures). Les trajectoires de chercheur sans aucune recherche n'ont pas de plan à transmettre et sont écartées ; pour 8 questions, l'agent PPO ne cherche dans aucun de ses 8 premiers tirages, d'où 492 questions pour cette paire.
+
+\paragraph{Résultat prévu : H3 non soutenue, mais pour une raison imprévue.} L'« avantage de lecture » des agents est négatif ($-0{,}069$ pour GRPO, $-0{,}291$ pour PPO). La cause n'est pas la lecture : sans son propre raisonnement, l'agent PPO veut presque toujours chercher encore. Il ne répond que dans 3 à 5~\% des lectures, y compris devant ses propres recherches, alors qu'il répondait dans 80~\% de ses trajectoires complètes. L'agent GRPO répond dans 45 à 63~\% des cas, le modèle de départ dans 82 à 96~\%. Quand l'agent répond, il répond juste plus souvent (EM de 0,43 à 0,53 contre 0,32 à 0,38), mais ces réponses sont sélectionnées. Le protocole mesurait donc surtout la propension à chercher encore. Ce constat a sa valeur : la décision d'arrêter de chercher semble portée par le raisonnement écrit de l'agent, pas par les passages qu'il a sous les yeux.
+
+\paragraph{Ce qui reste interprétable : l'avantage de recherche.} Avec le modèle de départ comme lecteur, qui répond presque toujours, les plans de recherche des agents valent plus que les siens : EM 0,356 (plans de PPO) et 0,344 (plans de GRPO) contre 0,267 et 0,269 (ses propres plans), soit 8 à 9 points. L'agent cherche mieux. Ce résultat nuance la partie~1, qui attribuait l'essentiel de l'écart à la lecture par une décomposition sans expérience.
+
+\paragraph{Variante « réponse forcée » (amendement après la session 5, exploratoire).} Chaque lecture sans réponse est complétée en imposant la balise de réponse après ce que le lecteur a écrit (session 6, environ 10~000 lectures complétées). Toutes les lectures finissent alors par une réponse, dans les quatre cases.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcc}\toprule
+EM (réponse forcée) & chercheur : départ & chercheur : agent\\\midrule
+\multicolumn{3}{l}{\emph{Paire PPO (492 questions)}}\\
+lecteur : départ & 0,295 & 0,363\\
+lecteur : agent & 0,334 & 0,420\\
+\multicolumn{3}{l}{\emph{Paire GRPO (500 questions)}}\\
+lecteur : départ & 0,297 & 0,363\\
+lecteur : agent & 0,350 & 0,407\\\bottomrule
+\end{tabular}
+\caption{Exploratoire. Lecture croisée avec réponse forcée : 8 trajectoires de chercheur par question, raisonnement du chercheur retiré.}\label{tab:lecture}
+\end{table}
+
+Avec une réponse forcée, les deux effets sont positifs (tableau~\ref{tab:lecture}). À plans de recherche identiques, l'agent lit mieux : $+0{,}048$ (IC à 95~\% : 0,031 à 0,065) pour PPO, $+0{,}049$ (0,034 à 0,064) pour GRPO. À lecteur identique, ses plans valent plus : $+0{,}077$ (0,054 à 0,099) et $+0{,}061$ (0,044 à 0,078). La lecture pèse environ 40~\% de l'écart, la recherche 60~\% ; l'interaction n'est pas distinguable de 0.
+
+\paragraph{Les trois mesures se rejoignent.} La décomposition par les paragraphes utiles (ci-dessus), la lecture croisée prévue et sa variante forcée racontent la même histoire. Le renforcement améliore nettement la recherche. Il améliore aussi la lecture, mais ce gain ne se voit que si l'on oblige l'agent à répondre : dans ses trajectoires naturelles, l'agent renonce à répondre dans 14 à 20~\% des cas où il a pourtant les deux paragraphes utiles, et cette perte annule le gain de lecture. La variante forcée a été ajoutée après avoir vu la session~5 ; elle reste exploratoire.
+
+\paragraph{Un travail parallèle : CO-GRAFT.} \citet{chandradevan2026cograft}, en prépublication depuis le 23 novembre 2026, étudient les mêmes checkpoints publics par une autre méthode : l'agent et son modèle de départ écrivent ensemble une trajectoire, chacun tenant certains des quatre rôles (raisonnement, décision de chercher ou de répondre, texte de la requête, extraction de la réponse), et les 16 combinaisons donnent la part de chaque rôle dans le gain (valeurs de Shapley ; une génération déterministe par question, 1~000 questions, moteur E5 sur 21 millions de passages). Pour nos deux paires (Qwen2.5-3B-Instruct, HotpotQA), le gain d'EM de l'agent (12,9 points pour GRPO, 11,3 pour PPO) va surtout au raisonnement (69 et 84~\%), puis à la réponse (15 et 18~\%) et à la décision (12 et 7~\%), presque pas au texte de la requête (4 et $-9$~\%). Ce résultat ne contredit pas le nôtre : leur « raisonnement » contient la planification de la recherche. Dans nos trajectoires, 65 à 71~\% des mots d'une requête absents de la question figurent déjà dans le raisonnement qui la précède (73 à 84~\% pour les relances), et 65 à 74~\% des requêtes y sont annoncées en entier, pour tous les modèles, départ compris (\texttt{analysis/requetes\_raisonnement\_partie2.py}) : qui écrit le raisonnement décide de l'essentiel de la requête. Ce qui sépare l'agent du départ n'est pas le texte de ses requêtes mais leur nombre : 1,5 requête de relance par trajectoire pour PPO, contre 0,14 pour le départ. Leur contrôle à budget fixe va dans le même sens (imposer deux recherches égale l'agent PPO à un point près sur HotpotQA : une profondeur de recherche apprise). Un point diverge : chez eux, donner au modèle de départ les passages ramenés par l'agent PPO n'ajoute qu'au plus 3 points, quand notre lecture croisée en donne 8 à 9 (et 7,7 avec réponse forcée). Les interventions diffèrent (chez nous, le départ lit les requêtes et les passages de l'agent ; chez eux, il garde son raisonnement et reçoit des passages fixés), comme le moteur (dans notre environnement fermé, trouver est le goulot) et le nombre de tirages ; nous ne pouvons pas dire laquelle de ces différences explique l'écart. Ce travail n'a pas été relu par des pairs, ne donne pas d'intervalles de confiance dans les parties que nous avons pu lire, et son affirmation principale (« la requête ne dépasse jamais 15~\% du gain ») est contredite par deux lignes de ses propres tableaux (16~\%). Il ne mesure ni pass@$k$ ni la frontière, et ne touche donc pas la conclusion de ce chapitre.
+
+\paragraph{Un contrepoint : en moteur ouvert, la lecture compte davantage.} \citet{liu2026gca} entraînent eux-mêmes un agent Search-R1 à partir de Qwen2.5-3B-Instruct, avec le moteur ouvert habituel (E5 sur Wikipédia 2018, trois passages par recherche, sept jeux de questions). En moyenne sur les sept jeux, la part des questions dont la réponse figure dans les passages ramenés passe de 43,0 à 45,8~\% seulement, alors que la justesse quand elle y figure passe de 55,3 à 66,0~\% : là, le renforcement améliore surtout l'usage de ce qui est trouvé. Leur mesure de la présence (la réponse apparaît-elle dans un passage ?) est plus lâche que nos paragraphes utiles, leur agent n'est pas le checkpoint public, et une seule génération déterministe est évaluée. La différence de moteur est la plus plausible : dans notre environnement fermé de dix paragraphes, trouver les deux paragraphes utiles est le goulot, que la question seule ne franchit que pour 45~\% des questions de pont ; dans un moteur ouvert, la réponse est souvent ramenée d'emblée, et ce qui reste à apprendre est de s'en servir. Notre partie~1, en moteur ouvert, concluait aussi à la lecture. Ce que le renforcement apprend dépend donc de ce qui manque au modèle de départ \emph{dans l'environnement considéré}, comme le suggère aussi la paire 7B (section~\ref{sec:7b-p2}).
+
+
+
+\section{Solidité du verdict}\label{sec:solidite-p2}\label{sec:exploratoire-p2}
+
+Cette section demande si la réponse du chapitre tient : ce que les intervalles du test principal excluent, combien de questions il faudrait pour trancher, si le verdict dépend de la notation, s'il se reproduit sur d'autres questions, s'il change à coût égal ou avec un budget de recherche plus large. Comme les sections~\ref{sec:equivalents-p2} et~\ref{sec:frontiere-p2}, ces analyses ont été écrites après avoir vu les résultats principaux et décrivent sans tester, sauf mention d'un amendement écrit avant les données.
+
+\paragraph{Ce que les données excluent.} Ne pas rejeter l'absence d'élargissement ne prouve pas son absence. La bande simultanée donne une borne : à $k = 32$, l'écart de pass@32 est au plus de $+0{,}052$ pour PPO et $+0{,}047$ pour GRPO (borne haute de la bande à 95~\%), soit au plus 26 et 24 questions sur 500 ; avec l'intervalle ponctuel, moins exigeant, $+0{,}045$ et $+0{,}040$. Un élargissement de l'ordre du gain au premier essai de l'agent PPO ($+0{,}065$) est donc exclu ; un élargissement de quelques points ne l'est pas. Notre étude est trop petite pour trancher entre « pas d'élargissement » et « élargissement de 2 à 4 points » : c'est la place du sous-ensemble difficile.
+
+\paragraph{Puissance : combien de questions pour trancher ?} La règle « élargissement » exige, à $k = 32$, $D(32)/\hat\sigma > q$, où $q \approx 2{,}4$ est le quantile de la bande simultanée et $\hat\sigma = s/\sqrt{N}$, $s \approx 0{,}40$ étant l'écart-type mesuré de $d_i(32)$ par question. Pour un écart vrai $\delta$, la puissance vaut environ $\Phi(\delta\sqrt{N}/s - q)$. Avec nos 500 questions, un élargissement vrai de 3 points n'avait que 25~\% de chances d'être déclaré (46~\% pour 4 points, 67~\% pour 5) ; pour 80~\%, il faudrait environ 1~800 questions (3 points), 1~000 (4 points) ou 650 (5 points). Notre étude pouvait détecter un élargissement de l'ordre du gain au premier essai, pas un élargissement de 2 ou 3 points : c'est la limite à garder en tête en lisant « fiabilisation seule ». L'essai équivalent, lui, ne dépend pas de cette limite : il dit que l'écart restant à 32 essais est celui d'une fiabilisation.
+
+\paragraph{Le verdict ne dépend pas de la notation du format.} En lisant les sorties sans réponse de l'agent GRPO, on trouve souvent la bonne réponse, déclarée hors des balises attendues : entités HTML (« \&lt;answer\&gt; »), tableau, chevrons typographiques. La notation stricte de Search-R1 les compte fausses. Deux notations de sensibilité ont été appliquées, par la même règle, aux deux modèles de chaque paire. La « réparation » récupère seulement une déclaration de réponse mal balisée, puis applique l'EM habituelle : elle relève l'EM de l'agent GRPO de 0,289 à 0,314 sur les ponts et de 0,390 à 0,439 sur les comparaisons, et ne change presque rien pour les autres modèles. Le verdict reste « fiabilisation seule » sur les ponts pour les deux agents ($D(32)$ de $+0{,}012$ et $+0{,}010$, bande simultanée contenant 0) ; seul change le gain de GRPO au premier essai, qui passe à $+0{,}063$ sur les ponts et devient positif sur les comparaisons ($+0{,}064$). Une notation bien plus indulgente, qui crédite toute \emph{mention} de la bonne réponse dans le texte, donnerait un « élargissement » partout ; elle n'est pas équitable, car elle profite au modèle qui produit le plus de trajectoires sans réponse et de longs raisonnements, c'est-à-dire aux agents, et n'est rapportée que comme borne haute (\texttt{analysis/sensibilite\_format\_partie2.py}). Deux notations plus tolérantes envers la formulation ont été ajoutées après la session~4, toujours avec la même règle pour les deux modèles. La correspondance « souple » de la partie~1 (la référence apparaît en mots entiers dans la réponse balisée) se révèle inéquitable ici : le modèle de départ répond par une phrase entière bien plus souvent que les agents (plus de 10 mots dans 10~\% de ses réponses sur les ponts et 19~\% sur les comparaisons, contre 1 à 2~\% pour les agents, entraînés sur l'EM), et une phrase qui nomme les deux entités d'une comparaison est créditée même quand elle désigne la mauvaise ; elle donnerait un « rétrécissement » partout et n'est pas retenue. La notation F1 d'au moins 0,5 avec une référence accepte les variantes (« Mineola » pour « Mineola, New York ») et pénalise la verbosité dans les deux sens : avec elle, le verdict principal reste « fiabilisation seule » pour les deux paires (frontière 434 et 436 contre 436), et les comparaisons restent sans gain.
+
+\paragraph{La loi des essais équivalents sous F1.} Les prédictions de la fiabilisation pure (section~\ref{sec:equivalents-p2}) ont été recalculées avec la notation F1 d'au moins 0,5, pour le modèle comme pour le départ (64 essais du départ dans les deux jeux ; analyse exploratoire ajoutée le 2 décembre, \texttt{analysis/equivalents\_partie2.py --notation f1} ; tableau~\ref{tab:ann-equivalents-f1}). Sur les neuf modèles et jeux, aucun pass@32 observé ne dépasse la prédiction : l'écart observé moins prédit va de $-0{,}010$ à $-0{,}026$ sur HotpotQA (agents à $T = 4$ et $T = 8$, modèles SFT), et sur 2WikiMultiHopQA de $-0{,}003$ (SFT-départ) et $-0{,}015$ (GRPO, IC de $-0{,}040$ à $+0{,}011$) à $-0{,}070$ (PPO, IC de $-0{,}100$ à $-0{,}039$). Les rapports d'échange au premier essai changent peu ($g$ de 1,22 à 2,71). Sous F1, $m(k)$ baisse aux grands $k$ pour presque tous les modèles (par exemple de 1,43 à 0,96 pour l'agent PPO sur HotpotQA) : la notation indulgente rend au départ des réponses presque justes, ce qui accentue la redistribution. Seul SFT-départ sur 2WikiMultiHopQA garde un $m(k)$ plat (1,72 puis 1,64). La conclusion ne dépend donc pas de la notation : sous F1 comme sous EM, aucun modèle ne fait mieux, à 32 essais, que son départ uniformément fiabilisé.
+
+\paragraph{Réplication sur 1~000 questions nouvelles, à 16 essais.} Après la session~8 (présélection du contrôle miroir, section~\ref{sec:frontiere-p2}), les trois modèles ont chacun 16 tirages sur les 1~000 questions de pont du vivier, disjointes de l'échantillon principal : un second échantillon indépendant, deux fois plus grand, mais à 16 essais seulement. Les mêmes règles, appliquées à $k = 16$, y donnent « élargissement » pour les deux agents : $D(16) = +0{,}037$ (PPO, bande simultanée de $+0{,}007$ à $+0{,}067$) et $+0{,}035$ (GRPO, $+0{,}007$ à $+0{,}063$) ; l'agent résout au moins une fois 693 et 691 questions, contre 656. Sur l'échantillon principal, l'écart à $k = 16$ était plus faible ($+0{,}019$ et $+0{,}024$, bande contenant 0), mais les deux estimations ne diffèrent pas plus que le hasard ne le permet ($z = 0{,}89$ et $0{,}64$). Réunis (1~500 questions), ils donnent un écart qui se referme sans s'annuler à 16 essais : de $+0{,}071$ à $k = 1$ à $+0{,}031$ à $k = 16$ pour PPO, de $+0{,}034$ à $+0{,}031$ pour GRPO, bande simultanée à $k = 16$ de $+0{,}008$ à $+0{,}054$ et de $+0{,}010$ à $+0{,}052$ (\texttt{analysis/replication\_partie2.py}). Le verdict du plan est fixé à 32 essais, et à 32 essais l'échantillon principal ne montre plus que $+0{,}010$ et $+0{,}008$ ; le vivier, à 16 tirages, ne permet pas de le prolonger. La conclusion « fiabilisation seule » doit donc être lue avec son horizon : à 16 essais, l'agent garde une avance d'environ 3 points de questions résolues ; elle se réduit encore entre 16 et 32 essais, sans que nous puissions dire si elle disparaît.
+
+\paragraph{À coût égal, l'avantage disparaît.} pass@k compare les modèles à nombre d'essais égal, mais un essai de l'agent coûte plus cher : sur les ponts, il génère 268 jetons (PPO) et 357 (GRPO) contre 217 pour le modèle de départ, et lance 2,17 et 1,32 recherches contre 0,89. À budget égal, le modèle de départ peut donc tenter plus d'essais. On compare alors pass@budget : pour un budget $B$, chaque modèle dispose de $B / c_m$ essais, $c_m$ étant son coût moyen par essai (estimateur sans biais interpolé entre entiers, mêmes bandes simultanées ; \texttt{analysis/cout\_partie2.py}). À budget de jetons égal, l'agent PPO ne garde qu'un petit avantage aux plus petits budgets ($+0{,}029$, bande de $+0{,}002$ à $+0{,}056$, quand il dispose d'un essai et le modèle de départ de 1,24), qui s'efface ensuite ; l'agent GRPO fait \emph{moins bien} que son modèle de départ aux petits budgets ($-0{,}045$, de $-0{,}065$ à $-0{,}025$). Si l'on paie à la recherche, comme avec un moteur facturé à l'appel, l'agent PPO perd partout ($-0{,}084$ à $-0{,}053$, perte certifiée sur toute la grille) : avec 2,4 fois plus de recherches par essai, il n'en tire pas 2,4 fois plus de réussite. Sur les comparaisons, les deux agents perdent aux petits budgets, quelle que soit la mesure du coût (figure~\ref{fig:cout-p2}). Les jetons lus (les passages insérés dans le contexte) ne sont pas comptés ; l'agent en lit davantage, et la comparaison lui est donc plutôt favorable. Le gain au premier essai, qui est le résultat confirmatoire, s'achète par un surcoût qui l'annule presque.
+
+\IfFileExists{\genere/cout_ponts.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/cout_ponts.pdf}
+\caption{Exploratoire. Ponts, $T = 4$ : écart de pass@budget entre agent et départ quand chaque modèle dispose du même budget de jetons générés (gauche) ou de recherches (droite), avec bande simultanée à 95~\%. Entre parenthèses, le coût d'un essai de l'agent rapporté à celui du modèle de départ.}\label{fig:cout-p2}
+\end{figure}}{}
+
+\paragraph{Avec huit recherches au lieu de quatre (session~7, exploratoire).} À $T = 4$, l'agent PPO bute sur le budget dans 14 à 24~\% de ses trajectoires. La session~7 refait l'échantillon principal avec $T = 8$ pour l'agent PPO et son modèle de départ (mêmes 500 questions, 32 tirages ; tableau~\ref{tab:budget}). Le modèle de départ ne change pas : il lance 0,90 recherche par essai et n'atteint presque jamais la limite, si bien que ses runs à $T = 4$ et $T = 8$ sont deux tirages du même comportement. L'agent, lui, profite du budget : ses sorties sans réponse tombent de 19,2 à 8,6~\%, il lance 2,46 recherches par essai au lieu de 2,17, et son EM passe de 0,315 à 0,351. Appliquée à la paire $T = 8$, la règle du plan donne « élargissement » : $D(32) = +0{,}044$, bande simultanée de $+0{,}003$ à $+0{,}085$, frontière 359 contre 337 (McNemar $p = 0{,}013$). Ce verdict est fragile. Le run du modèle de départ à $T = 8$ a tiré une frontière basse : face à son propre run à $T = 4$, de même comportement, il perd 9 questions ($D(32) = -0{,}018$), et l'agent à $T = 8$ face au départ à $T = 4$ ne donne plus que « fiabilisation seule » ($D(32) = +0{,}026$, bande contenant 0). L'estimation la plus précise réunit les 64 essais du modèle de départ : l'écart de pass@32 vaut alors $+0{,}036$ pour l'agent à $T = 8$ (IC ponctuel de $+0{,}006$ à $+0{,}066$), contre $+0{,}020$ ($-0{,}012$ à $+0{,}051$) à $T = 4$. Un budget plus large augmente donc surtout le gain au premier essai (de $+0{,}065$ à $+0{,}10$) et laisse à 32 essais un écart de 3 à 4 points, du même ordre que celui de la réplication à 16 essais. La section~\ref{sec:equivalents-p2} montre que cet écart est exactement celui que prédit une fiabilisation pure. Le coût change aussi : à $T = 8$, un essai de l'agent génère 1,32 fois plus de jetons que le modèle de départ et lance 2,7 fois plus de recherches. À budget de jetons égal, l'agent garde un avantage certifié aux petits budgets ($+0{,}056$, bande de $+0{,}028$ à $+0{,}084$), qui se réduit à $+0{,}028$ (bande contenant 0) aux plus grands ; à budget de recherches égal, il perd toujours ($-0{,}063$ aux petits budgets, perte certifiée). La session~7 était une sensibilité optionnelle : ces analyses sont exploratoires, hors de la famille corrigée par Holm.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm}crrl}\toprule
+Comparaison & Frontière & $D(1)$ & $D(32)$ & Verdict (règle du plan)\\\midrule
+PPO $T = 4$ contre départ $T = 4$ & 351 / 346 & $+0{,}065$ & $+0{,}010$ & fiabilisation seule\\
+PPO $T = 8$ contre départ $T = 8$ & 359 / 337 & $+0{,}102$ & $+0{,}044$ & élargissement\\
+PPO $T = 8$ contre départ $T = 4$ & 359 / 346 & $+0{,}100$ & $+0{,}026$ & fiabilisation seule\\
+Départ $T = 8$ contre départ $T = 4$ & 337 / 346 & $-0{,}001$ & $-0{,}018$ & (même comportement)\\
+PPO $T = 8$ contre départ, 64 essais & -- & $+0{,}101$ & $+0{,}036$ & IC $[+0{,}006 ; +0{,}066]$\\
+PPO $T = 4$ contre départ, 64 essais & -- & $+0{,}065$ & $+0{,}020$ & IC $[-0{,}012 ; +0{,}051]$\\\bottomrule
+\end{tabular}
+\caption{Sensibilité au budget de recherche (session~7, ponts, 500 questions, 32 tirages par run). Le modèle de départ se comporte de même à $T = 4$ et $T = 8$ ; les deux dernières lignes réunissent ses deux runs (64 essais), ce qui estime son pass@32 plus précisément (IC ponctuels à 95~\%, bootstrap des questions).}\label{tab:budget}
+\end{table}
+
+\section{Lecture d'ensemble}\label{sec:ensemble-p2}
+
+\IfFileExists{\genere/synthese_dk.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{\genere/synthese_dk.pdf}
+\caption{Synthèse, questions de pont. Écart apparié $D(k)$ entre l'agent et son modèle de départ, avec sa bande simultanée à 95~\%, selon l'ensemble de questions. Avec recherche ($T = 4$), l'écart se referme quand $k$ augmente sur les questions tirées au hasard (échantillon principal et réplication), grandit sur les questions choisies parce que le modèle de départ les ratait, et s'inverse presque symétriquement sur celles que l'agent ratait (test miroir) ; sans recherche, il s'inverse aussi.}\label{fig:synthese-dk}
+\end{figure}}{}
+La figure~\ref{fig:synthese-dk} et le tableau~\ref{tab:synthese-p2} résument les résultats et leur statut, dans l'ordre des trois questions du chapitre.
+
+\paragraph{Le renforcement élargit-il la frontière ? Non : il la fiabilise.} Le test prévu reproduit, pour un agent de recherche, le constat de \citet{yue2025does} sans outil : l'agent est plus fiable au premier essai sur les questions à plusieurs étapes, sans résoudre davantage de questions à 32 essais. Mesuré en essais, il vaut son modèle de départ autorisé à 1,3 à 1,9 fois plus d'essais, et ce rapport ne change pas avec le nombre d'essais ; calé sur le seul premier essai, il prédit la frontière observée, y compris l'écart de 3 à 4 points qui subsiste avec huit recherches. Les réponses sont deux à trois fois moins diverses, et le vote majoritaire garde l'avantage que pass@$k$ efface : ce sont les signatures d'une fiabilisation. Les « élargissements » que la règle déclare sur des questions choisies parce que le modèle de départ les ratait sont l'envers d'une redistribution : l'agent gagne certaines questions et en perd d'autres, et le test miroir montre que les deux mouvements ont presque la même taille. Une simulation calée sur les données montre que la règle prend souvent une fiabilisation pure pour un élargissement, et qu'elle détecte mal un élargissement modeste : c'est pourquoi la mesure en essais équivalents, plus que le verdict à 32 essais, porte la conclusion.
+
+\paragraph{Un fine-tuning supervisé suffit-il ? Oui.} Quelques heures d'apprentissage supervisé sur des trajectoires réussies récupèrent tout le gain du renforcement au premier essai, et davantage quand on imite l'agent ; imiter les réussites du modèle de départ lui-même suffit à égaler l'agent PPO au premier essai, par un autre chemin (il apprend surtout à conclure à partir de ce qu'il trouve). Aucun des deux modèles imités n'élargit la frontière sur HotpotQA. Hors de leur distribution, sur 2WikiMultiHopQA, leur gain se transporte : SFT-PPO dépasse encore l'agent PPO (de 9,7 points au premier essai), SFT-départ récupère les deux tiers de son gain. La règle y déclare un « élargissement » pour les deux, que la fiabilisation pure suffit à expliquer, sous EM comme sous F1.
+
+\paragraph{Hors des données d'entraînement ? La conclusion tient.} Sur 2WikiMultiHopQA, la règle déclare un élargissement pour GRPO, mais le rapport d'échange écrit à l'avance prédit sa réussite à 32 essais à 0,3 point près, l'asymétrie de sélection est celle qu'une fiabilisation pure de même facteur produit, et le verdict disparaît avec une notation qui accepte les réponses presque justes. PPO, lui, redistribue sa frontière plus nettement que sur HotpotQA.
+
+\paragraph{À 7 milliards de paramètres ? Il n'y a presque rien à décomposer.} L'agent GRPO 7B ne bat pas son modèle de départ au premier essai, même dans la boucle officielle de Search-R1 (0,425 contre 0,407, IC de l'écart contenant 0), et ne gagne rien à la frontière (section~\ref{sec:7b-p2}). Le départ 7B cherche déjà bien.
+
+\paragraph{Comment, et à quel prix.} Dans notre environnement fermé, le gain vient d'abord de la recherche : les agents trouvent plus souvent les deux paragraphes utiles, en particulier en chaînant une seconde requête sur l'entité trouvée par la première. Ce n'est pas le texte des requêtes qui change (elles sont annoncées dans le raisonnement chez tous les modèles), mais la décision de relancer. En moteur ouvert, où la réponse est souvent ramenée d'emblée, un travail parallèle voit plutôt l'agent mieux lire \citep{liu2026gca} : le mécanisme dépend de ce qui manque au modèle de départ. Il a un prix : sur HotpotQA, à budget de jetons ou de recherches égal, le modèle de départ, qui tente alors plus d'essais, fait aussi bien que les agents ; sur 2WikiMultiHopQA, où trouver compte davantage, l'agent GRPO garde l'avantage à coût égal. Sans recherche, l'agent fait nettement moins bien que son modèle de départ, d'abord parce qu'il ne sait plus répondre sans outil.
+
+\begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{8.6cm}}
+\toprule
+Question & Statut & Résultat (PPO ; GRPO) \\
+\midrule
+\multicolumn{3}{l}{\emph{Le renforcement élargit-il la frontière ?}} \\
+H1 : premier essai, ponts & confirmatoire & Soutenue : $D(1) = +0{,}065$ ; $+0{,}038$. \\
+H2 : frontière, ponts (500 q.) & confirmatoire & « Fiabilisation seule » : $D(32) = +0{,}010$ ; $+0{,}008$ ; frontière 351 ; 350 contre 346. Élargissement de plus de 5 points exclu. Inchangé avec F1 $\geq 0{,}5$. \\
+H2' : comparaisons & secondaire & Aucun gain, même au premier essai. \\
+H2' : sans recherche ($T = 0$) & secondaire & « Rétrécissement » (frontière 37 ; 30 contre 100), surtout par attachement à l'outil. \\
+Essais équivalents (64 essais du départ) & exploratoire & Un essai de l'agent vaut 1,49 ; 1,27 essai du départ (1,85 pour PPO à $T = 8$), à peu près à tout $k$ ; la fiabilisation pure prédit pass@32 à 0,5 point près. \\
+Diversité et vote majoritaire & exploratoire & 5,4 ; 7,0 réponses distinctes contre 13,8 ; maj@32 $+0{,}067$ ; $+0{,}067$ (l'écart ne se referme pas). \\
+Sous-ensemble difficile (344 q.) & secondaire & « Élargissement » : 118 ; 104 questions contre 78. Avec F1 $\geq 0{,}5$ : tient pour GRPO, pas pour PPO. \\
+Contrôle miroir (moitiés de tirages) & exploratoire & Avantage presque symétrique : asymétrie $+0{,}02$ ; $+0{,}02$ (IC contenant 0). \\
+Test miroir (sessions 8 et 9) & exploratoire, règle écrite avant & Le départ résout 86 ; 76 questions ratées par l'agent, contre 49 ; 58. Asymétrie $-0{,}004$ ; $+0{,}017$ (IC contenant 0) : « redistribution » ; « indéterminé ». \\
+Redistribution de la frontière & exploratoire & 91 ; 75 questions changent de statut contre 58 par le seul hasard. \\
+\midrule
+\multicolumn{3}{l}{\emph{Un fine-tuning supervisé suffit-il ?}} \\
+H4 : fine-tuning supervisé (sessions 10 et 11) & exploratoire, règle écrite avant & Imiter l'agent PPO : soutenue, pass@1 0,404 contre 0,315 ($E(1) = +0{,}089$), égal à 32 essais, $\rho = 2{,}38$. Imiter le départ : partiellement, $\rho = 1{,}03$. Aucun élargissement. \\
+H4 hors distribution (session 21, 2WikiMultiHopQA) & exploratoire, prédictions écrites avant & Imiter l'agent PPO : soutenue, pass@1 0,387 contre 0,290, $E(32) = +0{,}050$, $\rho = 1{,}79$. Imiter le départ : partiellement, $\rho = 0{,}67$. « Élargissement » selon la règle pour les deux, sans dépasser la fiabilisation pure ; avec F1 $\geq 0{,}5$, il ne tient que pour SFT-départ, et la fiabilisation pure recalculée sous F1 le prédit (0,890 contre 0,893). \\
+\midrule
+\multicolumn{3}{l}{\emph{Hors des données d'entraînement ?}} \\
+2WikiMultiHopQA (sessions 12 et 13) & exploratoire, prédictions écrites avant & PPO : « fiabilisation seule », mais en deçà de la fiabilisation pure ($\leq -0{,}068$) : redistribution. GRPO : « élargissement » (385 contre 345), entièrement prédit par la fiabilisation pure (0,767 contre 0,770), et « fiabilisation seule » avec F1 $\geq 0{,}5$ ($D(32) = +0{,}020$). \\
+\midrule
+\multicolumn{3}{l}{\emph{À 7 milliards de paramètres ?}} \\
+Paire GRPO 7B (sessions 14 à 20) & exploratoire, prédictions écrites avant & H1 non soutenue ($D(1) = -0{,}004$ ; $+0{,}018$ dans la boucle officielle), H2 « indéterminé » (frontière 341 ; 343 contre 351). \\
+\midrule
+\multicolumn{3}{l}{\emph{Comment : chercher plutôt que lire}} \\
+Paragraphes utiles & exploratoire & Trouvés dans 54~\% des trajectoires contre 32~\% ; l'écart d'EM vient de « trouver ». \\
+Chaînage des requêtes & exploratoire & 19,0 ; 9,6~\% des trajectoires contre 2,8~\%. \\
+H3 : lecture croisée prévue & secondaire & Non soutenue : l'agent PPO, privé de son raisonnement, veut chercher encore (95~\%). \\
+Lecture croisée, réponse forcée & exploratoire & Lecture $+0{,}048$ ; $+0{,}049$ ; recherche $+0{,}077$ ; $+0{,}061$. \\
+\midrule
+\multicolumn{3}{l}{\emph{Solidité}} \\
+Puissance de la règle & calcul & 25~\% pour un élargissement vrai de 3 points à $N = 500$ ; 80~\% demanderait environ 1~800 questions. \\
+Réplication (vivier, 1~000 q., 16 essais) & exploratoire & « Élargissement » à $k = 16$ : $D(16) = +0{,}037$ ; $+0{,}035$. Réuni avec l'échantillon principal : $+0{,}031$ ; $+0{,}031$, bande au-dessus de 0. \\
+À coût égal (jetons, recherches) & exploratoire & Avantage presque nul à budget de jetons égal (PPO), négatif pour GRPO aux petits budgets ; PPO perd partout à budget de recherches égal. \\
+Budget de 8 recherches ($T = 8$, PPO) & exploratoire & $D(1) = +0{,}102$, $D(32) = +0{,}044$ : « élargissement » selon la règle (359 contre 337) ; face aux 64 essais du départ, $+0{,}036$ [$+0{,}006$ ; $+0{,}066$]. Sensible au tirage du départ ; écart prédit par la fiabilisation pure. \\
+Loi des essais équivalents sous F1 $\geq 0{,}5$ & exploratoire & Aucun modèle, sur aucun des deux jeux, au-dessus de sa fiabilisation pure (écarts de $-0{,}003$ à $-0{,}070$). \\
+Formalisation & démonstration & $m(k)$ constant sous fiabilisation pure, et seulement sous elle ; des courbes pass@$k$ ne peuvent pas exclure une redistribution. \\
+\midrule
+\multicolumn{3}{l}{\emph{Analyses complémentaires (annexe)}} \\
+Type de fiabilisation (vraisemblance) & exploratoire & Les cotes de réussite multipliées par 1,65 ; 1,36 (optimum du RL régularisé) s'ajustent mieux que la puissance ; dispersion par question $\sigma \approx$ 1,8 ; 1,1 (redistribution), nulle au contrôle départ / départ. \\
+Au-delà de 32 essais & exploratoire, modèle & Modèle le mieux ajusté : plus de questions hors de portée pour l'agent (24,5 ; 27,4~\% contre 20,8~\%), croisement après $k = 32$ ; dépend du modèle. \\
+Gagnées contre perdues & exploratoire & Non distinguées par la difficulté de la question comme requête ; distinguées par l'écart de recherche (+29 contre +3 points, PPO). \\
+\bottomrule
+\end{tabular}
+\caption{Synthèse des résultats de la partie 2. Confirmatoire : tests principaux du plan gelé, corrigés par Holm ; secondaire : prévus par le plan, sans correction ; exploratoire : conçus après avoir vu des données.}\label{tab:synthese-p2}
+\end{table}
+
+\section{Menaces à la validité}
+
+\begin{itemize}
+\item \textbf{Questions « vues » :} HotpotQA fait partie de l'entraînement de Search-R1 (partie train) ; les questions de validation sont vues en distribution, jamais en contenu.
+\item \textbf{Troncature et format :} une limite de jetons peut créer ou inverser un croisement. Même limite pour les deux modèles d'une paire, taux rapportés.
+\item \textbf{Plafond de pass@n et sélection :} un élargissement n'est visible que sur les questions hors de portée du modèle de départ ; d'où le sous-ensemble difficile. Mais choisir ces questions sur l'échec d'un seul des deux modèles avantage l'autre dès que leurs profils diffèrent ; d'où le contrôle miroir.
+\item \textbf{Notation :} l'EM stricte pèse davantage sur les questions difficiles, aux références plus longues. Le verdict principal ne dépend pas de la notation (F1 d'au moins 0,5) ; celui du sous-ensemble difficile en dépend pour PPO. La correspondance « souple » favorise le modèle qui répond par des phrases, ici le modèle de départ.
+\item \textbf{Deux jeux, deux tailles :} 3B (PPO et GRPO) et 7B (GRPO seulement), HotpotQA et 2WikiMultiHopQA (ce dernier hors de l'entraînement de Search-R1, évalué à 3B seulement), BM25 fermé. Les conclusions ne se transportent pas sans réserve au web ouvert ni aux grands modèles.
+\item \textbf{Fine-tuning supervisé :} un seul entraînement par source (une graine, une taille de données), évalué sur les ponts de HotpotQA et sur 2WikiMultiHopQA, deux jeux à deux étapes de même nature.
+\item \textbf{Budget de recherche :} à $T = 4$, l'agent PPO bute sur le budget dans 14 à 24~\% de ses trajectoires. À $T = 8$ (session~7, paire PPO seulement), son gain au premier essai augmente et un écart de 3 à 4 points apparaît à 32 essais, dont le verdict dépend du tirage du modèle de départ. Le verdict principal vaut pour $T = 4$ ; l'agent GRPO n'a pas été évalué à $T = 8$.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{../../article/refs,refs_partie2}
+\end{document}

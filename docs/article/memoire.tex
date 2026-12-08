@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper]{report}
+% Mémoire complet. Les corps des parties 1 et 2 sont extraits de main.tex et de ../partie2/chapitre/partie2.tex par
+% scripts/assemble_memoire.py (genere/memoire_*.tex) : corriger les sources, puis relancer le script.
+\input{genere/memoire_preambule.tex}
+\newcommand{\genere}{../partie2/genere}% figures et tableaux de la partie 2
+\usepackage{titlesec}
+\usepackage{pdflscape}% pages en paysage pour les tableaux détaillés de la partie 2
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{12pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-20pt}{24pt}
+
+\title{\textbf{Fiabiliser ou élargir ?}\\[6pt]
+\Large Ce que l'entraînement par renforcement apprend à un agent de recherche}
+\author{Valentin Proux\\[4pt]\normalsize Mémoire de Master 2 Management et Intelligence Artificielle}
+\date{Version du 17 novembre 2026}
+
+\begin{document}
+\maketitle
+
+\input{memoire/resume.tex}
+
+\tableofcontents
+
+\input{memoire/introduction.tex}
+
+\chapter{Agents entraînés et harnais fixes : une comparaison au premier essai}\label{ch:partie1}
+\noindent\emph{Ce chapitre reprend l'étude rendue le 9 novembre 2026 sous forme d'article (partie~1). Sa principale limite, des modèles de départ différents pour les agents et les harnais, motive le chapitre~\ref{ch:partie2}, qui en corrige aussi une conclusion (section~\ref{sec:discussion-generale}).}
+\input{genere/memoire_partie1.tex}
+
+\chapter{Le renforcement élargit-il ce que l'agent sait faire ?}\label{ch:partie2}
+\input{genere/memoire_partie2.tex}
+
+\input{memoire/discussion.tex}
+
+\input{memoire/conclusion.tex}
+
+\chapter*{Déclaration d'usage de l'IA générative}
+\addcontentsline{toc}{chapter}{Déclaration d'usage de l'IA générative}
+Un assistant d'IA (Claude, Anthropic) a été utilisé pour le code, la recherche documentaire et l'aide à la rédaction. Les choix de méthode, la validation des résultats et la relecture sont de l'auteur ; le détail figure dans le carnet de bord.
+
+\chapter*{Disponibilité du code et des données}
+\addcontentsline{toc}{chapter}{Disponibilité du code et des données}
+Code, consignes, plans d'analyse gelés et ce texte : \url{https://github.com/valentinproux/memoire-rl-search}. Questions (FlashRAG, HotpotQA, 2WikiMultiHopQA), corpus et modèles : publics sur Hugging Face. Les trajectoires (1~200 pour la partie~1, 523~183 pour la partie~2, plus 22~986 lectures croisées, au format JSON par ligne) et les deux adaptateurs LoRA de H4 ne sont pas versionnés ; ils se régénèrent avec les notebooks Kaggle du dépôt.
+
+\bibliographystyle{plainnat}
+\bibliography{refs,../partie2/chapitre/refs_partie2}
+
+\appendix
+\chapter{Annexes de la partie 1}
+\input{genere/memoire_annexes1.tex}
+
+\chapter{Annexes de la partie 2}\label{ch:annexes2}
+\input{../partie2/chapitre/annexes_partie2.tex}
+
+\end{document}

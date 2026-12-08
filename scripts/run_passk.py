@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eval.metrics import exact_match, extract_answer, f1_score  # noqa: E402
+from eval.metrics import exact_match, extract_answer, f1_score, sans_message_invalide  # noqa: E402
 
 SEED_EVAL, N_EVAL = 42, 500  # tirage d'évaluation : 500 questions par type, graine 42
 
@@ -32,7 +32,11 @@ def statut(t, max_turns):
         return "context_exceeded"
     if t.get("truncated"):
         return "truncated"
-    if re.search(r"<search>", t["trajectory"]):
+    # Seule une recherche demandée APRÈS le dernier bloc de passages est une recherche refusée. Un <search> plus haut
+    # dans la trajectoire a été exécuté (corrigé le 13 nov. : l'ancien test classait en « budget épuisé » des sorties
+    # mal formées, par exemple chez it-em-grpo avec 1 recherche sur 4 permises).
+    fin = sans_message_invalide(t["trajectory"]).rsplit("</information>", 1)[-1]
+    if re.search(r"<search>", fin):
         return "no_search_allowed" if max_turns == 0 else "budget_exhausted"
     return "format"  # ni réponse ni recherche : le modèle n'a pas suivi le format
 
@@ -53,7 +57,8 @@ def nom_court(model):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--type", required=True, choices=["bridge", "comparison"])
+    ap.add_argument("--type", required=True, choices=["bridge", "comparison", "compositional"],
+                    help="compositional : 2WikiMultiHopQA (data/wiki2_distractor.py), les autres : HotpotQA")
     ap.add_argument("--n-questions", type=int, default=50)
     ap.add_argument("--n-samples", type=int, default=32)
     ap.add_argument("--max-turns", type=int, default=4)
@@ -68,25 +73,52 @@ def main():
     ap.add_argument("--seed", type=int, default=0, help="graine de génération (vLLM)")
     ap.add_argument("--seed-questions", type=int, default=SEED_EVAL,
                     help="autre que 42 : tirage de mise au point, disjoint des questions d'évaluation")
+    ap.add_argument("--exclure-tirage", action="append", default=[], metavar="GRAINE:N",
+                    help="écarte aussi un tirage antérieur (ex. 7:50, le pilote) ; répétable")
+    ap.add_argument("--ids", default=None, help="fichier d'ids (un par ligne) : sous-ensemble difficile, sans tirage")
+    ap.add_argument("--shard", default=None, help="« i/m » : seulement les questions i, i+m, i+2m… (deux GPU en parallèle)")
     ap.add_argument("--outdir", default="results/partie2")
+    ap.add_argument("--tensor-parallel", type=int, default=1, help="2 : modèle réparti sur deux GPU (7B sur 2×T4)")
     args = ap.parse_args()
 
-    from data.hotpot_distractor import charger
+    if args.type == "compositional":  # 2WikiMultiHopQA (amendement du 24 nov.) ; --data : un .jsonl, sinon téléchargé
+        from data.wiki2_distractor import charger
+        if args.data and not args.data.endswith(".jsonl"):
+            args.data = None
+    else:
+        from data.hotpot_distractor import charger
     from retrieval.closed_bm25 import ClosedBM25Retriever
     from systems.searchr1 import SearchR1System
 
     tag = "brut" if args.no_chat_template else "chat"
+    exclure = []
+    if args.seed_questions != SEED_EVAL or args.exclure_tirage:  # pilote, vivier : aucune question d'évaluation
+        eval_ids = [q["id"] for q in charger(args.data, args.type, n=N_EVAL, seed=SEED_EVAL)]
+        exclure = list(eval_ids)
+        for t in args.exclure_tirage:  # tirages antérieurs, faits eux-mêmes hors évaluation (comme le pilote)
+            g, n = map(int, t.split(":"))
+            exclure += [q["id"] for q in charger(args.data, args.type, n=n, seed=g, exclure=eval_ids)]
+    if args.ids:
+        ids = [l.strip() for l in Path(args.ids).read_text().split("\n") if l.strip()]
+        questions = charger(args.data, args.type, ids=ids)
+        if args.n_questions != len(questions):
+            print(f"  --n-questions remplacé par la taille de la liste : {len(questions)}")
+            args.n_questions = len(questions)
+    else:
+        questions = charger(args.data, args.type, n=args.n_questions, seed=args.seed_questions, exclure=exclure)
+    if args.shard:  # le tirage des questions est fait en entier, puis découpé : mêmes questions qu'en un seul run
+        i, m = map(int, args.shard.split("/"))
+        questions = questions[i::m]
     out = Path(args.outdir) / (f"{nom_court(args.model)}_{args.type}_q{args.n_questions}_n{args.n_samples}"
                                f"_T{args.max_turns}_temp{args.temperature}_{tag}"
-                               f"{'' if args.seed_questions == SEED_EVAL else f'_seed{args.seed_questions}'}.jsonl")
+                               f"{'' if args.seed_questions == SEED_EVAL else f'_seed{args.seed_questions}'}"
+                               f"{'' if not args.ids else '_ids' + Path(args.ids).stem.replace('_', '-')}"
+                               f"{'' if args.seed == 0 else f'_g{args.seed}'}"
+                               f"{'' if not args.shard else '_shard' + args.shard.replace('/', 'of')}.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
     faits = Counter()
     if out.exists():
         faits = Counter(json.loads(l)["id"] for l in out.read_text().split("\n") if l.strip())
-    exclure = []
-    if args.seed_questions != SEED_EVAL:  # pilote : aucune question d'évaluation
-        exclure = [q["id"] for q in charger(args.data, args.type, n=N_EVAL, seed=SEED_EVAL)]
-    questions = charger(args.data, args.type, n=args.n_questions, seed=args.seed_questions, exclure=exclure)
     a_faire = [q for q in questions if faits[q["id"]] < args.n_samples]
     print(f"{nom_court(args.model)} {args.type} T={args.max_turns} : {len(questions) - len(a_faire)} questions "
           f"déjà complètes, {len(a_faire)} à faire -> {out}", flush=True)
@@ -99,7 +131,8 @@ def main():
 
     systeme = SearchR1System(args.model, ClosedBM25Retriever(questions), topk=args.topk, max_turns=args.max_turns,
                              max_tokens=args.max_tokens, temperature=args.temperature, max_model_len=args.max_model_len,
-                             use_chat_template=not args.no_chat_template, seed=args.seed)
+                             use_chat_template=not args.no_chat_template, seed=args.seed,
+                             tensor_parallel=args.tensor_parallel)
     t0, n_traj = time.time(), 0
     for i in range(0, len(a_faire), args.questions_par_lot):
         lot = a_faire[i:i + args.questions_par_lot]
