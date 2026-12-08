@@ -218,14 +218,36 @@ def court(modele):
     return modele.replace("qwen2.5-3b-", "").replace("qwen2.5-", "").replace("-v0.3", "")
 
 
+TYPES_FR = {"bridge": "ponts", "comparison": "comparaisons", "compositional": "2Wiki"}
+
+
+def fr(x, fmt):
+    """Nombre au format français pour les tableaux LaTeX : virgule décimale, signe moins typographique."""
+    s = format(x, fmt)
+    return s.replace("-", "$-$").replace(".", "{,}")
+
+
+def ensemble(cond):
+    """Ensemble de questions d'une condition : échantillon principal, vivier, sous-ensemble difficile ou miroir."""
+    q = str(cond[6])
+    nom = {"42": "principal", "43": "vivier"}.get(q)
+    if nom is None:
+        nom = ("difficile $S_D$" if q.endswith("ponts") else
+               f"miroir $S_A$ ({q.rsplit('-', 1)[-1].upper()})" if "difficiles" in q else q)
+    return nom + (f", graine {cond[7]}" if cond[7] else "")
+
+
 def latex_runs(desc):
-    L = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
-         r"Modèle & Condition & Traj. & EM & Sans rép. & Tronq. & Rech. & Jetons \\", r"\midrule"]
+    L = [r"\begin{tabular}{lllrrrrrr}", r"\toprule",
+         r"Modèle & Jeu, $T$ & Questions & Traj. & EM & Sans rép. & Tronq. & Rech. & Jetons \\", r"\midrule"]
     for (modele, cond), d in sorted(desc.items()):
-        L.append(f"{court(modele)} & {cond[0]}, T={cond[3]}, {cond[5]} & {d['trajectoires']} & {d['em']:.3f} & "
-                 f"{d['sans_reponse']:.1%} & {d['tronquees']:.1%} & {d['recherches']:.2f} & {d['jetons']:.0f} \\\\")
+        traj = f"{d['trajectoires']:,}".replace(",", "~")
+        L.append(f"{court(modele)} & {TYPES_FR.get(cond[0], cond[0])}, $T = {cond[3]}$ & {ensemble(cond)} & "
+                 f"{traj} & {fr(d['em'], '.3f')} & "
+                 f"{fr(100 * d['sans_reponse'], '.1f')}~\\% & {fr(100 * d['tronquees'], '.1f')}~\\% & "
+                 f"{fr(d['recherches'], '.2f')} & {d['jetons']:.0f} \\\\")
     L += [r"\bottomrule", r"\end{tabular}"]
-    return "\n".join(L).replace("%", r"\%")
+    return "\n".join(L)
 
 
 def latex_verdicts(paires):
@@ -233,9 +255,10 @@ def latex_verdicts(paires):
          r"Agent & Condition & $N$ & $D(1)$ & $D(n)$ & Gagnées / perdues & $p$ (Holm) & Verdict H2 \\", r"\midrule"]
     for p in paires:
         r, f = p["res"], p["res"]["frontiere"]
-        ph = f"{p['p_holm']:.3f}" if p.get("p_holm") is not None else "--"
-        L.append(f"{court(p['agent'])} & {p['cond'][0]}, T={p['cond'][3]} & {r['questions']} & {r['D'][0]:+.3f} & "
-                 f"{r['D'][-1]:+.3f} & {f['gagnees']} / {f['perdues']} & {ph} & {r['H2']} \\\\")
+        ph = fr(p['p_holm'], '.3f') if p.get("p_holm") is not None else "--"
+        L.append(f"{court(p['agent'])} & {TYPES_FR.get(p['cond'][0], p['cond'][0])}, $T = {p['cond'][3]}$, "
+                 f"{ensemble(p['cond'])} & {r['questions']} & {fr(r['D'][0], '+.3f')} & "
+                 f"{fr(r['D'][-1], '+.3f')} & {f['gagnees']} / {f['perdues']} & {ph} & {r['H2']} \\\\")
     L += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(L)
 

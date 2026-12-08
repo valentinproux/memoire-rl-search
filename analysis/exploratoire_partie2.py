@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from analysis.confirmatoire_partie2 import charger, court, depart_de, est_depart  # noqa: E402
+from analysis.confirmatoire_partie2 import TYPES_FR, fr, charger, court, depart_de, est_depart  # noqa: E402
 
 CLASSES = [("0/16", 0, 0), ("1-3/16", 1, 3), ("4-8/16", 4, 8), ("9-15/16", 9, 15), ("16/16", 16, 16)]
 SEL, MES = range(0, 16), range(16, 32)
@@ -108,9 +108,11 @@ def latex(resultats, longue=False):
     for cle, R in resultats.items():
         for r in R:
             e = r["ecart"]
-            L.append(f"{cle} & {r['classe']} & {r['questions']} & {r['reussite_depart']:.3f} & {r['reussite_agent']:.3f}"
-                     f" & {e[0]:+.3f} [{e[1]:+.3f} ; {e[2]:+.3f}] & {r['jamais_depart']:.0%} / {r['jamais_agent']:.0%}"
-                     f" & {r['agent_sans_reponse']:.0%} \\\\")
+            ag, typ, tt = [x.strip() for x in cle.split(",")]
+            nom = f"{ag}, {TYPES_FR.get(typ, typ)}, ${tt.replace('=', ' = ')}$"
+            L.append(f"{nom} & {r['classe']} & {r['questions']} & {fr(r['reussite_depart'], '.3f')} & "
+                     f"{fr(r['reussite_agent'], '.3f')} & {fr(e[0], '+.3f')} [{fr(e[1], '+.3f')} ; {fr(e[2], '+.3f')}] & "
+                     f"{100 * r['jamais_depart']:.0f}~% / {100 * r['jamais_agent']:.0f}~% & {100 * r['agent_sans_reponse']:.0f}~% \\\\")
         L.append(r"\midrule")
     L[-1] = r"\bottomrule"
     L.append(r"\end{longtable}" if longue else r"\end{tabular}")

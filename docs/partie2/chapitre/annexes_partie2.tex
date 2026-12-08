@@ -11,7 +11,7 @@ H1 (contrôle) & Au premier essai, l'agent bat son modèle de départ. & Borne b
 H2 (principale) & Sur les ponts, l'écart reste positif quand $k$ augmente. & « Élargissement » : test de dominance rejeté \emph{et} borne basse de la bande simultanée à $k = 32$ positive, après Holm. « Fiabilisation seule » : H1 soutenue, bande à $k = 32$ contenant 0. « Rétrécissement » : bande entièrement sous 0 pour au moins un $k$. Sinon « indéterminé ». \\
 H2' (secondaire) & Sur les comparaisons et à $T = 0$, l'écart se referme ou s'inverse. & Mêmes règles, sans correction. \\
 H3 (secondaire) & À passages identiques, l'avantage vient de la lecture. & Lecture croisée en plan $2 \times 2$ (lecteur $\times$ chercheur), raisonnement du chercheur retiré. \\
-H4 (option) & Un apprentissage supervisé sur les bonnes traces récupère la frontière. & Non testée. \\
+H4 (option, précisée le 23 novembre) & Un apprentissage supervisé sur les bonnes traces récupère le gain de l'agent. & Soutenue si le gain au premier essai sur le départ est certifié et si les bornes basses de $E(1)$ et $E(32)$ (écart à l'agent PPO) dépassent $-0{,}03$ ; « partiellement » si seul le premier point tient (section~\ref{sec:h4-p2}). \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -213,7 +213,7 @@ Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyse
 \IfFileExists{\genere/exemples_trajectoires.tex}{\input{\genere/exemples_trajectoires.tex}}{}
 
 \section{Reproduire les résultats}\label{ann:reproduire}
-Tout le code est dans le dépôt public \texttt{valentinproux/memoire-rl-search} (branche \texttt{partie2-passk}). Les trajectoires (fichiers JSONL, une ligne par trajectoire : question, texte complet, requêtes, réponse, EM, F1, jetons) sont produites par \texttt{scripts/run\_passk.py} dans les notebooks Kaggle générés par \texttt{scripts/genere\_notebooks\_partie2.py} ; elles ne sont pas versionnées, mais chaque session se retélécharge et se contrôle par \texttt{scripts/apres\_session.sh}~\textit{N}. Chaque résultat se recalcule ensuite sans GPU, en quelques minutes au plus, par la commande \texttt{python analysis/<script>.py --indir results/partie2}.
+Tout le code est dans le dépôt public \texttt{valentinproux/memoire-rl-search} (branche \texttt{main}). Les trajectoires (fichiers JSONL, une ligne par trajectoire : question, texte complet, requêtes, réponse, EM, F1, jetons) sont produites par \texttt{scripts/run\_passk.py} dans les notebooks Kaggle générés par \texttt{scripts/genere\_notebooks\_partie2.py} ; elles ne sont pas versionnées, mais chaque session se retélécharge et se contrôle par \texttt{scripts/apres\_session.sh}~\textit{N}. Chaque résultat se recalcule ensuite sans GPU, en quelques minutes au plus, par la commande \texttt{python analysis/<script>.py --indir results/partie2}.
 
 \begin{center}\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{5.2cm}l}
@@ -240,6 +240,12 @@ Au-delà de 32 essais & \texttt{extrapolation\_partie2.py} & exploratoire\\
 Validation par simulation & \texttt{simulation\_partie2.py} & méthode\\
 Figure de synthèse & \texttt{synthese\_partie2.py} & figure\\
 Exemples de trajectoires & \texttt{exemples\_partie2.py} & annexe\\
+H4 : données, entraînement LoRA & \texttt{../scripts/sft\_donnees.py}, \texttt{../scripts/train\_sft.py} & amendement\\
+H4 : verdicts (ponts, 2Wiki) & \texttt{sft\_partie2.py} & amendement\\
+Reprise des actions invalides (7B) & \texttt{../scripts/reprise\_invalides.py} & amendement\\
+Asymétrie sous fiabilisation pure & \texttt{asymetrie\_fiabilisation\_partie2.py} & exploratoire\\
+Requêtes annoncées dans le raisonnement & \texttt{requetes\_raisonnement\_partie2.py} & exploratoire\\
+Tableaux et figures de l'annexe & \texttt{details\_partie2.py} & annexe\\
 \bottomrule
 \end{tabular}
 \end{center}
