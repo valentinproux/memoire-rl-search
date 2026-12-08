@@ -1,6 +1,6 @@
 % Annexes de la partie 2 (incluses par docs/article/memoire.tex ; \genere pointe vers docs/partie2/genere).
 \section{Plan d'analyse gelé : règles de décision}\label{ann:plan}
-Le plan complet, avec ses précisions opératoires datées et l'amendement «~réponse forcée~», est dans le dépôt (\texttt{docs/partie2/plan\_analyse.md}, version 1.0, gelée le 12 novembre 2026 avant les runs de l'étude principale). Tests principaux : H2 sur les ponts à $T = 4$, pour les deux paires Instruct, sur 500 questions ; correction de Holm sur ces deux tests. Tout le reste est secondaire.
+Le plan complet, avec ses précisions opératoires datées et l'amendement «~réponse forcée~», est dans le dépôt (\texttt{docs/partie2/plan\_analyse.md}, version 1.0, gelée avant les runs de l'étude principale). Tests principaux : H2 sur les ponts à $T = 4$, pour les deux paires Instruct, sur 500 questions ; correction de Holm sur ces deux tests. Tout le reste est secondaire.
 
 \begin{center}\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{7.2cm}}
@@ -11,7 +11,7 @@ H1 (contrôle) & Au premier essai, l'agent bat son modèle de départ. & Borne b
 H2 (principale) & Sur les ponts, l'écart reste positif quand $k$ augmente. & « Élargissement » : test de dominance rejeté \emph{et} borne basse de la bande simultanée à $k = 32$ positive, après Holm. « Fiabilisation seule » : H1 soutenue, bande à $k = 32$ contenant 0. « Rétrécissement » : bande entièrement sous 0 pour au moins un $k$. Sinon « indéterminé ». \\
 H2' (secondaire) & Sur les comparaisons et à $T = 0$, l'écart se referme ou s'inverse. & Mêmes règles, sans correction. \\
 H3 (secondaire) & À passages identiques, l'avantage vient de la lecture. & Lecture croisée en plan $2 \times 2$ (lecteur $\times$ chercheur), raisonnement du chercheur retiré. \\
-H4 (option, précisée le 23 novembre) & Un apprentissage supervisé sur les bonnes traces récupère le gain de l'agent. & Soutenue si le gain au premier essai sur le départ est certifié et si les bornes basses de $E(1)$ et $E(32)$ (écart à l'agent PPO) dépassent $-0{,}03$ ; « partiellement » si seul le premier point tient (section~\ref{sec:h4-p2}). \\
+H4 (option, précisée par amendement) & Un apprentissage supervisé sur les bonnes traces récupère le gain de l'agent. & Soutenue si le gain au premier essai sur le départ est certifié et si les bornes basses de $E(1)$ et $E(32)$ (écart à l'agent PPO) dépassent $-0{,}03$ ; « partiellement » si seul le premier point tient (section~\ref{sec:h4-p2}). \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -133,7 +133,7 @@ Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyse
 \end{table}
 \begin{table}[h]\centering\scriptsize
 \resizebox{\linewidth}{!}{\input{\genere/detail_equivalents_f1.tex}}
-\caption{Essais équivalents et prédiction de la fiabilisation pure avec la notation F1 $\geq 0{,}5$ (même notation pour le modèle et pour le départ ; analyse ajoutée le 2 décembre 2026).}\label{tab:ann-equivalents-f1}
+\caption{Essais équivalents et prédiction de la fiabilisation pure avec la notation F1 $\geq 0{,}5$ (même notation pour le modèle et pour le départ ; analyse ajoutée après les résultats).}\label{tab:ann-equivalents-f1}
 \end{table}
 \clearpage
 \begin{table}[h]\centering\scriptsize

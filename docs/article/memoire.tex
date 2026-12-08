@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{report}
-% Mémoire complet. Les corps des parties 1 et 2 sont extraits de main.tex et de ../partie2/chapitre/partie2.tex par
+% Mémoire complet. Les corps de l'étude préliminaire (annexe A) et de l'étude principale (chapitre 3) sont extraits de main.tex et de ../partie2/chapitre/partie2.tex par
 % scripts/assemble_memoire.py (genere/memoire_*.tex) : corriger les sources, puis relancer le script.
 \input{genere/memoire_preambule.tex}
 \newcommand{\genere}{../partie2/genere}% figures et tableaux de la partie 2
@@ -11,7 +11,7 @@
 \title{\textbf{Fiabiliser ou élargir ?}\\[6pt]
 \Large Ce que l'entraînement par renforcement apprend à un agent de recherche}
 \author{Valentin Proux\\[4pt]\normalsize Mémoire de Master 2 Management et Intelligence Artificielle}
-\date{Version du 8 décembre 2026}
+\date{Décembre 2026}
 
 \begin{document}
 \maketitle
@@ -22,9 +22,7 @@
 
 \input{memoire/introduction.tex}
 
-\chapter{Agents entraînés et harnais fixes : une comparaison au premier essai}\label{ch:partie1}
-\noindent\emph{Ce chapitre reprend l'étude rendue le 9 novembre 2026 sous forme d'article (partie~1). Sa principale limite, des modèles de départ différents pour les agents et les harnais, motive le chapitre~\ref{ch:partie2}, qui en corrige aussi une conclusion (section~\ref{sec:discussion-generale}). Le texte est celui de l'article : les hypothèses H1 à H4 « du mémoire » qu'il mentionne (dont une pénalité par recherche et un changement de retriever) sont celles du projet initial, distinctes des hypothèses H1 à H4 du chapitre~\ref{ch:partie2}, et les prolongements qu'il annonce (sept jeux, pénalité par recherche, changement de retriever, juge automatique) n'ont pas été réalisés : le mémoire s'est réorienté vers la question du chapitre~\ref{ch:partie2} (section~\ref{sec:limites-memoire}).}
-\input{genere/memoire_partie1.tex}
+\input{memoire/preliminaire.tex}
 
 \chapter{Le renforcement élargit-il ce que l'agent sait faire ?}\label{ch:partie2}
 \input{genere/memoire_partie2.tex}
@@ -39,16 +37,18 @@ Un assistant d'IA (Claude, Anthropic) a été utilisé pour le code, la recherch
 
 \chapter*{Disponibilité du code et des données}
 \addcontentsline{toc}{chapter}{Disponibilité du code et des données}
-Code, consignes, plans d'analyse gelés et ce texte : \url{https://github.com/valentinproux/memoire-rl-search}. Questions (FlashRAG, HotpotQA, 2WikiMultiHopQA), corpus et modèles : publics sur Hugging Face. Les trajectoires (1~200 pour la partie~1, 523~183 pour la partie~2, plus 22~986 lectures croisées, au format JSON par ligne) et les deux adaptateurs LoRA de H4 ne sont pas versionnés ; ils se régénèrent avec les notebooks Kaggle du dépôt.
+Code, consignes, plans d'analyse gelés et ce texte : \url{https://github.com/valentinproux/memoire-rl-search}. Questions (FlashRAG, HotpotQA, 2WikiMultiHopQA), corpus et modèles : publics sur Hugging Face. Les trajectoires (1~200 pour l'étude préliminaire, 523~183 pour l'étude principale, plus 22~986 lectures croisées, au format JSON par ligne) et les deux adaptateurs LoRA de H4 ne sont pas versionnés ; ils se régénèrent avec les notebooks Kaggle du dépôt.
 
 \bibliographystyle{plainnat}
 \bibliography{refs,../partie2/chapitre/refs_partie2}
 
 \appendix
-\chapter{Annexes de la partie 1}
+\chapter{Étude préliminaire : texte complet}\label{ann:partie1}
+\noindent\emph{Version complète de l'étude résumée au chapitre~\ref{ch:partie1}. Elle est reproduite telle qu'elle a été conduite : les hypothèses « du mémoire » qu'elle mentionne (une pénalité par recherche, un changement de retriever) et les prolongements qu'elle annonce (sept jeux, juge automatique) relèvent du projet initial ; le mémoire s'est ensuite concentré sur la question du chapitre~\ref{ch:partie2} (section~\ref{sec:limites-memoire}).}
+\input{genere/memoire_partie1.tex}
 \input{genere/memoire_annexes1.tex}
 
-\chapter{Annexes de la partie 2}\label{ch:annexes2}
+\chapter{Annexes de l'étude principale}\label{ch:annexes2}
 \input{../partie2/chapitre/annexes_partie2.tex}
 
 \end{document}
