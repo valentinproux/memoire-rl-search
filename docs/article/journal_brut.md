@@ -682,4 +682,16 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   79 sur 79 mènent au bon article (7 éditeurs refusent les accès automatisés mais la redirection DOI est correcte).
   Article : espace manquante dans les limites, limite périmée (SFT hors distribution), contribution « not from reading »
   nuancée, GCA ajouté aux travaux connexes.
+- Relecture intégrale du mémoire (154 pages, texte compilé, page par page) et de l'article. Corrigé :
+  date de la page de titre (17 nov.) ; note en tête du chapitre 2 (les « H1 à H4 du mémoire » et les prolongements
+  annoncés par l'article de la partie 1 ne sont pas ceux du chapitre 3 et n'ont pas été réalisés) ; « si il » ;
+  introduction et sections 3.1 et 3.2 (« deux études seulement » contredit par Oh et al., KARL et Chen et al. cités
+  plus loin) ; légende du tableau 3.1 (« aucun modèle entraîné par nous », faux depuis H4) ; SFT-PPO « cherche autant »
+  (2,56 contre 2,17 : un peu plus) ; 2Wiki : GRPO gagne 73 questions et non 75 (redistribution 73 + 22,5) ; question
+  seule sur 2Wiki : 28 % et non 29 % (recalculé : 28,2 %), dans le mémoire et l'article ; « moins de 1 % pour les
+  autres modèles » précisé ; « trois questions » de la lecture d'ensemble ; conclusion (près de 10 points, phrase
+  ambiguë) ; annexe B.1 (H4 « non testée ») ; annexe B.8 (branche main, scripts de H4, de la reprise 7B et des
+  analyses récentes). Tableaux générés 3.4, 3.5, 3.8 : virgule décimale, étiquettes françaises, ensemble de questions
+  nommé (principal, vivier, difficile, miroir PPO ou GRPO) ; résultats chiffrés inchangés (resultats.json identique).
+  Tous les autres chiffres relus concordent avec les fichiers de résultats.
 

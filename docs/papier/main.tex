@@ -137,7 +137,7 @@ Both predictions on $\rho$ failed in the same direction: SFT recovers \emph{more
 
 \section{Out-of-distribution replication}\label{sec:2wiki}
 
-The exchange-rate law of \S\ref{sec:exchange} was found after seeing the HotpotQA data. We therefore wrote it down as a prediction (amendment of 24 November 2026, before any data) and tested it on 2WikiMultiHopQA \citep{ho2020constructing}, which is not in Search-R1's training data: 500 compositional questions (two hops, two gold paragraphs among 10, seed 42), same environment and protocol. With the question as query, both gold paragraphs are retrieved for 29\% of questions (45\% for HotpotQA bridge). The base model is sampled $2 \times 32$ times with two generation seeds, which gives an unbiased base curve up to $k = 64$ (pass@64 $=$ \val{w2.base.pass64}).
+The exchange-rate law of \S\ref{sec:exchange} was found after seeing the HotpotQA data. We therefore wrote it down as a prediction (amendment of 24 November 2026, before any data) and tested it on 2WikiMultiHopQA \citep{ho2020constructing}, which is not in Search-R1's training data: 500 compositional questions (two hops, two gold paragraphs among 10, seed 42), same environment and protocol. With the question as query, both gold paragraphs are retrieved for 28\% of questions (45\% for HotpotQA bridge). The base model is sampled $2 \times 32$ times with two generation seeds, which gives an unbiased base curve up to $k = 64$ (pass@64 $=$ \val{w2.base.pass64}).
 
 \begin{table}[t]\centering\small
 \resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}\toprule
