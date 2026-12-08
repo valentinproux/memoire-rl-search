@@ -40,3 +40,7 @@ rendu/
 # Configuration locale de l assistant (non publiée)
 CLAUDE.md
 .claude/
+
+# Carnet de bord et journal : documents personnels, gardés en local
+docs/article/carnet_de_bord.*
+docs/article/journal_brut.md
