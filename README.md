@@ -57,6 +57,14 @@ PY=python scripts/apres_session.sh <N>    # télécharge, contrôle, analyse la 
 
 Les trajectoires (environ 540 000) ne sont pas versionnées ; elles se régénèrent avec les notebooks.
 
+## Règles du projet
+
+- Chaque trajectoire est écrite en JSONL dans `results/` : question, système, texte complet, requêtes, documents,
+  réponse, EM, F1, jetons, durée. Les analyses partent de ces fichiers, jamais de résultats gardés en mémoire.
+- Résultats écrits par lots : un run coupé reprend là où il s'est arrêté.
+- Graines et versions figées ; plan d'analyse gelé avant les données, puis seulement amendé par écrit et daté.
+- Données, index et modèles : jamais dans git.
+
 ## Ressources
 
 - Search-R1 : https://github.com/PeterGriffinJin/Search-R1 (Apache 2.0)
