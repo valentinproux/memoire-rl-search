@@ -675,4 +675,11 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   mesure CoT-pass@k n'est pas une condition générale (le code suffit avec pass@k) ; Cheng : compétences atomiques
   acquises par SFT avant le RL ; Pezzuti : 186 est un maximum en banc contrôlé, sans jugement d'excès ; Wu : aussi des
   recherches insuffisantes. Phrases corrigées dans l'état de l'art de la partie 2 et la revue de la partie 1.
+- Relecture de l'article court (texte compilé, en entier) et contrôles automatiques du mémoire (154 pages : mots répétés,
+  ponctuation, renvois, bibliographie). Défaut trouvé : 13 entrées de type prépublication s'imprimaient sans aucun lien
+  (le style plainnat n'affiche pas le DOI des @misc ; ex. CO-GRAFT, KARL) ; lien arXiv ajouté à chacune, et lien DiVA à
+  Raikote. Désormais toutes les entrées imprimées ont un lien ou un identifiant (mémoire 78, article 24). Liens testés :
+  79 sur 79 mènent au bon article (7 éditeurs refusent les accès automatisés mais la redirection DOI est correcte).
+  Article : espace manquante dans les limites, limite périmée (SFT hors distribution), contribution « not from reading »
+  nuancée, GCA ajouté aux travaux connexes.
 
