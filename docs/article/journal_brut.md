@@ -694,4 +694,10 @@ environ 1 h 15 par moitié (1,8 traj./s), GRPO 5 h 50 (0,8), PPO 7 h à 8 h (0,6
   analyses récentes). Tableaux générés 3.4, 3.5, 3.8 : virgule décimale, étiquettes françaises, ensemble de questions
   nommé (principal, vivier, difficile, miroir PPO ou GRPO) ; résultats chiffrés inchangés (resultats.json identique).
   Tous les autres chiffres relus concordent avec les fichiers de résultats.
+- Restructuration (demande de l'utilisateur) : l'étude préliminaire devient un chapitre 2 court (résultats, conclusion,
+  limites qui motivent l'étude principale) ; son texte complet passe en annexe A ; l'introduction pose une seule
+  question. Le cœur commence page 8 au lieu de 27. Dates retirées des textes publiés (titres de section, amendements,
+  pages de titre, README) ; les amendements restent décrits comme « écrits avant les données ». Le journal et le carnet,
+  qui sont des registres datés, gardent leurs dates. GitHub : aucun contributeur « Claude » dans l'API, les statistiques
+  ni la page publique (seul valentinproux) ; 13 messages de commit citent le fichier CLAUDE.md.
 

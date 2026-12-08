@@ -48,7 +48,7 @@
 
 \title{Chercher ou répondre ?\\ Agents de recherche entraînés par renforcement et harnais fixes :\\ une comparaison à corpus et questions identiques}
 \author{Valentin Proux}
-\date{Premier rendu, 9 novembre 2026\iffictif\\[4pt]\textcolor{red}{\small Version de démonstration : tous les résultats chiffrés sont fictifs}\fi}
+\date{\iffictif\\[4pt]\textcolor{red}{\small Version de démonstration : tous les résultats chiffrés sont fictifs}\fi}
 
 \begin{document}
 \maketitle
@@ -93,7 +93,7 @@ L'étude apporte trois éléments. D'abord, une comparaison contrôlée qui isol
 \section{Revue de la littérature}\label{sec:revue}
 
 \subsection{Démarche}
-Cette revue est narrative : le champ est jeune, fait surtout de préprints de 2025 et 2026, et le but est de construire le raisonnement qui mène à notre question plutôt que d'estimer un effet moyen. La recherche documentaire a utilisé OpenAlex et Consensus par l'intermédiaire d'un agent d'IA, les 3, 9 et 12 novembre 2026. L'équation retenue croise le renforcement, la recherche agentique, la tâche de questions-réponses et les modèles de langage, depuis 2023 ; elle a été corrigée deux fois après mesure de sa précision sur 20 résultats tirés au hasard, de 35~\% à environ 75~\%. Elle ne retrouve qu'un article témoin sur cinq, car trois témoins sont des harnais fixes, hors du bloc « renforcement » : ces articles, et ceux qu'une requête sémantique a ajoutés, viennent d'une première collecte thématique. Les 56 références citées ont été vérifiées dans OpenAlex. Le corpus retenu compte 70 articles, dont 43 sont cités ici ; cinq d'entre eux, sur la question « fiabiliser ou élargir », viennent d'une seconde recherche du 12 novembre. L'annexe~\ref{ann:requetes} donne les équations, les volumes et les décisions. Les textes n'ont pas tous été lus en entier : ce que nous rapportons des études les plus récentes vient de leur résumé, sauf mention contraire.
+Cette revue est narrative : le champ est jeune, fait surtout de préprints de 2025 et 2026, et le but est de construire le raisonnement qui mène à notre question plutôt que d'estimer un effet moyen. La recherche documentaire a utilisé OpenAlex et Consensus par l'intermédiaire d'un agent d'IA. L'équation retenue croise le renforcement, la recherche agentique, la tâche de questions-réponses et les modèles de langage, depuis 2023 ; elle a été corrigée deux fois après mesure de sa précision sur 20 résultats tirés au hasard, de 35~\% à environ 75~\%. Elle ne retrouve qu'un article témoin sur cinq, car trois témoins sont des harnais fixes, hors du bloc « renforcement » : ces articles, et ceux qu'une requête sémantique a ajoutés, viennent d'une première collecte thématique. Les 56 références citées ont été vérifiées dans OpenAlex. Le corpus retenu compte 70 articles, dont 43 sont cités ici ; cinq d'entre eux, sur la question « fiabiliser ou élargir », viennent d'une seconde recherche. L'annexe~\ref{ann:requetes} donne les équations, les volumes et les décisions. Les textes n'ont pas tous été lus en entier : ce que nous rapportons des études les plus récentes vient de leur résumé, sauf mention contraire.
 
 \subsection{Harnais fixes}
 La génération augmentée par la recherche (RAG) combine la mémoire du modèle et un index de documents \citep{lewis2020retrieval}. Ses variantes itératives ajoutent des recherches en cours de raisonnement : ReAct fait alterner raisonnement et actions d'outil \citep{yao2022react}, IRCoT entrelace recherche et chaîne de pensée \citep{trivedi2022interleaving}. D'autres travaux apprennent à décider \emph{s'il} faut chercher, par un classifieur de complexité de la question \citep{jeong2024adaptive}, par l'incertitude de la génération \citep{jiang2023active,moskvoretskii2025adaptive} ou par la réflexion du modèle sur lui-même \citep{asai2023self}. Cette littérature part d'un constat : chercher n'aide pas toujours, et l'intérêt de la recherche dépend de ce que le modèle sait déjà \citep{mallen2022when,yin2023do}.
@@ -357,7 +357,7 @@ Le sous-corpus n'est qu'une petite partie du corpus complet, ce qui limite ce qu
 \subsection{Mesures et statistiques}
 La précision est la correspondance exacte (EM) et le score F1, avec la normalisation de Search-R1. Le coût est le nombre de recherches par question et le nombre de jetons générés. Nous donnons des intervalles de confiance à 95~\% par bootstrap \citep{efron1979bootstrap} (1\,000 rééchantillonnages de questions) et comparons deux systèmes sur les mêmes questions par le test de McNemar \citep{mcnemar1947note}, avec une correction de Holm \citep{holm1979simple}. Les règles de décision sont celles du tableau~\ref{tab:test}. Avec 100 questions par jeu, les intervalles font environ $\pm 10$ points.
 
-\paragraph{Plan d'analyse fixé avant le run.} Les quatre règles de décision (tableau~\ref{tab:test}) et le programme qui les applique ont été versionnés dans le dépôt public (commits \texttt{bd044e7} et \texttt{00bd108}, 9 novembre 2026 à 8~h~54) avant le lancement du run d'évaluation (commit \texttt{07c1fbb}, 9~h~17). Le programme a été testé sur des données fictives de même format, qui ne contiennent aucune question d'évaluation. L'historique git permet à chacun de vérifier que les tests n'ont pas été choisis après avoir vu les résultats.
+\paragraph{Plan d'analyse fixé avant le run.} Les quatre règles de décision (tableau~\ref{tab:test}) et le programme qui les applique ont été versionnés dans le dépôt public (commits \texttt{bd044e7} et \texttt{00bd108}) avant le lancement du run d'évaluation (commit \texttt{07c1fbb}). Le programme a été testé sur des données fictives de même format, qui ne contiennent aucune question d'évaluation. L'historique git permet à chacun de vérifier que les tests n'ont pas été choisis après avoir vu les résultats.
 
 \subsection{Puissance de l'expérience}
 Avant tout run, nous avons estimé par simulation ce que l'expérience peut détecter (tableau~\ref{tab:puissance}). Le modèle de simulation suppose une EM de référence de 25~\%, l'ordre de grandeur de la couverture de NQ, et des réponses corrélées entre systèmes par une difficulté commune à chaque question ; il est décrit dans \texttt{analysis/puissance.py}. Pour HA1, qui porte sur 200 questions avec six comparaisons, un vrai écart de 10 points n'a qu'environ \valPuiss{200}{10}{holm} de chances d'être déclaré significatif après correction de Holm, et un écart de 5 points \valPuiss{200}{5}{holm}. Avec 500 questions par jeu, comme prévu dans le mémoire, la puissance atteint \valPuiss{500}{10}{holm} pour un écart de 10 points. L'article ne peut donc conclure qu'à l'absence d'écarts \emph{importants} ; un écart de quelques points passerait inaperçu. HA2, qui compare deux écarts mesurés chacun sur 100 questions, est la moins bien dotée.
@@ -393,7 +393,7 @@ Deux comportements des harnais pèsent sur leur score. ReAct (A2) se termine san
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{genere/fig_em.pdf}
-\caption{Précision des six systèmes selon le jeu de questions. Données : run d'évaluation du 9 novembre 2026 sur Kaggle (version 4 du kernel). Une observation = une question traitée par un système ; effectif : 100 questions par jeu et par système, aucune écartée (les sorties sans réponse comptent comme fausses). Le point est l'EM moyen, le trait son intervalle bootstrap à 95~\% (1\,000 rééchantillonnages).}
+\caption{Précision des six systèmes selon le jeu de questions. Données : run d'évaluation sur Kaggle (version 4 du kernel). Une observation = une question traitée par un système ; effectif : 100 questions par jeu et par système, aucune écartée (les sorties sans réponse comptent comme fausses). Le point est l'EM moyen, le trait son intervalle bootstrap à 95~\% (1\,000 rééchantillonnages).}
 \label{fig:em}
 \end{figure}
 
@@ -604,7 +604,7 @@ Le code, les consignes données aux modèles, les règles d'analyse et ce texte 
 \appendix
 \section{Méthode de la recherche documentaire}\label{ann:requetes}
 
-La recherche a suivi la feuille de route de l'étape 5.2 de la trame : question en trois blocs, articles témoins, équation par blocs, mesure de la précision sur un tirage aléatoire de 20 résultats, boule de neige, vérification des références. Les requêtes ont été lancées par un agent d'IA (Claude) connecté à OpenAlex, les 3, 9 et 12 novembre 2026. Les cinq articles témoins sont Search-R1, R1-Searcher, ReAct, IRCoT et Self-RAG.
+La recherche a suivi la feuille de route de l'étape 5.2 de la trame : question en trois blocs, articles témoins, équation par blocs, mesure de la précision sur un tirage aléatoire de 20 résultats, boule de neige, vérification des références. Les requêtes ont été lancées par un agent d'IA (Claude) connecté à OpenAlex. Les cinq articles témoins sont Search-R1, R1-Searcher, ReAct, IRCoT et Self-RAG.
 
 \begin{small}
 \begin{longtable}{@{}rp{6.4cm}rp{5.6cm}@{}}
@@ -626,7 +626,7 @@ N\textsuperscript{o} & Requête & Nombre & Résultat et décision\\
 17 & Vérification finale des références de l'article & 46 & 43 exactes par titre, 3 exactes par DOI arXiv ; 6 passées à leur version publiée. Zéro référence introuvable.\\
 18 & Lecture des résumés des 58 doutes de l'équation 3 & 58 & 11 inclus, 44 exclus (E1, E3), 3 tranchés ensuite.\\
 19 & Vérification des 5 références ajoutées après la sélection finale & 5 & 5 exactes par DOI.\\
-20 & Seconde recherche (12 novembre) : renforcement ET (pass@k OU frontière de capacité) ET modèles de langage, puis boule de neige et Consensus & 302 & Corpus séparé de 43 articles pour la suite du mémoire ; 5 cités ici (Yue et al., ProRL, Yang, Zhai et al., Zhu et al.), tous exacts dans OpenAlex.\\
+20 & Seconde recherche : renforcement ET (pass@k OU frontière de capacité) ET modèles de langage, puis boule de neige et Consensus & 302 & Corpus séparé de 43 articles pour la suite du mémoire ; 5 cités ici (Yue et al., ProRL, Yang, Zhai et al., Zhu et al.), tous exacts dans OpenAlex.\\
 \bottomrule
 \end{longtable}
 \end{small}

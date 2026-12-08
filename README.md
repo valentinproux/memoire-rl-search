@@ -12,14 +12,12 @@ courbes pass@k appariées par question, sur HotpotQA et 2WikiMultiHopQA, dans un
 de départ (environ 1,5), ce qui prédit sa réussite à 32 essais ; un fine-tuning supervisé de quelques heures sur des
 trajectoires réussies obtient le même gain, y compris hors distribution.
 
-## Deux parties
+## Structure du mémoire
 
-| Partie | Question | Où |
-| --- | --- | --- |
-| 1 (9 novembre 2026) | À corpus et questions identiques, un agent Search-R1 décide-t-il mieux quand et quoi chercher qu'un harnais fixe (RAG, ReAct, IRCoT) ? Mini-expérience, 2 jeux de 100 questions. | `docs/article/main.tex`, chapitre 2 du mémoire |
-| 2 (cœur du mémoire) | Le renforcement élargit-il ou fiabilise-t-il ? Agent contre son propre modèle de départ, 500 questions, 32 essais par question, plan d'analyse gelé avant les données. | `docs/partie2/`, chapitre 3 du mémoire |
-
-La partie 1 comparait des systèmes issus de modèles de départ différents ; la partie 2 lève cette limite.
+| Partie | Contenu |
+| --- | --- |
+| Étude préliminaire (chapitre 2, texte complet en annexe A) | À corpus et questions identiques, des agents Search-R1 battent des harnais fixes (RAG, ReAct, IRCoT) au premier essai ; mais agents et harnais partent de modèles différents. |
+| Étude principale (chapitre 3) | Chaque agent contre son propre modèle de départ, 500 questions, 32 essais par question, plan d'analyse gelé avant les données ; réplication sur 2WikiMultiHopQA, paire 7B, fine-tuning supervisé. |
 
 ## Documents
 
@@ -31,22 +29,22 @@ La partie 1 comparait des systèmes issus de modèles de départ différents ; l
 ## Structure
 
 ```
-analysis/    analyses de la partie 2 (*_partie2.py) et de la partie 1 ; statistiques pass@k (passk.py)
+analysis/    analyses de l'étude principale (*_partie2.py) et de l'étude préliminaire ; statistiques pass@k (passk.py)
 data/        chargement des questions (HotpotQA distracteurs, 2WikiMultiHopQA, jeux FlashRAG)
-retrieval/   BM25 fermé par question (partie 2), BM25 et E5 sur corpus (partie 1)
-systems/     boucle Search-R1 (searchr1.py), harnais fixes de la partie 1 (baselines.py)
+retrieval/   BM25 fermé par question (étude principale), BM25 et E5 sur corpus (étude préliminaire)
+systems/     boucle Search-R1 (searchr1.py), harnais fixes de l'étude préliminaire (baselines.py)
 eval/        métriques (EM, F1, même normalisation que Search-R1)
 prompts/     prompts (searchr1.txt = texte exact du dépôt Search-R1)
-scripts/     runs, traitement après chaque session (apres_session.sh), fine-tuning LoRA (H4), rendus
+scripts/     runs, traitement après chaque session (apres_session.sh), fine-tuning LoRA (H4), assemblage du mémoire
 kaggle/      métadonnées des sessions Kaggle ; notebooks/ : notebooks correspondants
-docs/        mémoire, article, chapitre de la partie 2, littérature, journal de bord
+docs/        mémoire, article, chapitre de l'étude principale, littérature, journal de bord
 tests/       tests (python -m pytest tests/)
 results/     trajectoires JSONL (non versionnées)
 ```
 
 ## Reproduire
 
-Les calculs ont tourné sur les GPU gratuits de Kaggle (2 × T4), en 21 sessions (environ 88 h). Chaque notebook
+Les calculs tournent sur les GPU gratuits de Kaggle (2 × T4), en 21 sessions (environ 88 h au total). Chaque notebook
 clone ce dépôt ; après une session :
 
 ```bash

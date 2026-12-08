@@ -46,8 +46,16 @@ def main():
                                     "que l'on peut faire aux résultats de la partie 1 (chapitre~\\ref{ch:partie1}).")
     annexes1 = ("\n\\section{Robustesse et analyses avancées}\\label{sec:avance}\n" + robustesse.rstrip()
                 + "\n\\FloatBarrier\n" + annexes1)
+    # Dans le mémoire, l'étude préliminaire complète est en annexe A : ses auto-références « article » deviennent « étude ».
+    for avant, apres in (("que cet article suit", "que cette étude suit"), ("où se place l'article dans", "où se place l'étude dans"),
+                         ("Variables testées dans l'article", "Variables testées dans l'étude"),
+                         ("effet testé dans l'article", "effet testé dans l'étude"),
+                         ("L'article ne peut donc conclure", "L'étude ne peut donc conclure"),
+                         ("Vérification finale des références de l'article", "Vérification finale des références de l'étude")):
+        partie1 = partie1.replace(avant, apres)
+        annexes1 = annexes1.replace(avant, apres)
     ch2 = CHAPITRE2.read_text()
-    partie2 = entre(ch2, r"\section{Question et lien avec la partie 1}", r"\bibliographystyle")
+    partie2 = entre(ch2, r"\section{Question et lien avec l'étude préliminaire}", r"\bibliographystyle")
     sortie = ARTICLE / "genere"
     entete = "% Fichier généré par scripts/assemble_memoire.py : ne pas modifier à la main.\n"
     (sortie / "memoire_preambule.tex").write_text(entete + preambule)

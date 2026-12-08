@@ -1,0 +1,43 @@
+% Étude préliminaire, version condensée pour le mémoire. Le texte complet est en annexe A (extrait de main.tex par
+% scripts/assemble_memoire.py) ; les chiffres ci-dessous en sont repris (tableaux et figures de l'annexe A).
+\chapter{Étude préliminaire : agents entraînés et harnais fixes}\label{ch:partie1}
+
+Avant de demander ce que le renforcement apprend à un agent de recherche, il fallait savoir s'il lui apprend quelque chose qu'une règle écrite à la main n'obtient pas. Une étude préliminaire a donc comparé, au premier essai et à conditions égales, deux agents Search-R1 et quatre systèmes à règle fixe. Ce chapitre en donne l'essentiel ; le texte complet (revue, cadre théorique, méthode, analyses et limites) est en annexe~\ref{ann:partie1}.
+
+\section{Question et dispositif}
+
+\emph{À corpus et questions identiques, un agent de recherche entraîné par renforcement décide-t-il mieux quand et quoi chercher qu'un harnais fixe, et à quel coût ?} Six systèmes sont comparés : la réponse directe sans recherche (A0), un RAG à une recherche (A1), ReAct par prompt (A2) et IRCoT (A3), tous sur Qwen2.5-3B-Instruct, et les deux agents Search-R1 publics à 3 milliards de paramètres, entraînés par PPO (A4) et par GRPO (A5) à partir du modèle de base Qwen2.5-3B. Tous interrogent le même corpus (un million de passages de Wikipédia 2018, retriever E5, trois passages par recherche), avec le même budget de quatre recherches et un décodage glouton. Les questions viennent de Natural Questions, vu à l'entraînement des agents, et de TriviaQA, non vu : 100 questions par jeu. Les quatre hypothèses et leurs règles de décision ont été fixées et versionnées avant le run d'évaluation (annexe~\ref{ann:partie1}, section~\ref{sec:methode}).
+
+\section{Résultats}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{llcccc}\toprule
+& & \multicolumn{2}{c}{Natural Questions (vu)} & \multicolumn{2}{c}{TriviaQA (non vu)}\\
+Système & Règle de recherche & EM & Recherches & EM & Recherches\\\midrule
+A0 & aucune & 0,15 & 0,00 & 0,29 & 0,00\\
+A1 & RAG, une recherche & 0,10 & 1,00 & 0,40 & 1,00\\
+A2 & ReAct par prompt & 0,10 & 1,40 & 0,31 & 1,42\\
+A3 & IRCoT & 0,09 & 3,09 & 0,36 & 3,20\\\midrule
+A4 & Search-R1, PPO & 0,23 & 2,84 & 0,47 & 2,92\\
+A5 & Search-R1, GRPO & 0,22 & 1,79 & 0,53 & 1,77\\\bottomrule
+\end{tabular}
+\caption{Étude préliminaire : correspondance exacte (EM) et recherches par question, 100 questions par jeu. Intervalles de confiance et F1 : tableau~\ref{tab:res} de l'annexe~\ref{ann:partie1}.}\label{tab:prelim}
+\end{table}
+
+\paragraph{Les agents entraînés répondent nettement mieux.} Sur les 200 questions, chacun des deux agents bat chacun des trois harnais, de 10 à 17 points d'EM, et les six écarts restent significatifs après correction de Holm (tableau~\ref{tab:prelim}). L'avance est aussi forte sur le jeu non vu que sur le jeu vu (différence de $-1{,}5$ point, intervalle de $-10{,}8$ à $+7{,}3$) : l'hypothèse d'un avantage limité au jeu d'entraînement n'est pas soutenue. Sur Natural Questions, les trois harnais font même moins bien que le modèle seul : la recherche leur fait gagner de 20 à 25 questions, mais leur en fait perdre presque autant (18 à 24), alors que les agents en gagnent 32 et 41 pour 6 et 10 perdues.
+
+\paragraph{Ils cherchent davantage.} Les agents lancent en moyenne 0,92 recherche de plus par question que ReAct, et encore 0,74 de plus sur les 44 questions auxquelles le modèle répond juste sans chercher : rien, dans leur récompense, ne leur fait payer une recherche. Leurs premières requêtes ne sont pas meilleures que celles des harnais (elles trouvent la réponse pour environ un tiers des questions), et une question sur quatre contient une requête répétée mot pour mot.
+
+\paragraph{Sa conclusion : l'avantage se joue à la lecture.} Une décomposition exploratoire attribuait 59~\% de l'écart à ce que les agents font d'une réponse présente dans les passages, 16~\% seulement au fait de la trouver plus souvent, et 26~\% à de meilleures réponses quand elle manque. L'étude concluait que les agents ne cherchent pas mieux, mais se laissent moins égarer par un passage trompeur.
+
+\section{Ce que l'étude ne pouvait pas dire}
+
+Trois limites bornent cette conclusion, et la première décide de la suite du mémoire.
+
+\begin{itemize}
+\item \textbf{Des modèles de départ différents.} Les harnais tournent sur Qwen2.5-3B-Instruct, les agents ont été entraînés à partir de Qwen2.5-3B, le modèle de base. L'écart mêle donc l'effet du renforcement et celui du modèle : il ne dit pas ce que le renforcement a appris.
+\item \textbf{Un seul essai.} La comparaison porte sur la réussite au premier essai. Elle ne dit pas si l'agent résout des questions que son modèle de départ ne résoudrait jamais, ou s'il résout seulement plus souvent celles qu'il pouvait déjà résoudre.
+\item \textbf{Une petite expérience en moteur ouvert.} Avec 100 questions par jeu, un vrai écart de 10 points n'avait qu'environ une chance sur deux d'être détecté ; et le sous-corpus ne contient la réponse dans les trois premiers passages que pour 25~\% (Natural Questions) à 44~\% (TriviaQA) des questions.
+\end{itemize}
+
+La première limite peut être levée : les auteurs de Search-R1 publient aussi des agents entraînés à partir de Qwen2.5-3B-Instruct, que l'on peut comparer exactement à leur propre modèle de départ. La deuxième demande de mesurer la réussite à plusieurs essais. C'est l'objet du chapitre~\ref{ch:partie2}, qui montrera aussi que la conclusion « lecture » ne tient pas à modèle de départ identique et en environnement fermé (section~\ref{sec:apprend-p2}).
