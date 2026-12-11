@@ -51,7 +51,7 @@ Les courbes du pilote, indicatives, ont l'allure d'une fiabilisation : pour les 
 \paragraph{Puissance, cotes ou bimodalisation.} La loi en puissance n'est pas la seule forme possible. La théorie du renforcement régularisé par une divergence de Kullback-Leibler en prédit une autre : à l'optimum, les \emph{cotes} de réussite de chaque question sont multipliées par un même facteur, $p'/(1-p') = e^{1/\beta}\,p/(1-p)$ \citep[annexe B]{matrenok2026controlling}. Une troisième, issue de l'étude des agents d'appel d'outils, pousse une part des questions vers une réussite certaine ou nulle \citep[théorème 2]{oh2026sharpening}. Aucune ne rend résoluble une question que le modèle de départ ne résout jamais, sauf la dernière. On les compare par maximum de vraisemblance (\texttt{analysis/modeles\_fiabilisation\_partie2.py}) : la loi de la réussite $p_i$ du modèle de départ est estimée sur ses 64 essais (bêta-binomiale avec une part de questions hors de portée), et chaque modèle de transformation $p \mapsto f(p)$ donne la vraisemblance des 32 essais de l'agent sachant ceux du départ, question par question. Deux résultats (tableau~\ref{tab:modeles}, figure~\ref{fig:modeles}). D'abord, parmi les transformations à un paramètre, les cotes multipliées l'emportent nettement sur la puissance (écart de log-vraisemblance de 51 en faveur des cotes pour PPO, IC de 27 à 77 par bootstrap des questions ; 36 pour GRPO ; 76 pour PPO à $T = 8$) et prédisent la courbe pass@$k$ de l'agent à 1,4 point près au plus, contre 2,1 pour la puissance ; la bimodalisation, elle, s'ajuste mal (erreur jusqu'à 9 points). La fiabilisation observée a donc la forme que prédit la théorie du renforcement régularisé : les cotes de réussite sont multipliées par 1,65 (PPO), 1,36 (GRPO) et 2,17 (PPO à $T = 8$). Ensuite, aucune transformation déterministe ne décrit les questions une à une : en ajoutant une dispersion propre à chaque question (le logit de $f(p)$ tiré autour de sa valeur moyenne avec un écart-type $\sigma$), la vraisemblance gagne plus de 2~000 unités d'AIC pour PPO, avec $\sigma \approx 1{,}8$ (1,1 pour GRPO). Le contrôle est net : appliqué au modèle de départ contre lui-même (son run à $T = 8$ face à son run à $T = 4$), le même ajustement trouve un facteur de cotes de 0,99 et $\sigma \approx 0$, sans gain de vraisemblance. La redistribution de la frontière (section~\ref{sec:frontiere-p2}) a donc une mesure : en moyenne, l'agent multiplie les cotes d'une question par 1,5, mais, question par question, cet effet varie d'un facteur de l'ordre de $e^{1{,}8} \approx 6$ dans un sens ou dans l'autre. Ce modèle complet sous-estime la frontière de 2 à 3 points : il interdit à une question hors de portée du modèle de départ de devenir résoluble, et laisse donc la place à quelques questions nouvellement atteintes, que le test miroir compense par autant de questions perdues.
 
 \begin{table}[h]\centering\small
-\begin{tabular}{lcccc}\toprule
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}\toprule
 Modèle de transformation $p \mapsto f(p)$ & Paramètres & PPO, $T = 4$ & GRPO, $T = 4$ & PPO, $T = 8$\\\midrule
 Identité (aucun effet) & 0 & 2~704 & 932 & 3~135\\
 Puissance, $1-f = (1-p)^g$ & 1 & 2~459 ($g$ = 1,35) & 876 (1,16) & 2~454 (1,64)\\
@@ -61,7 +61,7 @@ Puissance + dispersion & 2 & 16 & 12 & 29\\
 Cotes + dispersion & 2 & 0 ($\lambda$ = 1,54, $\sigma$ = 1,78) & 0 (1,27 ; 1,11) & 0 (2,03 ; 1,72)\\
 \midrule
 Contrôle : départ contre départ & & \multicolumn{3}{c}{$\lambda$ = 0,99, $\sigma \approx 0$, aucun gain de vraisemblance}\\\bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Exploratoire. Quel type de fiabilisation ? $\Delta$AIC par rapport au meilleur modèle (plus petit = meilleur), paramètres estimés entre parenthèses. Vraisemblance des 32 essais de l'agent sachant les 64 essais du modèle de départ, question par question.}\label{tab:modeles}
 \end{table}
 
@@ -216,7 +216,7 @@ Cette annexe donne, sans résumé, toutes les valeurs calculées par les analyse
 Tout le code est dans le dépôt public \texttt{valentinproux/memoire-rl-search} (branche \texttt{main}). Les trajectoires (fichiers JSONL, une ligne par trajectoire : question, texte complet, requêtes, réponse, EM, F1, jetons) sont produites par \texttt{scripts/run\_passk.py} dans les notebooks Kaggle générés par \texttt{scripts/genere\_notebooks\_partie2.py} ; elles ne sont pas versionnées, mais chaque session se retélécharge et se contrôle par \texttt{scripts/apres\_session.sh}~\textit{N}. Chaque résultat se recalcule ensuite sans GPU, en quelques minutes au plus, par la commande \texttt{python analysis/<script>.py --indir results/partie2}.
 
 \begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{5.2cm}l}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{6.3cm}l}
 \toprule
 Résultat & Script (\texttt{analysis/}) & Statut\\
 \midrule
