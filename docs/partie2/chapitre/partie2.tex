@@ -185,7 +185,10 @@ Les deux tests principaux (paires Instruct, ponts, $T = 4$) sont corrigés par l
 
 \paragraph{Ce que mesure $D(k)$ : trois signatures.} Notons $p_{A,i}$ et $p_{B,i}$ les probabilités de réussite de l'agent et du modèle de départ sur la question $i$. Par indépendance des essais,
 \begin{equation}
-\text{pass}_M(k) = \mathbb{E}_i\big[1 - (1 - p_{M,i})^k\big], \qquad D(k) = \mathbb{E}_i\big[(1 - p_{B,i})^k - (1 - p_{A,i})^k\big] \xrightarrow[k \to \infty]{} \Pr(p_A > 0) - \Pr(p_B > 0).
+\begin{gathered}
+\text{pass}_M(k) = \mathbb{E}_i\big[1 - (1 - p_{M,i})^k\big],\\
+D(k) = \mathbb{E}_i\big[(1 - p_{B,i})^k - (1 - p_{A,i})^k\big] \xrightarrow[k \to \infty]{} \Pr(p_A > 0) - \Pr(p_B > 0).
+\end{gathered}
 \end{equation}
 La limite ne dépend que de la part des questions hors de portée de chaque modèle : c'est elle que vise la question « élargir ou fiabiliser ». Trois scénarios types la distinguent (figure~\ref{fig:scenarios}). Une \emph{fiabilisation pure} rend chaque question plus probable sans en ouvrir de nouvelle ; si elle prend la forme $1 - p_A = (1 - p_B)^g$ avec un même $g > 1$, alors
 \begin{equation}
@@ -294,12 +297,12 @@ La règle de décision tranche entre des verdicts ; cette section mesure directe
 \paragraph{La fiabilisation pure prédit la frontière observée.} Si l'agent n'était que son modèle de départ fiabilisé, $1 - p_A = (1 - p_B)^g$, on aurait $\text{pass}_A(k) = \text{pass}_B(g\,k)$ (section~\ref{sec:stat-p2}). En calant $g$ sur le premier essai, on prédit donc, sans aucun modèle de la difficulté, la frontière de l'agent : $\text{pass}_A(32) = \text{pass}_B(32 g)$, lu sur les 64 essais du départ. La prédiction tombe juste pour les trois agents : 0,707 prédit contre 0,702 observé pour PPO, 0,697 contre 0,700 pour GRPO, 0,720 contre 0,718 pour PPO à $T = 8$ ; les écarts ($-0{,}005$, $+0{,}003$, $-0{,}002$) ont des intervalles de $\pm 3$ points environ. À l'échelle de l'échantillon, tout se passe comme si l'agent était son modèle de départ autorisé à 1,3 à 1,9 fois plus d'essais. Cela éclaire deux résultats. D'abord, l'écart de 3 à 4 points à 32 essais avec huit recherches (tableau~\ref{tab:budget}) est exactement ce qu'une fiabilisation de facteur 1,85 laisse à $k = 32$ : il ne signale pas une capacité nouvelle. Ensuite, la règle du plan peut lire une fiabilisation forte comme un « élargissement », comme la simulation l'avait montré (tableau~\ref{tab:simulation}). Ce modèle résume l'échantillon ; il ne décrit pas chaque question, et ce n'est pas la seule forme de fiabilisation possible (paragraphe suivant).
 
 \begin{table}[h]\centering\small
-\begin{tabular}{lcccccc}\toprule
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
  & $g = m(1)$ & $m(32)$ & \multicolumn{2}{c}{pass@32 : observé / prédit} & $g/c_{\text{jetons}}$ & $g/c_{\text{recherches}}$\\\midrule
 PPO, $T = 4$ & 1,49 [1,30 ; 1,70] & 1,36 [0,82 ; 1,92] & 0,702 & 0,707 & 1,20 & 0,61\\
 GRPO, $T = 4$ & 1,27 [1,15 ; 1,39] & 1,32 [0,88 ; 1,92] & 0,700 & 0,697 & 0,77 & 0,86\\
 PPO, $T = 8$ & 1,85 [1,60 ; 2,12] & 1,79 [1,05 ; 2,00] & 0,718 & 0,720 & 1,40 & 0,68\\\bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Essais équivalents : un essai de l'agent vaut $m(k)$ essais du modèle de départ (64 tirages réunis), IC à 95~\% par bootstrap des questions. Prédit : pass@32 d'une fiabilisation pure de facteur $g$, $\text{pass}_B(32 g)$. $g/c$ : valeur d'un essai de l'agent rapportée à son coût relatif ; au-dessus de 1, l'agent est plus efficace que son modèle de départ à budget égal.}\label{tab:equivalents}
 \end{table}
 
@@ -664,7 +667,7 @@ La figure~\ref{fig:synthese-dk} et le tableau~\ref{tab:synthese-p2} résument le
 \paragraph{Comment, et à quel prix.} Dans notre environnement fermé, le gain vient d'abord de la recherche : les agents trouvent plus souvent les deux paragraphes utiles, en particulier en chaînant une seconde requête sur l'entité trouvée par la première. Ce n'est pas le texte des requêtes qui change (elles sont annoncées dans le raisonnement chez tous les modèles), mais la décision de relancer. En moteur ouvert, où la réponse est souvent ramenée d'emblée, un travail parallèle voit plutôt l'agent mieux lire \citep{liu2026gca} : le mécanisme dépend de ce qui manque au modèle de départ. Il a un prix : sur HotpotQA, à budget de jetons ou de recherches égal, le modèle de départ, qui tente alors plus d'essais, fait aussi bien que les agents ; sur 2WikiMultiHopQA, où trouver compte davantage, l'agent GRPO garde l'avantage à coût égal. Sans recherche, l'agent fait nettement moins bien que son modèle de départ, d'abord parce qu'il ne sait plus répondre sans outil.
 
 \begin{table}[h]\centering\footnotesize\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{8.6cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{8.0cm}}
 \toprule
 Question & Statut & Résultat (PPO ; GRPO) \\
 \midrule

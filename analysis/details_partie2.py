@@ -313,7 +313,7 @@ def tab_notation_paires(sens, resultats):
     cles = sorted({k[len("paire_f1_"):] for k in sens if k.startswith("paire_f1_")
                    and re.match(r"^(7b-)?it-[\w-]+?_(bridge|comparison|compositional)_T\d+(_difficiles)?$", k[len("paire_f1_"):])},
                   key=lambda k: (list(TYPES).index(cle_paire(k)[1]), cle_paire(k)[3], cle_paire(k)[2], k))
-    L = [r"\begin{longtable}{lllccccl}",
+    L = [r"\setlength{\tabcolsep}{4pt}\begin{longtable}{lllccccl}",
          r"\caption{Sensibilité du verdict à la notation, pour chaque paire évaluée (32 essais) : écart au départ au "
          r"premier essai et à 32 essais, bande simultanée à 32 essais, frontière et verdict H2 selon la règle du plan. "
          r"La notation du plan est l'EM stricte ; les autres sont des sensibilités.}\label{tab:ann-notation}\\\toprule",
