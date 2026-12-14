@@ -29,6 +29,7 @@ Search-R1 (2503.09516).
 | C1 | Consensus | « Le RLVR élargit-il la frontière de raisonnement au-delà du modèle de départ à grand pass@k ? » | 10 | 10 sur 10 | 1 « non » (étude d'évaluation), 9 « oui » dont 7 proposent une nouvelle méthode |
 | C2 | Consensus | « Le RL élargit-il les capacités des agents à outils ou à recherche face au modèle de départ ? » | 10 | 10 sur 10 | Tous « oui », mais 9 sur 10 mesurent le premier essai ou une moyenne ; seul Zhai et al. mesure la frontière |
 | W1 | Recherche web (veille, 4 décembre 2026) | Articles récents sur RL, agents de recherche, Search-R1, pass@k | 4 nouveaux | 4 sur 4 lus en entier (figures exceptées) | Ajoutés (vérifiés dans OpenAlex le 7 décembre) : CO-GRAFT 2611.31185, GCA 2610.23148, What RL Brings 2610.24663 (corpus : 48). Écarté : 2609.28765 (modèle 0,8B, pas de pass@k, checkpoint choisi sur le jeu d'évaluation, « reproduction » de Search-R1 sans identifiant de checkpoint) |
+| W2 | Recherche web, Consensus, OpenAlex (veille, 14 décembre 2026) | RL et agents de recherche, pass@k, frontière, Search-R1, articles de novembre et décembre | 4 candidats non cités | 2 lus en entier (Cheng 2610.04158, Xu 2602.19526), 2 sur résumé | Ajoutés (vérifiés dans OpenAlex le 14 décembre) : Cheng et al. 2610.04158 (mécanisme de la redistribution), Xu et al. 2602.19526 (PPO cherche trop, GRPO instable ; corpus : 50). Écartés : PROGRESS 2608.00969 (ni pass@k ni comparaison au modèle de départ), Zhang, Neubig et Yue 2512.07783 (cadre synthétique, redondant). Aucun article ne compare des points de contrôle publics à leur modèle de départ |
 | V1 | OpenAlex `resolve_references` | Les 43 articles du corpus (lots de 25 et 13, plus 4 pivots) | 43 | 42 exactes, 1 incertaine | Zéro introuvable. Incertaine : Cheng et al. (Guru, NeurIPS 2025), titre et auteurs concordants |
 
 OQL de l'équation P1 :
@@ -55,6 +56,6 @@ or "reasoning capacity") and (LLM or "language model*")) and published since 202
 
 ## Corpus
 
-`corpus_partie2.csv` : 48 articles en 5 thèmes (43 au 12 novembre, 2 ajoutés le 30 novembre, 3 le 7 décembre ; débat
-sans outil 12, agents 12, statistique de pass@k 9, méthodes pour élargir 7, supervisé contre RL 8), avec la position de chacun dans le débat. Tri fondé sur les résumés ; seuls Zhai
+`corpus_partie2.csv` : 50 articles en 5 thèmes (43 au 12 novembre, 2 ajoutés le 30 novembre, 3 le 7 décembre, 2 le 14 décembre ; débat
+sans outil 13, agents 13, statistique de pass@k 9, méthodes pour élargir 7, supervisé contre RL 8), avec la position de chacun dans le débat. Tri fondé sur les résumés ; seuls Zhai
 et al., Yang et Zhu et al. ont été lus dans le texte (sections de méthode et de résultats).
